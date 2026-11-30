@@ -164,6 +164,14 @@ your other mods and your playtime.
    morning from the granary (one emerald each): the mayor carries the money there from the box, or they
    drag their feet. Construction also costs emeralds from level 2 (4, 12, 32). The day's budget shows in
    the Council tab (`budget` setting in `config/minecities.json`).
+   **Specialty** (from the town tier, at the bottom of the Council tab, or `/town specialty <specialty>`):
+   what the town is good at. **Farming** (farmer, breeder, fisherman, cook, baker, beekeeper), **mining**
+   (miner, smith, mason, jeweler, glassblower) or **crafts** (lumberjack, carpenter, weaver, tanner,
+   librarian, builder): those jobs take shorter breaks (×0.75), every other job longer ones (×1.15).
+   **Trade**: the merchant may earn twice as much a day and caravans leave twice as often, but production
+   slows down (×1.15). Guards, archers, inventor, doctor, courier and taverner are never affected. It can
+   change (or be dropped) once every 7 days: what the town no longer makes enough of, it buys from its
+   partners.
 12. **Trade between towns**: `/town trade <town>`; once both mayors have signed, caravans carry the
    surplus of one granary to the other for emeralds.
 
@@ -208,6 +216,7 @@ off in Jade's settings. Without Jade, nothing changes.
 `join [town]`, `leave`, `resident [accept|refuse|remove <player>]`,
 `permission resident|visitor declare|granary|break true|false`, `election [call|sign|run]`, `vote <candidate>`,
 `blueprints`, `build <blueprint> [style]`, `build rotate|confirm|cancel`, `upgrade`, `festival`, `decree <decree>`,
+`specialty <none|farming|mining|crafts|trade>`,
 `trade [town]`, `marriages`, `guide` (the town guide), `bug` (a pre-filled link to the report form),
 `marry accept|refuse <n>`; operators: `admin
 immigrate|feed|starve|raid|raid_stop|festival|tier <tier>|auto`.

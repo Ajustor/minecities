@@ -91,7 +91,7 @@ class MerchantGoal extends WorkGoal {
 			return;
 		}
 		long now = level().getGameTime();
-		int cap = Market.dailyEarnings() * Math.max(1, town().workers(Job.MERCHANT));
+		int cap = Market.dailyEarnings() * Math.max(1, town().workers(Job.MERCHANT)) * town().specialty().earnings();
 		if (town().chronicle().earnedToday(now) < cap) {
 			// Les bijoux d'abord, à la pièce : ils rapportent le plus.
 			for (ItemStack stack : slots(goods)) {

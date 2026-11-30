@@ -239,6 +239,14 @@ version du mod, les autres mods et le temps de jeu.
    sont payés chaque matin sur le grenier (une émeraude chacun) : au maire d'y porter l'argent de la
    boîte, sinon ils traînent. Les chantiers coûtent aussi des émeraudes à partir du niveau 2 (4, 12,
    32). Le bilan du jour s'affiche dans l'onglet Mairie (réglage `budget` dans `config/minecities.json`).
+   **La spécialité** (dès la ville, en bas de l'onglet Mairie, ou `/ville specialty <spécialité>`) : ce
+   en quoi la ville excelle. **Agricole** (fermier, éleveur, pêcheur, cuisinier, boulanger, apiculteur),
+   **minière** (mineur, forgeron, maçon, joaillier, verrier) ou **artisanale** (bûcheron, charpentier,
+   tisserand, tanneur, bibliothécaire, bâtisseur) : ces métiers font des pauses plus courtes (×0,75),
+   tous les autres plus longues (×1,15). **Marchande** : le marchand peut gagner deux fois plus par jour
+   et les caravanes partent deux fois plus souvent, mais la production ralentit (×1,15). Les gardes,
+   archers, inventeur, médecin, livreur et tavernier n'en sont pas touchés. On n'en change (ou n'y
+   renonce) qu'une fois tous les 7 jours : ce qu'on ne produit plus assez, on l'achète à ses partenaires.
 13. **Le commerce entre villes** : `/ville trade <ville>` signe un accord ; quand les deux maires ont
    signé, une caravane part chaque minute du marché de la ville qui a trop d'une marchandise vers
    celle qui en manque, contre des émeraudes au cours des villageois (il faut un marchand au départ, et
@@ -347,6 +355,7 @@ entre les ex æquo. Seul joueur de sa ville, ou sans adversaire, le maire est r�
 | `upgrade` | maire, adjoints | agrandit le bâtiment où l'on se trouve |
 | `festival` | maire, adjoints | offre une fête (4 émeraudes du grenier) |
 | `decree <décret>` | maire, adjoints | prend ou lève un décret (`rationing`, `overtime`, `holiday`) |
+| `specialty <spécialité>` | maire, adjoints | choisit la spécialité de la ville (`none`, `farming`, `mining`, `crafts`, `trade`), une fois par semaine |
 | `trade [ville]` | maire, adjoints | les accords de commerce ; signe ou rompt celui avec cette ville |
 | `guide` | tous | donne le guide de la ville |
 | `bug` | tous | un lien vers le formulaire de signalement, prérempli (versions, mods, temps de jeu, ville) |

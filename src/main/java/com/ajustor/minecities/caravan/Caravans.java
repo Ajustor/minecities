@@ -223,12 +223,16 @@ public final class Caravans extends SavedData {
 
 	// Départs
 
-	/** Une caravane peut-elle partir de ce vendeur vers cet acheteur (une par jour et par sens) ? */
+	/**
+	 * Une caravane peut-elle partir de ce vendeur vers cet acheteur (une par jour et par sens ; deux si
+	 * l'une des deux villes est marchande) ?
+	 */
 	public boolean mayDepart(Town seller, Town buyer, long now) {
 		String key = seller.id() + ">" + buyer.id();
 		boolean onTheRoad = active.values().stream().anyMatch(c -> c.from().equals(seller.id())
 				&& c.to().equals(buyer.id()));
-		return !onTheRoad && now - departures.getOrDefault(key, now - DAILY) >= DAILY;
+		long interval = DAILY / Math.max(seller.specialty().caravans(), buyer.specialty().caravans());
+		return !onTheRoad && now - departures.getOrDefault(key, now - DAILY) >= interval;
 	}
 
 	/**

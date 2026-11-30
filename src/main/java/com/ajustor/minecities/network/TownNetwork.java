@@ -290,7 +290,9 @@ public final class TownNetwork {
 		return new TownSnapshot.Council(town.mayorName(), deputies, decrees, decreed, partners, open,
 				com.ajustor.minecities.McConfig.get().budget, ledger.rate().serializedName(), ledger.rate().emeralds(),
 				ledger.taxes(), ledger.wages(), ledger.works(), com.ajustor.minecities.town.Budget.inTaxBox(level, town),
-				towns, offered, viewer != null && town.mayor().equals(viewer.getUUID()), !town.election().disabled());
+				towns, offered, viewer != null && town.mayor().equals(viewer.getUUID()), !town.election().disabled(),
+				town.specialty().serializedName(), com.ajustor.minecities.town.Specialty.daysLeft(town.specialtyChanged(),
+						level.getGameTime()));
 	}
 
 	/** « x,y,z » en position ; vide si la demande est mal formée. */
@@ -475,6 +477,14 @@ public final class TownNetwork {
 				}
 				com.ajustor.minecities.town.Decree.fromSerializedName(payload.action().substring("decree.".length()))
 						.flatMap(decree -> TownService.decree(level, town, decree))
+						.ifPresent(refusal -> player.sendSystemMessage(refusal.copy().withStyle(ChatFormatting.RED)));
+			}
+			case "specialty.none", "specialty.farming", "specialty.mining", "specialty.crafts", "specialty.trade" -> {
+				if (!town.canManage(player.getUUID())) {
+					return;
+				}
+				com.ajustor.minecities.town.Specialty.fromSerializedName(payload.action().substring("specialty.".length()))
+						.flatMap(specialty -> TownService.specialize(level, town, specialty))
 						.ifPresent(refusal -> player.sendSystemMessage(refusal.copy().withStyle(ChatFormatting.RED)));
 			}
 			case "festival" -> {

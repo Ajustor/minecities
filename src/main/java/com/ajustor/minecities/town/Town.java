@@ -30,7 +30,8 @@ public final class Town {
 	/** L'état civil de la ville (à part : un codec ne prend que 16 champs à la fois). */
 	private record Head(UUID id, String name, ResourceKey<Level> dimension, BlockPos hall, UUID mayor,
 			String mayorName, List<UUID> deputies, long founded, Membership membership, Election election,
-			Map<UUID, BlockPos> whereabouts, List<BlockPos> yards, List<Field> fields) {
+			Map<UUID, BlockPos> whereabouts, List<BlockPos> yards, List<Field> fields, String specialty,
+			long specialtyChanged) {
 		static final MapCodec<Head> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 				UUIDUtil.CODEC.fieldOf("id").forGetter(Head::id),
 				Codec.STRING.fieldOf("name").forGetter(Head::name),
@@ -45,14 +46,16 @@ public final class Town {
 				Codec.unboundedMap(UUIDUtil.STRING_CODEC, BlockPos.CODEC).optionalFieldOf("whereabouts", Map.of())
 						.forGetter(Head::whereabouts),
 				BlockPos.CODEC.listOf().optionalFieldOf("yards", List.of()).forGetter(Head::yards),
-				Field.CODEC.listOf().optionalFieldOf("fields", List.of()).forGetter(Head::fields)
+				Field.CODEC.listOf().optionalFieldOf("fields", List.of()).forGetter(Head::fields),
+				Codec.STRING.optionalFieldOf("specialty", Specialty.NONE.serializedName()).forGetter(Head::specialty),
+				Codec.LONG.optionalFieldOf("specialty_changed", -1L).forGetter(Head::specialtyChanged)
 		).apply(i, Head::new));
 	}
 
 	public static final Codec<Town> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Head.CODEC.forGetter(t -> new Head(t.id, t.name, t.dimension, t.hall, t.mayor, t.mayorName,
 					List.copyOf(t.deputies), t.founded, t.membership, t.election, Map.copyOf(t.whereabouts),
-					List.copyOf(t.yards), List.copyOf(t.fields))),
+					List.copyOf(t.yards), List.copyOf(t.fields), t.specialty.serializedName(), t.specialtyChanged)),
 			House.CODEC.listOf().optionalFieldOf("houses", List.of()).forGetter(t -> List.copyOf(t.houses.values())),
 			Codec.unboundedMap(UUIDUtil.STRING_CODEC, Resident.CODEC).optionalFieldOf("residents", Map.of())
 					.forGetter(t -> t.residents),
@@ -90,6 +93,8 @@ public final class Town {
 		town.whereabouts.putAll(head.whereabouts());
 		town.yards.addAll(head.yards());
 		town.fields.addAll(head.fields());
+		town.specialty = Specialty.fromSerializedName(head.specialty()).orElse(Specialty.NONE);
+		town.specialtyChanged = head.specialtyChanged();
 		return town;
 	}));
 
@@ -127,6 +132,9 @@ public final class Town {
 	private final List<Construction> constructions;
 	/** Les décrets en vigueur. */
 	private final Set<Decree> decrees = java.util.EnumSet.noneOf(Decree.class);
+	/** La spécialité choisie par le maire, et quand (-1 : jamais). */
+	private Specialty specialty = Specialty.NONE;
+	private long specialtyChanged = -1;
 	/** Les villes avec lesquelles elle commerce (brief 07). */
 	private final Set<UUID> partners = new java.util.LinkedHashSet<>();
 	/** Les galeries des mineurs, par treuil. */
@@ -927,6 +935,21 @@ public final class Town {
 	/** Ce que les décrets en vigueur font au moral. */
 	public int decreeMood() {
 		return decrees.stream().mapToInt(Decree::mood).sum();
+	}
+
+	public Specialty specialty() {
+		return specialty;
+	}
+
+	/** Quand la spécialité a été choisie (-1 : jamais). */
+	public long specialtyChanged() {
+		return specialtyChanged;
+	}
+
+	/** Prend cette spécialité, choisie à {@code now} (le délai avant d'en changer part de là). */
+	public void specialize(Specialty specialty, long now) {
+		this.specialty = specialty;
+		this.specialtyChanged = now;
 	}
 
 	public Set<UUID> partners() {
