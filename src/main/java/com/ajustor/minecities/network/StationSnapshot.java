@@ -26,10 +26,14 @@ import java.util.UUID;
  *               {@code closed}), vide sinon
  * @param ores   pour le mineur : ce que le puits peut encore donner, et ce qu'il a déjà donné
  * @param missing pour le bâtisseur : ce qui manque aux chantiers, que les réserves n'ont pas
+ * @param menu   ce que celui qui regarde peut commander à ce métier (vide s'il n'est pas de la ville)
+ * @param orders ses commandes en cours dans cette ville
+ * @param pickups ce qui l'attend, fait, à retirer
  */
 public record StationSnapshot(BlockPos pos, String block, String job, String town, String status, String detail,
 		List<Worker> workers, List<Site> sites, boolean manager, String mine, List<Ore> ores, String mastery,
-		List<Shortage> missing)
+		List<Shortage> missing, List<net.minecraft.world.item.ItemStack> menu, List<Ordered> orders,
+		List<net.minecraft.world.item.ItemStack> pickups)
 		implements CustomPacketPayload {
 	public static final Type<StationSnapshot> TYPE = new Type<>(MineCities.id("open_station"));
 
@@ -48,6 +52,13 @@ public record StationSnapshot(BlockPos pos, String block, String job, String tow
 	/** Un matériau qui manque aux chantiers, et combien. */
 	public record Shortage(net.minecraft.world.item.Item item, int count) {
 	}
+
+	/** Une commande du joueur : ce qu'il attend, et ce qui manque aux réserves pour la faire. */
+	public record Ordered(UUID id, net.minecraft.world.item.ItemStack item, List<Shortage> missing) {
+	}
+
+	private static final StreamCodec<RegistryFriendlyByteBuf, List<net.minecraft.world.item.ItemStack>> STACKS =
+			net.minecraft.world.item.ItemStack.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list());
 
 	private static final StreamCodec<RegistryFriendlyByteBuf, Optional<Component>> OPTIONAL =
 			ComponentSerialization.OPTIONAL_STREAM_CODEC;
@@ -89,11 +100,33 @@ public record StationSnapshot(BlockPos pos, String block, String job, String tow
 			buf.writeVarInt(ore.mined());
 		}
 		buf.writeUtf(s.mastery);
-		buf.writeVarInt(s.missing.size());
-		for (Shortage shortage : s.missing) {
+		writeShortages(buf, s.missing);
+		STACKS.encode(buf, s.menu);
+		buf.writeVarInt(s.orders.size());
+		for (Ordered order : s.orders) {
+			UUIDUtil.STREAM_CODEC.encode(buf, order.id());
+			net.minecraft.world.item.ItemStack.STREAM_CODEC.encode(buf, order.item());
+			writeShortages(buf, order.missing());
+		}
+		STACKS.encode(buf, s.pickups);
+	}
+
+	private static void writeShortages(RegistryFriendlyByteBuf buf, List<Shortage> shortages) {
+		buf.writeVarInt(shortages.size());
+		for (Shortage shortage : shortages) {
 			buf.writeVarInt(net.minecraft.core.registries.BuiltInRegistries.ITEM.getId(shortage.item()));
 			buf.writeVarInt(shortage.count());
 		}
+	}
+
+	private static List<Shortage> readShortages(RegistryFriendlyByteBuf buf) {
+		int count = buf.readVarInt();
+		List<Shortage> shortages = new ArrayList<>(count);
+		for (int i = 0; i < count; i++) {
+			shortages.add(new Shortage(net.minecraft.core.registries.BuiltInRegistries.ITEM.byId(buf.readVarInt()),
+					buf.readVarInt()));
+		}
+		return shortages;
 	}
 
 	private static StationSnapshot read(RegistryFriendlyByteBuf buf) {
@@ -123,14 +156,16 @@ public record StationSnapshot(BlockPos pos, String block, String job, String tow
 			ores.add(new Ore(net.minecraft.world.item.ItemStack.STREAM_CODEC.decode(buf), buf.readVarInt(), buf.readVarInt()));
 		}
 		String mastery = buf.readUtf();
-		int missingCount = buf.readVarInt();
-		List<Shortage> missing = new ArrayList<>(missingCount);
-		for (int i = 0; i < missingCount; i++) {
-			missing.add(new Shortage(net.minecraft.core.registries.BuiltInRegistries.ITEM.byId(buf.readVarInt()),
-					buf.readVarInt()));
+		List<Shortage> missing = readShortages(buf);
+		List<net.minecraft.world.item.ItemStack> menu = STACKS.decode(buf);
+		int orderCount = buf.readVarInt();
+		List<Ordered> orders = new ArrayList<>(orderCount);
+		for (int i = 0; i < orderCount; i++) {
+			orders.add(new Ordered(UUIDUtil.STREAM_CODEC.decode(buf),
+					net.minecraft.world.item.ItemStack.STREAM_CODEC.decode(buf), readShortages(buf)));
 		}
 		return new StationSnapshot(pos, block, job, town, status, detail, workers, sites, manager, mine, ores,
-				mastery, missing);
+				mastery, missing, menu, orders, STACKS.decode(buf));
 	}
 
 	@Override

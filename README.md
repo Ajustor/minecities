@@ -160,6 +160,13 @@ version du mod, les autres mods et le temps de jeu.
      un **golem de fer** (4 blocs de fer et une citrouille sculptée, pris au grenier) ou, à défaut, un
      **golem de neige** (2 blocs de neige et une citrouille).
    Deux postes dans un même atelier font deux travailleurs : les ateliers agrandis en ont deux.
+   **Les commandes** : au poste d'un artisan (joaillier, maçon, verrier, tisserand, bibliothécaire,
+   tanneur, charpentier), un joueur de la ville (maire, adjoint, habitant ; pas un visiteur) commande
+   une fournée d'un de ses ouvrages, trois commandes en cours au plus. L'artisan les sert avant le
+   reste, même si le grenier en a assez, avec les ingrédients des réserves ; le poste dit ce qui manque
+   à chaque commande, et on peut l'annuler. Faite, elle ne va pas au grenier : le joueur est prévenu, et
+   la **retire** à n'importe quel poste d'artisan de la ville (ce qui ne tient pas dans son inventaire tombe à
+   ses pieds). Le forgeron ne prend pas de commandes.
 7. **Faire bâtir** : le maire (ou un adjoint) commande un bâtiment d'après un **schéma**, dans un
    **style** (plaines, taïga, désert, savane, neige, cerisier, marais, badlands, colombage :
    voir la [page Bâtiments](https://ajustor.github.io/minecities/buildings.html)). Il prend son **plan** à l'hôtel de ville (onglet

@@ -112,6 +112,13 @@ your other mods and your playtime.
      next one arrives, or what stops them.
    - **Smithing table → inventor**: when the town is attacked, builds an **iron golem** (4 iron
      blocks, a carved pumpkin) or a **snow golem** (2 snow blocks, a pumpkin) in front of the hall.
+   **Orders**: at a craftsman's workstation (jeweler, mason, glassblower, weaver, librarian, tanner,
+   carpenter), a player of the town (mayor, deputy, resident; not a visitor) orders one batch of their
+   goods, three pending orders at most. The craftsman serves orders first, even when the granary has
+   enough, with ingredients from the stores; the station shows what each order is missing, and an order
+   can be cancelled. Once done it does not go to the granary: the player is told, and **picks it up** at
+   any craftsman's workstation of the town (what does not fit in the inventory drops at their feet). The smith
+   takes no orders.
 6. **Have buildings built**: take a **blueprint** at the town hall (**Plans** tab, with its style:
    plains, taiga, desert, savanna, snowy, cherry blossom, swamp, badlands, half-timbered: see the
    [Buildings page](https://ajustor.github.io/minecities/buildings.html)) and use it on the ground, or type `/town build <blueprint> [style]`:

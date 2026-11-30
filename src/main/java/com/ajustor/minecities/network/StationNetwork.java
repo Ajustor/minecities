@@ -8,6 +8,8 @@ import com.ajustor.minecities.citizen.CitizenEntity;
 import com.ajustor.minecities.citizen.Hunger;
 import com.ajustor.minecities.town.House;
 import com.ajustor.minecities.town.Job;
+import com.ajustor.minecities.town.Membership;
+import com.ajustor.minecities.town.Orders;
 import com.ajustor.minecities.town.Resident;
 import com.ajustor.minecities.town.Town;
 import com.ajustor.minecities.town.Towns;
@@ -177,9 +179,77 @@ public final class StationNetwork {
 		String mastery = town.flatMap(t -> t.houses().stream().filter(h -> h.workstations().stream()
 						.anyMatch(w -> w.pos().equals(pos))).findFirst()
 				.map(h -> com.ajustor.minecities.town.Mastery.state(level, t, h.plaque()))).orElse("");
+		// Les commandes (joueurs de la ville seulement) : ce que ce métier sait faire, ce qu'on attend, ce qui est prêt.
+		List<net.minecraft.world.item.ItemStack> menu = List.of();
+		List<StationSnapshot.Ordered> orders = new ArrayList<>();
+		List<net.minecraft.world.item.ItemStack> pickups = List.of();
+		if (viewer != null && town.filter(t -> t.rank(viewer.getUUID()) != Membership.Rank.VISITOR).isPresent()
+				&& !com.ajustor.minecities.citizen.Crafts.menu(job).isEmpty()) {
+			Town t = town.get();
+			menu = com.ajustor.minecities.citizen.Crafts.menu(job);
+			for (Orders.Order order : t.orders().of(viewer.getUUID())) {
+				List<StationSnapshot.Shortage> lacking = new ArrayList<>();
+				com.ajustor.minecities.citizen.Crafts.missing(level, t, order)
+						.forEach((item, count) -> lacking.add(new StationSnapshot.Shortage(item, count)));
+				orders.add(new StationSnapshot.Ordered(order.id(), order.stack(), lacking));
+			}
+			pickups = Orders.stacks(t.orders().ready(viewer.getUUID()));
+		}
 		return Optional.of(new StationSnapshot(pos, state.getBlock().getDescriptionId(), job.serializedName(),
 				town.map(Town::name).orElse(""), status, detail, workers, sites, manager, mineState, ores, mastery,
-				missing));
+				missing, menu, orders, pickups));
+	}
+
+	/**
+	 * Une action sur les commandes ({@code order}, {@code cancel}, {@code withdraw}) ; vrai si c'en était une.
+	 * Pour {@code order}, la cible porte le rang de l'ouvrage dans le menu du poste.
+	 */
+	public static boolean order(ServerLevel level, ServerPlayer player, BlockPos pos, String action, UUID target) {
+		Optional<Town> town = Towns.get(level.getServer()).at(level.dimension(), pos);
+		if (!List.of("order", "cancel", "withdraw").contains(action)) {
+			return false;
+		}
+		if (town.isEmpty() || town.get().rank(player.getUUID()) == Membership.Rank.VISITOR) {
+			player.sendSystemMessage(Component.translatable("message.minecities.order.visitor")
+					.withStyle(net.minecraft.ChatFormatting.RED));
+			return true;
+		}
+		Orders orders = town.get().orders();
+		switch (action) {
+			case "order" -> {
+				List<net.minecraft.world.item.ItemStack> menu = job(level, pos, level.getBlockState(pos))
+						.map(com.ajustor.minecities.citizen.Crafts::menu).orElse(List.of());
+				int index = (int) target.getLeastSignificantBits();
+				if (index < 0 || index >= menu.size()) {
+					return true;
+				}
+				net.minecraft.world.item.ItemStack item = menu.get(index);
+				Optional<Orders.Order> placed = orders.place(player.getUUID(), item.getItem(), item.getCount(),
+						job(level, pos, level.getBlockState(pos)).orElseThrow());
+				player.sendSystemMessage(placed.isPresent()
+						? Component.translatable("message.minecities.order.placed", item.getCount(), item.getHoverName())
+								.withStyle(net.minecraft.ChatFormatting.GREEN)
+						: Component.translatable("message.minecities.order.full", Orders.MAX_PER_PLAYER)
+								.withStyle(net.minecraft.ChatFormatting.RED));
+			}
+			case "cancel" -> {
+				if (orders.cancel(player.getUUID(), target)) {
+					player.sendSystemMessage(Component.translatable("message.minecities.order.cancelled")
+							.withStyle(net.minecraft.ChatFormatting.GOLD));
+				}
+			}
+			default -> {
+				// Ce qui ne tient pas dans son inventaire tombe à ses pieds.
+				for (net.minecraft.world.item.ItemStack stack : Orders.stacks(orders.withdraw(player.getUUID()))) {
+					player.getInventory().add(stack);
+					if (!stack.isEmpty()) {
+						com.ajustor.minecities.compat.EntityCompat.drop(player, stack);
+					}
+				}
+			}
+		}
+		Towns.get(level.getServer()).changed();
+		return true;
 	}
 
 	/** Un travailleur : ce qu'il fait, d'après ce qu'on voit de lui. */
@@ -248,6 +318,10 @@ public final class StationNetwork {
 				player.sendSystemMessage(Component.translatable(paused ? "message.minecities.build.paused"
 						: "message.minecities.build.resumed", site(level, c).name()).withStyle(net.minecraft.ChatFormatting.GOLD));
 			});
+			open(level, payload.pos(), player);
+			return;
+		}
+		if (order(level, player, payload.pos(), payload.action(), payload.target())) {
 			open(level, payload.pos(), player);
 			return;
 		}

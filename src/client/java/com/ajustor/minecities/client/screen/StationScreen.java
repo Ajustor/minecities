@@ -18,7 +18,8 @@ import java.util.UUID;
  * L'interface d'un poste de travail : le métier et ce qu'il fait, l'état du poste (s'il sert, et
  * sinon pourquoi), ses travailleurs (ce qu'ils font, ce qui leur manque, « Où ? » pour les voir
  * luire) ; pour le bâtisseur, les chantiers de la ville et leur avancement, ce qui leur manque, et un
- * bouton pour le déposer de son inventaire.
+ * bouton pour le déposer de son inventaire. Chez un artisan, un joueur de la ville commande ses
+ * ouvrages, suit ses commandes (et ce qui leur manque), et retire ce qui est prêt.
  */
 public class StationScreen extends Screen {
 	private static final int WIDTH = 300;
@@ -37,6 +38,9 @@ public class StationScreen extends Screen {
 	private static final int CELL = 38;
 	private static final int CELL_ROW = 20;
 	private static final int MAX_CELL_ROWS = 2;
+	/** Les commandes : une case par ouvrage du menu, une ligne par commande en cours. */
+	private static final int SLOT = 22;
+	private static final int ORDER_ROW = 18;
 
 	private StationSnapshot station;
 	private int left;
@@ -103,6 +107,25 @@ public class StationScreen extends Screen {
 				sy += 12;
 			}
 		}
+		if (!station.menu().isEmpty()) {
+			int oy = ordersTop() + 12;
+			List<net.minecraft.world.item.ItemStack> menu = station.menu();
+			for (int i = 0; i < menu.size(); i++) {
+				net.minecraft.world.item.ItemStack item = menu.get(i);
+				UUID index = new UUID(0, i);
+				addRenderableWidget(Button.builder(Component.empty(), b -> send("order", index))
+						.tooltip(Tooltip.create(Component.translatable("screen.minecities.order.tooltip", item.getCount(),
+								item.getHoverName())))
+						.bounds(slotX(i), oy + (i / slotsPerRow()) * SLOT, 20, 20).build());
+			}
+			oy += menuRows() * SLOT + 16;
+			for (StationSnapshot.Ordered order : station.orders()) {
+				addRenderableWidget(Button.builder(Component.literal("✕"), b -> send("cancel", order.id()))
+						.tooltip(Tooltip.create(Component.translatable("screen.minecities.order.cancel")))
+						.bounds(left + WIDTH - 22, oy, 12, 12).build());
+				oy += ORDER_ROW;
+			}
+		}
 		// « Terminé » au milieu, ou à droite quand un bouton d'action occupe la gauche.
 		int done = left + WIDTH - 90;
 		if (station.manager() && station.mine().equals("exhausted")) {
@@ -114,6 +137,10 @@ public class StationScreen extends Screen {
 					b -> send("supply", TownActionPayload.NONE))
 					.tooltip(Tooltip.create(Component.translatable("screen.minecities.station.supply.tooltip")))
 					.bounds(left + 10, top + boxHeight - 24, 170, 18).build());
+		} else if (!station.pickups().isEmpty()) {
+			// Retirer ce que les artisans ont fait pour lui.
+			addRenderableWidget(Button.builder(Component.translatable("screen.minecities.order.withdraw"),
+					b -> send("withdraw", TownActionPayload.NONE)).bounds(left + 10, top + boxHeight - 24, 130, 18).build());
 		} else {
 			done = left + WIDTH / 2 - 40;
 		}
@@ -137,7 +164,39 @@ public class StationScreen extends Screen {
 			y += 12 + 12 * (int) Math.min(MAX_SITES, station.sites().size());
 			y += 16 + CELL_ROW * missingRows();
 		}
-		return y;
+		return y + ordersHeight();
+	}
+
+	/** Où commencent les commandes : sous les travailleurs (un artisan n'a ni puits ni chantiers). */
+	private int ordersTop() {
+		return workersTop() + ROW * (int) Math.min(MAX_WORKERS, station.workers().size());
+	}
+
+	private static int slotsPerRow() {
+		return (WIDTH - 24) / SLOT;
+	}
+
+	private int slotX(int i) {
+		return left + 12 + (i % slotsPerRow()) * SLOT;
+	}
+
+	private int menuRows() {
+		return (station.menu().size() + slotsPerRow() - 1) / slotsPerRow();
+	}
+
+	/** La hauteur des commandes : le menu, les commandes en cours, ce qui est prêt. */
+	private int ordersHeight() {
+		if (station.menu().isEmpty()) {
+			return 0;
+		}
+		int h = 12 + menuRows() * SLOT + 4;
+		if (!station.orders().isEmpty()) {
+			h += 12 + ORDER_ROW * station.orders().size();
+		}
+		if (!station.pickups().isEmpty()) {
+			h += 12 + 20;
+		}
+		return h;
 	}
 
 	/** Combien de cases tiennent sur une rangée. */
@@ -238,6 +297,62 @@ public class StationScreen extends Screen {
 			missing(graphics, y + 4, mouseX, mouseY);
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		orders(graphics, mouseX, mouseY);
+	}
+
+	/** Les commandes : le menu (les icônes sur leurs boutons), les commandes en cours et ce qui leur manque, ce qui est prêt. */
+	private void orders(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		if (station.menu().isEmpty()) {
+			return;
+		}
+		int y = ordersTop();
+		graphics.text(font, Component.translatable("screen.minecities.order.menu"), left + 12, y, ACCENT, false);
+		y += 12;
+		List<net.minecraft.world.item.ItemStack> menu = station.menu();
+		for (int i = 0; i < menu.size(); i++) {
+			int x = slotX(i);
+			int row = y + (i / slotsPerRow()) * SLOT;
+			graphics.item(menu.get(i), x + 2, row + 2);
+			graphics.itemDecorations(font, menu.get(i), x + 2, row + 2);
+		}
+		y += menuRows() * SLOT + 4;
+		if (!station.orders().isEmpty()) {
+			graphics.text(font, Component.translatable("screen.minecities.order.pending", station.orders().size(),
+					com.ajustor.minecities.town.Orders.MAX_PER_PLAYER), left + 12, y, ACCENT, false);
+			y += 12;
+			for (StationSnapshot.Ordered order : station.orders()) {
+				graphics.item(order.item(), left + 14, y - 2);
+				graphics.text(font, Component.literal("×" + order.item().getCount()), left + 32, y + 2, INK, false);
+				if (order.missing().isEmpty()) {
+					graphics.text(font, Component.translatable("screen.minecities.order.waiting"), left + 60, y + 2, GOOD,
+							false);
+				} else {
+					graphics.text(font, Component.translatable("screen.minecities.order.lacking"), left + 60, y + 2, BAD,
+							false);
+					int x = left + 60 + font.width(Component.translatable("screen.minecities.order.lacking")) + 4;
+					for (StationSnapshot.Shortage shortage : order.missing()) {
+						net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(shortage.item());
+						graphics.item(stack, x, y - 2);
+						graphics.text(font, Component.literal("×" + shortage.count()), x + 17, y + 2, BAD, false);
+						if (mouseX >= x && mouseX < x + CELL && mouseY >= y - 2 && mouseY < y + 14) {
+							graphics.setTooltipForNextFrame(font, stack, mouseX, mouseY);
+						}
+						x += CELL;
+					}
+				}
+				y += ORDER_ROW;
+			}
+		}
+		if (!station.pickups().isEmpty()) {
+			graphics.text(font, Component.translatable("screen.minecities.order.ready"), left + 12, y, GOOD, false);
+			y += 12;
+			int x = left + 12;
+			for (net.minecraft.world.item.ItemStack stack : station.pickups().stream().limit(slotsPerRow()).toList()) {
+				graphics.item(stack, x + 2, y);
+				graphics.itemDecorations(font, stack, x + 2, y);
+				x += SLOT;
+			}
+		}
 	}
 
 	/** Ce qui manque aux chantiers : l'icône et le nombre de chaque matériau ; ce qui ne tient pas se compte à la fin. */
