@@ -9,8 +9,9 @@ remplace (plaines, taïga, désert, savane : voir BuildStyle.java). « . » lais
 « espace » exige de l'air.
 
 La porte est au nord, précédée d'un perron (une marche d'escalier en z = 0, car la fondation
-surélève le plancher d'un bloc) ; la plaque est accrochée à l'intérieur du mur nord, et déclare le
-bâtiment une fois fini. Modifier ce script puis le relancer plutôt que retoucher les JSON.
+surélève le plancher d'un bloc) ; la plaque est accrochée dehors, sur la façade à côté de la porte
+(les plans la dessinent dedans, contre le mur nord : blueprint() la sort), et déclare le bâtiment
+une fois fini. Modifier ce script puis le relancer plutôt que retoucher les JSON.
 """
 import importlib
 import json
@@ -39,6 +40,8 @@ KEY = {
     "C": "minecraft:chest[facing=south]",
     "t": "minecraft:torch",
     "L": "minecities:house_plaque[facing=south]",
+    # La plaque dehors, sur la façade à côté de la porte (regardant le perron) : voir hang_outside.
+    "£": "minecities:house_plaque[facing=north]",
     "k": "minecraft:composter",
     "s": "minecraft:smoker[facing=north]",
     "l": "{stripped_log}[axis=y]",
@@ -251,8 +254,34 @@ def porch(layers, door_x=3, overhang=False):
     return [["".join(row)] + list(layer) for row, layer in zip(out, layers)]
 
 
+# Ce qui porte une plaque : des blocs pleins (murs, poteaux, maçonnerie), pas une vitre ni des barreaux.
+STURDY = set("WPKZQFOXV0,MUYR|°")
+
+
+def hang_outside(name, layers, door_x):
+    """
+    Sort la plaque sur la façade, à côté de la porte, comme le nom sur une maison : la case de la plaque
+    dans la pièce redevient de l'air, et la plaque pend au mur de façade, du côté du perron, à sa
+    hauteur, à gauche de la porte (à droite si le mur n'y peut pas la porter). Le relevé traverse le
+    mur pour trouver la pièce ; le bâtisseur la pose après les murs (BuildPlan.stage).
+    """
+    spots = [(x, y, z) for y, layer in enumerate(layers) for z, row in enumerate(layer)
+             for x, ch in enumerate(row) if ch == "L"]
+    if not spots:
+        return layers
+    assert len(spots) == 1, f"{name} : plusieurs plaques {spots}"
+    px, py, pz = spots[0]
+    out = [[list(row) for row in layer] for layer in layers]
+    out[py][pz][px] = " "
+    for x in (door_x - 1, door_x + 1):
+        if out[py][0][x] == "." and out[py][1][x] in STURDY:
+            out[py][0][x] = "£"
+            return [["".join(row) for row in layer] for layer in out]
+    raise ValueError(f"{name} : pas de mur plein à côté de la porte pour la plaque")
+
+
 def blueprint(name, kind, layers, upgrade=None, door_x=3, tier=None, overhang=False, key=None):
-    layers = porch(layers, door_x, overhang)
+    layers = hang_outside(name, porch(layers, door_x, overhang), door_x)
     used = {ch for layer in layers for row in layer for ch in row}
     full = {**KEY, **(key or {})}
     unknown = sorted(ch for ch in used if ch != "." and ch not in full)

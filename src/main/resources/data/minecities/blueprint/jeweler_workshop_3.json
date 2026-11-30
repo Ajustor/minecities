@@ -24,9 +24,9 @@
    "...§..§..§......."
   ],
   [
-   ".................",
+   "...£.............",
    ".ZIWdGGZGGGZ.....",
-   ".W L      +W.αδ.δ",
+   ".W        +W.αδ.δ",
    "(W1       1W)....",
    ".I         I.....",
    "(W         W)....",
@@ -155,7 +155,6 @@
   "I": "minecraft:iron_bars",
   "J": "minecraft:lantern[hanging=true]",
   "K": "{brick}",
-  "L": "minecities:house_plaque[facing=south]",
   "Q": "{fine_foundation}",
   "R": "{roof}",
   "W": "{wall}",
@@ -166,6 +165,7 @@
   "f": "{floor}",
   "j": "minecities:jeweler_bench[facing=north]",
   "|": "{frame}[axis=x]",
+  "£": "minecities:house_plaque[facing=north]",
   "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:polished_blackstone",
   "β": "minecraft:gilded_blackstone",

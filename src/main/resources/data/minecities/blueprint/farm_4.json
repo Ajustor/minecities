@@ -24,9 +24,9 @@
    "...§..§..§.......       "
   ],
   [
-   "........................",
+   "...£....................",
    ".VHWdWWVWWVWHVW.........",
-   ".W L        +WWW........",
+   ".W          +WWW........",
    "(W           WW.........",
    ".H          1H..........",
    "(W           W)E........",
@@ -178,7 +178,6 @@
   "H": "minecraft:white_stained_glass_pane",
   "J": "minecraft:lantern[hanging=true]",
   "K": "{brick}",
-  "L": "minecities:house_plaque[facing=south]",
   "Q": "{fine_foundation}",
   "R": "{roof}",
   "T": "minecraft:farmland",
@@ -195,6 +194,7 @@
   "|": "{frame}[axis=x]",
   "}": "{fine_roof_stairs}[facing=west,half=bottom,shape=straight]",
   "~": "minecraft:water",
+  "£": "minecities:house_plaque[facing=north]",
   "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:carved_pumpkin[facing=north]",
   "δ": "{fine_roof_stairs}[facing=south,half=bottom,shape=straight]",

@@ -20,7 +20,7 @@ your other mods and your playtime.
    over: villagers keep their trades and count towards the population, their houses become town
    houses, and jobless villagers gradually become citizens. A player can run several towns.
 2. **Build a house** with any blocks: an enclosed room, at least one **door** and one **bed** (one
-   citizen per bed). Hang a **house plaque** on an inside wall: the house is surveyed and
+   citizen per bed). Hang a **house plaque** on a wall, inside or outside next to the door: the house is surveyed and
    registered, or a message tells you what is missing.
 3. **The town hall** opens a **screen**: town summary, citizens (job, hunger, family, needs), the
    **registry** of marriage requests, the **buildings**, and the shared **granary**; the town's
@@ -140,7 +140,7 @@ your other mods and your playtime.
    level 4 workers have master's tools: farmer and miner harvest as with Fortune II, the fisherman
    fishes as with Luck of the Sea III, the smith forges full iron armour for guards. For defence: the **barracks**, the **guard tower** and the
    **inventor's workshop**; for health, the **infirmary**; from Town on, the **market**. Datapacks can add blueprints (`data/<ns>/blueprint/`). So can you: save a building with a vanilla
-   **structure block** (Save mode, door facing north, a house plaque inside so it registers itself); a few
+   **structure block** (Save mode, door facing north, a house plaque inside or next to the door so it registers itself); a few
    seconds later `/town build <name>` orders it, e.g. `/town build minecraft:my_house`.
 6 bis. **Warehouse**: a warehouse ledger makes a declared building the town's warehouse. Food and
    emeralds go to the granary, everything else to the warehouse. Without couriers everyone walks there;

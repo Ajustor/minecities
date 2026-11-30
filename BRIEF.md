@@ -38,7 +38,9 @@ Un mod de villes « à la MineColonies », mais **vanilla-friendly** :
 
 ### Règles
 
-- **Bâtiment** : depuis la plaque, on remplit l'espace libre (air, torches, tapis…). Les murs sont
+- **Bâtiment** : depuis la plaque, on remplit l'espace libre (air, torches, tapis…). La plaque
+  va dedans ou dehors à côté de la porte : si l'espace devant elle n'est pas clos, on traverse le mur
+  qui la porte (3 blocs au plus) et on relève la pièce derrière. Les murs sont
   les blocs qui bloquent le mouvement, plus vitres, barreaux, clôtures et murets ; portes, trappes
   et portillons ferment une ouverture et comptent comme porte. L'intérieur doit rester sous
   2048 blocs et tenir dans un cube de 32. Il faut au moins une porte, et des lits (une **maison** :

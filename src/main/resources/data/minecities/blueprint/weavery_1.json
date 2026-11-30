@@ -24,9 +24,9 @@
    "..........EEEE."
   ],
   [
-   "...............",
+   "...£...........",
    ".PPPdPPP.......",
-   ".P L  +P..PγδεP",
+   ".P    +P..PγδεP",
    "(P     P)......",
    ".E     E.......",
    "(P     P)......",
@@ -80,7 +80,6 @@
   "D": "{door}[facing=north,half=lower,hinge=left]",
   "E": "{fence}",
   "J": "minecraft:lantern[hanging=true]",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "P": "{frame}[axis=y]",
   "S": "{roof_slab}[type=bottom]",
@@ -91,6 +90,7 @@
   "t": "minecraft:torch",
   "z": "minecraft:loom[facing=north]",
   "|": "{frame}[axis=x]",
+  "£": "minecities:house_plaque[facing=north]",
   "γ": "minecraft:light_blue_wool",
   "δ": "minecraft:lime_wool",
   "ε": "minecraft:orange_wool"

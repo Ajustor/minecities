@@ -26,9 +26,9 @@
    "..E..E..E....      "
   ],
   [
-   "...................",
+   "...£...............",
    ".ZIWdWWZWWIZβ......",
-   ".W L      +W.......",
+   ".W        +W.......",
    "(W         W)......",
    ".I         I.......",
    "(W1        W)......",
@@ -167,7 +167,6 @@
   "I": "minecraft:iron_bars",
   "J": "minecraft:lantern[hanging=true]",
   "K": "{brick}",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "Q": "{fine_foundation}",
   "R": "{roof}",
@@ -179,6 +178,7 @@
   "r": "minecraft:barrel[facing=up]",
   "|": "{frame}[axis=x]",
   "~": "minecraft:water",
+  "£": "minecities:house_plaque[facing=north]",
   "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:barrel[facing=east]",
   "β": "minecraft:barrel[facing=north]",

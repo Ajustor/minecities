@@ -24,9 +24,9 @@
    "..........."
   ],
   [
-   "...........",
+   "...£.......",
    ".PPPdPPP.PP",
-   ".P L  +P.PP",
+   ".P    +P.PP",
    "(P     P)..",
    ".E     E...",
    "(P     P)..",
@@ -125,7 +125,6 @@
   "E": "{fence}",
   "I": "minecraft:iron_bars",
   "J": "minecraft:lantern[hanging=true]",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "P": "{frame}[axis=y]",
   "S": "{roof_slab}[type=bottom]",
@@ -136,6 +135,7 @@
   "i": "minecraft:smithing_table",
   "n": "minecraft:anvil[facing=east]",
   "t": "minecraft:torch",
+  "£": "minecities:house_plaque[facing=north]",
   "α": "minecraft:lightning_rod[facing=up]"
  },
  "upgrade": "minecities:inventor_workshop_2"

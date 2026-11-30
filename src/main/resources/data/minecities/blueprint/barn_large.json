@@ -22,9 +22,9 @@
    "PWWWWWWWP........"
   ],
   [
-   ".................",
+   "..£..............",
    "PWWdWWWWP........",
-   "W L     W........",
+   "W       W........",
    "W       W........",
    "G       G........",
    "W       W........",
@@ -110,7 +110,6 @@
   "D": "{door}[facing=north,half=lower,hinge=left]",
   "E": "{fence}",
   "G": "{window}",
-  "L": "minecities:house_plaque[facing=south]",
   "P": "{frame}[axis=y]",
   "Q": "{fine_foundation}",
   "R": "{roof}",
@@ -120,7 +119,8 @@
   "f": "{floor}",
   "g": "{fence_gate}[facing=north]",
   "h": "minecraft:hay_block[axis=y]",
-  "t": "minecraft:torch"
+  "t": "minecraft:torch",
+  "£": "minecities:house_plaque[facing=north]"
  },
  "upgrade": "minecities:barn_3",
  "legacy": true

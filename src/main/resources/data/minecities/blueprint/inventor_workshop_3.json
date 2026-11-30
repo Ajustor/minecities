@@ -24,9 +24,9 @@
    "...§..§..§....."
   ],
   [
-   "...............",
+   "...£...........",
    ".ZIWdWWZWWIZ.ZZ",
-   ".W L      +W.ZZ",
+   ".W        +W.ZZ",
    "(W         W)..",
    ".I         I...",
    "(W         W)..",
@@ -177,7 +177,6 @@
   "I": "minecraft:iron_bars",
   "J": "minecraft:lantern[hanging=true]",
   "K": "{brick}",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "Q": "{fine_foundation}",
   "R": "{roof}",
@@ -189,6 +188,7 @@
   "i": "minecraft:smithing_table",
   "n": "minecraft:anvil[facing=east]",
   "|": "{frame}[axis=x]",
+  "£": "minecities:house_plaque[facing=north]",
   "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:lightning_rod[facing=up]",
   "β": "minecraft:redstone_lamp[lit=false]",

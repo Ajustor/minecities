@@ -31,8 +31,8 @@ version du mod, les autres mods et le temps de jeu.
    plusieurs villes.
 2. **Bâtir une maison**, avec les blocs que vous voulez : une pièce close (murs, sol, toit), au
    moins une **porte** et au moins un **lit**. Chaque lit loge un citoyen. Accrochez une
-   **plaque de maison** sur un mur intérieur : la maison est relevée et enregistrée, et un message
-   dit ce qui manque si elle n'est pas reconnue. Un clic sur la plaque la relève à nouveau.
+   **plaque de maison** sur un mur, dedans ou dehors à côté de la porte (comme un nom sur une
+   maison) : la maison est relevée et enregistrée, et un message dit ce qui manque si elle n'est pas reconnue. Un clic sur la plaque la relève à nouveau.
 3. **L'hôtel de ville** : un clic ouvre son **écran** : le résumé de la ville (et son bonheur moyen),
    la liste des citoyens (métier, faim, humeur, famille, ce qui leur manque ; « Où ? » les fait luire),
    les **bâtiments**, le **registre** des demandes de mariage, et le **grenier** commun où les citoyens
@@ -207,8 +207,8 @@ version du mod, les autres mods et le temps de jeu.
    **boulangerie**, la **taillerie de pierre**, la **verrerie**, le **tissage**, le **rucher** et, dès la
    ville, le **marché**, la **joaillerie** et la **bibliothèque** ; chacun a ses quatre niveaux. Les datapacks peuvent ajouter
    des schémas (`data/<ns>/blueprint/*.json`). Vos propres bâtiments aussi : enregistrez-en un avec un
-   **bloc de structure** vanilla (mode Sauvegarde, porte au nord, une plaque de maison à l'intérieur pour
-   qu'il se déclare tout seul) ; quelques secondes après, `/ville build <nom>` le commande, comme
+   **bloc de structure** vanilla (mode Sauvegarde, porte au nord, une plaque de maison dedans ou à côté
+   de la porte pour qu'il se déclare tout seul) ; quelques secondes après, `/ville build <nom>` le commande, comme
    `/ville build minecraft:ma_maison`.
 7 bis. **L'entrepôt** : un **registre d'entrepôt** posé dans un bâtiment déclaré en fait l'entrepôt de la
    ville, et tous ses coffres la réserve commune. La nourriture et les émeraudes vont au grenier, tout

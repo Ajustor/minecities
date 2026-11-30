@@ -24,9 +24,9 @@
    "...§..§........"
   ],
   [
-   "...............",
+   "...£...........",
    ".PGWdWWPGP.αα..",
-   ".W L    +W.αα..",
+   ".W      +W.αα..",
    "(W       W)..P.",
    ".G       G.α...",
    "(W       W)αβP.",
@@ -139,7 +139,6 @@
   "F": "{foundation}",
   "G": "{window}",
   "J": "minecraft:lantern[hanging=true]",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "P": "{frame}[axis=y]",
   "R": "{roof}",
@@ -151,6 +150,7 @@
   "l": "{stripped_log}[axis=y]",
   "t": "minecraft:torch",
   "|": "{frame}[axis=x]",
+  "£": "minecities:house_plaque[facing=north]",
   "¦": "minecraft:oak_log[axis=y]",
   "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:spruce_log[axis=z]",

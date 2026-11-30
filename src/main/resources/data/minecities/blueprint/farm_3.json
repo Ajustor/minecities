@@ -24,9 +24,9 @@
    "...§..§..§.....       "
   ],
   [
-   "......................",
+   "...£..................",
    ".ZIWdWWZWWIZW.........",
-   ".W L      +WWW........",
+   ".W        +WWW........",
    "(W         WW.........",
    ".I         I..........",
    "(W         W)E........",
@@ -167,7 +167,6 @@
   "I": "minecraft:iron_bars",
   "J": "minecraft:lantern[hanging=true]",
   "K": "{brick}",
-  "L": "minecities:house_plaque[facing=south]",
   "Q": "{fine_foundation}",
   "R": "{roof}",
   "T": "minecraft:farmland",
@@ -180,6 +179,7 @@
   "k": "minecraft:composter",
   "|": "{frame}[axis=x]",
   "~": "minecraft:water",
+  "£": "minecities:house_plaque[facing=north]",
   "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:carved_pumpkin[facing=north]",
   "β": "{roof_stairs}[facing=south,half=bottom,shape=straight]",

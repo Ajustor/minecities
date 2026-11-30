@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Reconnaît un bâtiment construit par le joueur, sans plan imposé : depuis la plaque posée à
- * l'intérieur, on remplit l'espace libre de proche en proche. Si ce remplissage reste enfermé
+ * Reconnaît un bâtiment construit par le joueur, sans plan imposé : depuis la plaque, on remplit
+ * l'espace libre de proche en proche (voir {@link #survey} pour une plaque accrochée dehors). Si ce remplissage reste enfermé
  * (murs, toit, sol, portes fermant les ouvertures), c'est un bâtiment ; les lits (une maison), les
  * postes de travail (un atelier) et les coffres qui bordent cet espace sont les siens.
  *
@@ -22,6 +22,8 @@ public final class HouseScanner {
 	public static final int MAX_EXTENT = 32;
 	/** Il faut au moins de quoi se tenir debout. */
 	public static final int MIN_VOLUME = 4;
+	/** Une plaque accrochée dehors : on traverse au plus ce nombre de blocs de mur pour entrer. */
+	public static final int MAX_WALL = 3;
 
 	private static final int[][] DIRECTIONS = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
 
@@ -95,6 +97,34 @@ public final class HouseScanner {
 	}
 
 	private HouseScanner() {
+	}
+
+	/**
+	 * Relève le bâtiment d'une plaque accrochée à un mur, dedans ou dehors ; {@code dx}, {@code dz} va
+	 * du mur vers la plaque. On relève d'abord l'espace devant la plaque, comme toujours ; s'il n'est
+	 * pas clos (la plaque est dehors, à côté de la porte), on traverse le mur qui la porte (jusqu'à
+	 * {@link #MAX_WALL} blocs d'épaisseur) et on relève la pièce derrière. Si l'espace derrière n'est pas
+	 * clos non plus (un muret de jardin, une clôture), le relevé de devant reste : rien n'est déclaré.
+	 */
+	public static Result survey(World world, Pos plaque, int dx, int dz) {
+		Result front = scan(world, plaque);
+		if (front.status() != Status.NOT_ENCLOSED || dx == 0 && dz == 0) {
+			return front;
+		}
+		for (int i = 1; i <= MAX_WALL + 1; i++) {
+			Pos p = new Pos(plaque.x - dx * i, plaque.y, plaque.z - dz * i);
+			Cell cell = world.classify(p.x, p.y, p.z);
+			if (cell != Cell.OPEN && cell != Cell.PLAQUE) {
+				continue;
+			}
+			if (i == 1) {
+				// Rien derrière la plaque : elle ne tient à aucun mur.
+				return front;
+			}
+			Result back = scan(world, p);
+			return back.status() == Status.NOT_ENCLOSED ? front : back;
+		}
+		return front;
 	}
 
 	/** Relève la maison dont l'intérieur contient {@code start} (la plaque, toujours tenue pour libre). */

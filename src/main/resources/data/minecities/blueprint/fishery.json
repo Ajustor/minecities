@@ -22,9 +22,9 @@
    "PWWWWWP      "
   ],
   [
-   ".............",
+   "..£..........",
    "PWWdWWP......",
-   "W L   W......",
+   "W     W......",
    "W     W......",
    "G     G......",
    "W     W......",
@@ -68,7 +68,6 @@
   "D": "{door}[facing=north,half=lower,hinge=left]",
   "F": "{foundation}",
   "G": "{window}",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "P": "{frame}[axis=y]",
   "R": "{roof}",
@@ -79,7 +78,8 @@
   "f": "{floor}",
   "r": "minecraft:barrel[facing=up]",
   "t": "minecraft:torch",
-  "~": "minecraft:water"
+  "~": "minecraft:water",
+  "£": "minecities:house_plaque[facing=north]"
  },
  "upgrade": "minecities:fishery_2",
  "legacy": true

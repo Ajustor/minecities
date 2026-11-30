@@ -30,7 +30,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.Map;
 
 /**
- * La plaque de maison, accrochée à un mur, côté intérieur. Elle déclare la maison à la ville dont
+ * La plaque de maison, accrochée à un mur, dedans ou dehors à côté de la porte (le relevé traverse
+ * alors le mur, voir {@link com.ajustor.minecities.town.HouseScanner#survey}). Elle déclare la maison à la ville dont
  * elle est sur le territoire : la pièce doit être close (portes comprises) et avoir au moins un lit,
  * chaque lit accueillant un citoyen. Un clic dessus relève la maison à nouveau et en dit l'état.
  */

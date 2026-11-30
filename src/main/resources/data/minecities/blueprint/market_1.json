@@ -24,9 +24,9 @@
    "............"
   ],
   [
-   "............",
+   "...£........",
    ".PPPdPPP.E..",
-   ".P L  +P..6.",
+   ".P    +P..6.",
    "(P     P).7.",
    ".E     E.E..",
    "(P     P)...",
@@ -84,7 +84,6 @@
   "D": "{door}[facing=north,half=lower,hinge=left]",
   "E": "{fence}",
   "J": "minecraft:lantern[hanging=true]",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "P": "{frame}[axis=y]",
   "S": "{roof_slab}[type=bottom]",
@@ -94,6 +93,7 @@
   "p": "minecraft:lectern[facing=north]",
   "t": "minecraft:torch",
   "y": "minecraft:barrel[facing=north]",
+  "£": "minecities:house_plaque[facing=north]",
   "α": "minecraft:red_wool",
   "ε": "minecraft:barrel[facing=east]"
  },

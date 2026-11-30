@@ -24,9 +24,9 @@
    "...§..§....."
   ],
   [
-   "............",
+   "...£........",
    ".PGWdGGPGP..",
-   ".W L    +W.P",
+   ".W      +W.P",
    "(W1      W).",
    ".G       G..",
    "(W       W).",
@@ -142,7 +142,6 @@
   "F": "{foundation}",
   "G": "{window}",
   "J": "minecraft:lantern[hanging=true]",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "P": "{frame}[axis=y]",
   "R": "{roof}",
@@ -154,6 +153,7 @@
   "j": "minecities:jeweler_bench[facing=north]",
   "t": "minecraft:torch",
   "|": "{frame}[axis=x]",
+  "£": "minecities:house_plaque[facing=north]",
   "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:polished_blackstone",
   "γ": "minecraft:yellow_wall_banner[facing=north]"

@@ -32,9 +32,9 @@
    ".............EhhhE"
   ],
   [
-   "..................",
+   "...£..............",
    ".ZIWdWWZWWIZ..   .",
-   ".W L      +W..   .",
+   ".W        +W..   .",
    "(W         W).   .",
    ".I         I..   .",
    "(W1        W).   .",
@@ -247,7 +247,6 @@
   "I": "minecraft:iron_bars",
   "J": "minecraft:lantern[hanging=true]",
   "K": "{brick}",
-  "L": "minecities:house_plaque[facing=south]",
   "P": "{frame}[axis=y]",
   "Q": "{fine_foundation}",
   "R": "{roof}",
@@ -258,6 +257,7 @@
   "f": "{floor}",
   "h": "minecraft:hay_block[axis=y]",
   "|": "{frame}[axis=x]",
+  "£": "minecities:house_plaque[facing=north]",
   "¥": "minecities:archer_station[facing=north]",
   "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:target",

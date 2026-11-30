@@ -22,9 +22,9 @@
    "PWWWWWP"
   ],
   [
-   ".......",
+   "..£....",
    "PWWdWWP",
-   "W L   W",
+   "W     W",
    "W     W",
    "G     G",
    "W     W",
@@ -69,7 +69,6 @@
   "D": "{door}[facing=north,half=lower,hinge=left]",
   "F": "{foundation}",
   "G": "{window}",
-  "L": "minecities:house_plaque[facing=south]",
   "P": "{frame}[axis=y]",
   "R": "{roof}",
   "S": "{roof_slab}[type=bottom]",
@@ -78,7 +77,8 @@
   "b": "{bed}[facing=south,part=foot]",
   "d": "{door}[facing=north,half=upper,hinge=left]",
   "f": "{floor}",
-  "t": "minecraft:torch"
+  "t": "minecraft:torch",
+  "£": "minecities:house_plaque[facing=north]"
  },
  "upgrade": "minecities:house_2",
  "legacy": true

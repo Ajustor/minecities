@@ -24,9 +24,9 @@
    "...§..§....."
   ],
   [
-   "............",
+   "...£........",
    ".PGWdWWPGPOO",
-   ".W L    +WOO",
+   ".W      +WOO",
    "(W       W).",
    ".G       Gαγ",
    "(W       W)δ",
@@ -152,7 +152,6 @@
   "G": "{window}",
   "I": "minecraft:iron_bars",
   "J": "minecraft:lantern[hanging=true]",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "P": "{frame}[axis=y]",
   "R": "{roof}",
@@ -164,6 +163,7 @@
   "s": "minecraft:smoker[facing=north]",
   "t": "minecraft:torch",
   "|": "{frame}[axis=x]",
+  "£": "minecities:house_plaque[facing=north]",
   "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:potted_fern",
   "γ": "minecraft:potted_flowering_azalea_bush",
