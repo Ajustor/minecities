@@ -1,21 +1,114 @@
 package com.ajustor.minecities.client.render;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
 
 /**
  * Le citoyen, sur le squelette du joueur, avec un geste par action : par-dessus l'animation
  * ordinaire (marche, regard), les bras et la tête jouent ce qu'il fait.
  */
 public class CitizenModel extends HumanoidModel<CitizenRenderer.State> {
+	/** Le ventre d'une future mère, enfant du corps (il en suit les gestes) ; absent des autres couches. */
+	private final ModelPart belly;
+	/** Les cheveux longs et la jupe d'une femme, enfants du corps ; absents chez les hommes. */
+	private final ModelPart hair;
+	private final ModelPart skirt;
+	/** Les bras fins (3 pixels) d'une femme : la main est un demi-pixel plus près du corps. */
+	private final boolean slim;
+
 	public CitizenModel(ModelPart root) {
+		this(root, false);
+	}
+
+	public CitizenModel(ModelPart root, boolean slim) {
 		super(root);
+		this.slim = slim;
+		belly = body.hasChild("belly") ? body.getChild("belly") : null;
+		hair = body.hasChild("long_hair") ? body.getChild("long_hair") : null;
+		skirt = body.hasChild("skirt") ? body.getChild("skirt") : null;
+	}
+
+	/** Un homme : le squelette du joueur aux bras larges, peau de 64 x 64. */
+	public static LayerDefinition male() {
+		return LayerDefinition.create(withBelly(PlayerModel.createMesh(CubeDeformation.NONE, false)), 64, 64);
+	}
+
+	/**
+	 * Une femme : le squelette du joueur aux bras fins (comme Alex), des cheveux qui tombent dans le dos
+	 * et une jupe évasée jusqu'aux genoux. La peau fait 128 x 64 : à gauche, une peau de joueur aux
+	 * bras fins ; à droite (u ≥ 64), les cheveux et la jupe (voir tools/textures/generate.py).
+	 */
+	public static LayerDefinition female() {
+		MeshDefinition mesh = withBelly(PlayerModel.createMesh(CubeDeformation.NONE, true));
+		PartDefinition body = mesh.getRoot().getChild("body");
+		// Les cheveux : un pan de 8 x 7, derrière la nuque et le haut du dos (le dos est à z = 2).
+		body.addOrReplaceChild("long_hair", CubeListBuilder.create().texOffs(64, 0)
+				.addBox(-4, 0, 2, 8, 7, 2), PartPose.offset(0, 0.2f, 0.35f));
+		// La jupe : un haut ajusté à la taille, puis un bas plus large qui s'arrête aux genoux.
+		body.addOrReplaceChild("skirt", CubeListBuilder.create()
+				.texOffs(64, 16).addBox(-4, 10, -2, 8, 5, 4, new CubeDeformation(0.4f))
+				.texOffs(64, 32).addBox(-4, 14, -2, 8, 4, 4, new CubeDeformation(1.0f)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 128, 64);
+	}
+
+	@Override
+	public void translateToHand(HumanoidRenderState state, HumanoidArm arm, PoseStack poseStack) {
+		if (!slim) {
+			super.translateToHand(state, arm, poseStack);
+			return;
+		}
+		// Comme le joueur aux bras fins : l'objet tenu suit la main, un demi-pixel plus près du corps.
+		ModelPart part = getArm(arm);
+		float shift = 0.5f * (arm == HumanoidArm.RIGHT ? 1 : -1);
+		part.x += shift;
+		part.translateAndRotate(poseStack);
+		part.x -= shift;
+	}
+
+	/**
+	 * Ajoute le ventre au corps, caché tant qu'elle n'est pas enceinte : un dôme en gradins, des couches
+	 * d'un pixel de plus en plus petites vers l'avant (6 x 6, puis 6 x 4 et 4 x 6 en croix, 4 x 4, et
+	 * 2 x 2 à la pointe), un peu sous la taille. Son pivot est contre le devant du corps : il s'arrondit
+	 * vers l'avant. Toutes les couches prennent la même case de la peau, d'une seule couleur (le devant
+	 * de la tenue, peint par tools/textures/generate.py en (24, 0), une place libre des peaux de joueur) :
+	 * pas de motif coupé sur les bords.
+	 */
+	public static MeshDefinition withBelly(MeshDefinition mesh) {
+		mesh.getRoot().getChild("body").addOrReplaceChild("belly", CubeListBuilder.create()
+				.texOffs(24, 0).addBox(-3, -3, -1, 6, 6, 1)
+				.texOffs(24, 0).addBox(-3, -2, -2, 6, 4, 1)
+				.texOffs(24, 0).addBox(-2, -3, -2, 4, 6, 1)
+				.texOffs(24, 0).addBox(-2, -2, -3, 4, 4, 1)
+				.texOffs(24, 0).addBox(-1, -1, -4, 2, 2, 1), PartPose.offset(0, 8, -2));
+		return mesh;
 	}
 
 	@Override
 	public void setupAnim(CitizenRenderer.State state) {
 		super.setupAnim(state);
+		if (belly != null) {
+			// Caché sous une cuirasse ou un manteau, qu'il traverserait.
+			belly.visible = state.pregnant && state.chestEquipment.isEmpty();
+			// Il s'arrondit au fil des jours.
+			belly.xScale = 0.85f + 0.15f * state.pregnancy;
+			belly.yScale = 0.85f + 0.15f * state.pregnancy;
+			belly.zScale = 0.3f + 0.7f * state.pregnancy;
+		}
+		if (skirt != null) {
+			// Des jambières d'armure : la jupe les traverserait.
+			skirt.visible = state.legsEquipment.isEmpty();
+		}
 		float t = state.ageInTicks;
 		switch (state.action) {
 			case EAT -> {

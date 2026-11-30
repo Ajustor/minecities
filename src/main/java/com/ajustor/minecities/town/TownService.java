@@ -369,13 +369,18 @@ public final class TownService {
 	/** Relève le bâtiment et met la ville à jour : enregistré s'il est valide, oublié sinon. */
 	static HouseScanner.Result survey(ServerLevel level, Town town, BlockPos plaque) {
 		boolean[] unloaded = {false};
-		HouseScanner.Result raw = HouseScanner.scan((x, y, z) -> {
+		// La plaque peut être dedans ou dehors, à côté de la porte : on sait de quel mur elle pend.
+		BlockState hung = level.getBlockState(plaque);
+		net.minecraft.core.Direction facing = hung.is(McBlocks.HOUSE_PLAQUE) ? hung.getValue(HousePlaqueBlock.FACING)
+				: null;
+		HouseScanner.Result raw = HouseScanner.survey((x, y, z) -> {
 			BlockPos pos = new BlockPos(x, y, z);
 			if (!level.isLoaded(pos)) {
 				unloaded[0] = true;
 			}
 			return classify(level, pos);
-		}, new HouseScanner.Pos(plaque.getX(), plaque.getY(), plaque.getZ()));
+		}, new HouseScanner.Pos(plaque.getX(), plaque.getY(), plaque.getZ()),
+				facing == null ? 0 : facing.getStepX(), facing == null ? 0 : facing.getStepZ());
 		// Une partie du bâtiment hors des chunks chargés : le relevé ne conclut rien, la maison reste comme
 		// elle était (ses habitants, ses emplois, sa plaque) jusqu'au prochain relevé complet.
 		if (!raw.valid() && unloaded[0] && town.house(plaque).isPresent()) {
@@ -387,7 +392,8 @@ public final class TownService {
 				.flatMap(p -> Job.ofWorkstation(level, p, level.getBlockState(p)).map(j -> new House.Workstation(p, j)).stream())
 				.toList();
 		HouseScanner.Result result = raw;
-		boolean declared = raw.plaques().stream().anyMatch(p -> town.house(pos(p)).isPresent());
+		boolean declared = raw.plaques().stream().anyMatch(p -> town.house(pos(p)).isPresent())
+				|| raw.valid() && sameRoomDeclared(town, plaque, raw);
 		// Un registre d'entrepôt fait du bâtiment l'entrepôt de la ville.
 		boolean warehouse = raw.workstations().stream().anyMatch(p -> level.getBlockState(pos(p))
 				.is(McBlocks.WAREHOUSE_LEDGER));
@@ -419,6 +425,17 @@ public final class TownService {
 			}
 		}
 		return result;
+	}
+
+	/**
+	 * Une autre plaque déclare-t-elle déjà cette pièce ? Une plaque accrochée dehors n'est pas dans la
+	 * pièce : le relevé ne la voit pas, mais la maison qu'elle déclare a la même emprise.
+	 */
+	private static boolean sameRoomDeclared(Town town, BlockPos plaque, HouseScanner.Result raw) {
+		Optional<BlockPos> min = Optional.of(pos(raw.min()).offset(-1, -1, -1));
+		Optional<BlockPos> max = Optional.of(pos(raw.max()).offset(1, 1, 1));
+		return town.houses().stream().anyMatch(h -> !h.village() && !h.plaque().equals(plaque)
+				&& h.min().equals(min) && h.max().equals(max));
 	}
 
 	private static BlockPos pos(HouseScanner.Pos p) {
@@ -693,11 +710,12 @@ public final class TownService {
 		if (citizen == null) {
 			return;
 		}
-		String name = Names.citizen(level.getRandom()::nextInt);
+		Gender gender = Gender.random(level.getRandom()::nextInt);
+		String name = Names.citizen(gender, level.getRandom()::nextInt);
 		citizen.snapTo(villager.getX(), villager.getY(), villager.getZ(), villager.getYRot(), villager.getXRot());
-		citizen.joinTown(town, name);
+		citizen.joinTown(town, name, gender);
 		level.addFreshEntity(citizen);
-		town.welcome(citizen.getUUID(), name, level.getGameTime());
+		town.welcome(citizen.getUUID(), name, gender, level.getGameTime());
 		villager.discard();
 		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, citizen.getX(), citizen.getY() + 1, citizen.getZ(), 12,
 				0.4, 0.6, 0.4, 0);
@@ -717,11 +735,12 @@ public final class TownService {
 		if (citizen == null) {
 			return Optional.empty();
 		}
-		String name = Names.citizen(level.getRandom()::nextInt);
+		Gender gender = Gender.random(level.getRandom()::nextInt);
+		String name = Names.citizen(gender, level.getRandom()::nextInt);
 		citizen.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, level.getRandom().nextFloat() * 360, 0);
-		citizen.joinTown(town, name);
+		citizen.joinTown(town, name, gender);
 		level.addFreshEntity(citizen);
-		town.welcome(citizen.getUUID(), name, level.getGameTime());
+		town.welcome(citizen.getUUID(), name, gender, level.getGameTime());
 		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, spot.getX() + 0.5, spot.getY() + 1, spot.getZ() + 0.5, 12,
 				0.4, 0.6, 0.4, 0);
 		notify(level.getServer(), town, Component.translatable("message.minecities.citizen.arrived", name,

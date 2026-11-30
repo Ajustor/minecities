@@ -30,8 +30,8 @@ import static com.ajustor.minecities.gametest.CityScenes.waitOrExplain;
 /**
  * La taverne (MC-58) : une taverne bâtie d'après son schéma et une grande maison ; le tavernier sert le
  * miel du grenier au comptoir, et la ville s'en réjouit. Au-delà du minimum d'habitants, la taverne
- * attire un nouveau venu quand le délai est passé (6 jours moins son niveau, au moins un), s'il reste un
- * lit libre.
+ * attire un nouveau venu : le premier au matin qui suit son premier service, les suivants quand le délai
+ * est passé (4 jours moins son niveau, au moins un), s'il reste un lit libre.
  *
  * <p>{@code ./gradlew :26.2:runGameTest -PminecitiesGametest=tavern}
  */
@@ -84,6 +84,36 @@ public class TavernScenes implements Scene {
 		waitOrExplain(stage, server -> citizens(server).stream()
 				.allMatch(c -> c.moodDetail().factors().contains(new Happiness.Factor("tavern", 1))), 400,
 				"la taverne ne réjouit personne");
+
+		// La ville n'a que ses premiers habitants : le premier arrivant de la taverne vient au matin suivant,
+		// pas avant. Le temps est figé (advance_time false) : on avance les horloges à la main.
+		check(stage.compute(server -> {
+			ServerLevel level = server.overworld();
+			Town town = town(server);
+			int before = town.citizens();
+			Families.setMinimum(town.residents().size());
+			try {
+				long now = level.getGameTime();
+				long sinceMorning = Math.floorMod(level.getOverworldClockTime(), 24000L);
+				town.chronicle().served(now);
+				Families.Growth growth = Families.growth(town, now, level.getOverworldClockTime());
+				if (!growth.key().equals("tavern") || growth.days() != 1) {
+					return "premier arrivant : " + growth;
+				}
+				long morning = now + 24000L - sinceMorning;
+				if (Families.attract(level, town, morning - 100)) {
+					return "le premier arrivant est venu avant le matin";
+				}
+				if (!Families.attract(level, town, morning)) {
+					return "le premier arrivant n'est pas venu au matin";
+				}
+			} finally {
+				Families.setMinimum(0);
+			}
+			Families.Growth next = Families.growth(town, level.getGameTime());
+			return town.citizens() == before + 1 && next.days() == 3 ? null
+					: "après le premier arrivant : " + town.citizens() + " citoyens, " + next;
+		}));
 
 		// La taverne attire un nouveau venu, une fois le délai passé.
 		check(stage.compute(server -> {

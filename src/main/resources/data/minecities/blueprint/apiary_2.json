@@ -24,9 +24,9 @@
    "...§..§.........."
   ],
   [
-   ".................",
+   "...£.............",
    ".PGWdWWPGP.......",
-   ".W L    +W.......",
+   ".W      +W.......",
    "(W       W).S....",
    ".G       G.......",
    "(W       W)....S.",
@@ -141,7 +141,6 @@
   "F": "{foundation}",
   "G": "{window}",
   "J": "minecraft:lantern[hanging=true]",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "P": "{frame}[axis=y]",
   "R": "{roof}",
@@ -154,6 +153,7 @@
   "t": "minecraft:torch",
   "w": "minecraft:beehive[facing=north,honey_level=0]",
   "|": "{frame}[axis=x]",
+  "£": "minecities:house_plaque[facing=north]",
   "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:grass_block",
   "β": "minecraft:honeycomb_block",

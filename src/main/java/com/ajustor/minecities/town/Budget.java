@@ -26,20 +26,23 @@ import java.util.UUID;
 
 /**
  * Le budget de la ville (brief 02, MC-57). Chaque matin, les adultes paient l'impôt au taux que fixe le
- * maire, versé dans la boîte à impôts ; les gardes et les archers touchent leur salaire, pris au grenier.
- * C'est au maire de porter l'argent de la boîte au grenier : un défenseur impayé traîne et maugrée. Les
- * chantiers (à partir du niveau 2) coûtent aussi des émeraudes, prises au grenier à la commande.
+ * maire, versé dans la boîte à impôts ; les gardes et les archers touchent leur salaire, pris dans la
+ * boîte puis, si elle est vide, au grenier : un défenseur impayé traîne et maugrée. Les chantiers (à
+ * partir du niveau 2) coûtent aussi des émeraudes, prises au grenier à la commande.
  */
 public final class Budget {
 	/** Le salaire d'un garde ou d'un archer, chaque matin, en émeraudes. */
 	public static final int WAGE = 1;
 
-	/** Le taux de l'impôt : ce que verse chaque adulte chaque matin, et ce qu'en pense la ville. */
+	/**
+	 * Le taux de l'impôt : ce que verse chaque adulte chaque matin, et ce qu'en pense la ville. Tout impôt
+	 * pèse : ne rien lever est un vrai choix, pour une ville qui vit de son marché.
+	 */
 	public enum TaxRate {
 		NONE("none", 0, 0),
-		LOW("low", 1, 0),
-		NORMAL("normal", 2, -1),
-		HIGH("high", 4, -2);
+		LOW("low", 1, -1),
+		NORMAL("normal", 2, -2),
+		HIGH("high", 3, -3);
 
 		private final String serializedName;
 		private final int emeralds;
@@ -183,7 +186,7 @@ public final class Budget {
 		}
 	}
 
-	/** Le matin : l'impôt dans la boîte, les salaires pris au grenier. */
+	/** Le matin : l'impôt dans la boîte, les salaires pris dans la boîte, puis au grenier. */
 	public static void morning(ServerLevel level, Town town, long day) {
 		Ledger ledger = town.chronicle().ledger();
 		ledger.startDay(day);
@@ -211,14 +214,18 @@ public final class Budget {
 				.filter(e -> e.getValue().job().filter(j -> j.job() == Job.GUARD || j.job() == Job.ARCHER).isPresent())
 				.map(java.util.Map.Entry::getKey).toList();
 		Optional<com.ajustor.minecities.block.TownHallBlockEntity> granary = TownService.granary(level, town);
+		Optional<TaxBoxBlockEntity> box = taxBox(level, town);
 		for (UUID defender : defenders) {
-			ItemStack wage = granary.map(g -> Stock.take(g, s -> s.is(Items.EMERALD), WAGE)).orElse(ItemStack.EMPTY);
-			if (wage.getCount() >= WAGE) {
+			int fromBox = box.map(b -> Stock.take(b, s -> s.is(Items.EMERALD), WAGE).getCount()).orElse(0);
+			int fromGranary = fromBox >= WAGE ? 0
+					: granary.map(g -> Stock.take(g, s -> s.is(Items.EMERALD), WAGE - fromBox).getCount()).orElse(0);
+			if (fromBox + fromGranary >= WAGE) {
 				ledger.wages += WAGE;
 				continue;
 			}
-			// Une partie de salaire ne paie pas : elle retourne au grenier.
-			granary.ifPresent(g -> Stock.insert(g, wage));
+			// Une partie de salaire ne paie pas : elle retourne d'où elle vient.
+			box.ifPresent(b -> Stock.insert(b, new ItemStack(Items.EMERALD, fromBox)));
+			granary.ifPresent(g -> Stock.insert(g, new ItemStack(Items.EMERALD, fromGranary)));
 			ledger.unpaid.add(defender);
 			if (level.getEntity(defender) instanceof CitizenEntity citizen) {
 				citizen.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 24000, 0, false, false));
@@ -237,9 +244,9 @@ public final class Budget {
 	/** Ce que coûte un chantier de ce niveau, en émeraudes. */
 	public static int cost(int buildingLevel) {
 		return switch (buildingLevel) {
-			case 2 -> 4;
-			case 3 -> 12;
-			case 4 -> 32;
+			case 2 -> 8;
+			case 3 -> 32;
+			case 4 -> 96;
 			default -> 0;
 		};
 	}

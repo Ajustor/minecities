@@ -37,8 +37,8 @@ import static com.ajustor.minecities.gametest.CityScenes.waitOrExplain;
 /**
  * Le budget (MC-57) : sans boîte à impôts, l'impôt du matin n'est pas perçu ; avec, chaque adulte y
  * verse ce que demande le taux fixé par le maire, et les adultes s'en plaignent. Les gardes sont payés
- * sur le grenier ; sans émeraudes, ils traînent. Un chantier de niveau 2 coûte 4 émeraudes : refusé
- * sans elles, payé avec.
+ * sur la boîte, puis sur le grenier ; sans émeraudes, ils traînent. Un chantier de niveau 2 coûte
+ * 8 émeraudes : refusé sans elles, payé avec.
  *
  * <p>{@code ./gradlew :26.2:runGameTest -PminecitiesGametest=budget}
  */
@@ -92,7 +92,7 @@ public class BudgetScenes implements Scene {
 			return town.chronicle().ledger().taxes() == 0 ? null : "un impôt perçu sans boîte";
 		}));
 
-		// La boîte posée, le taux normal : chaque adulte y verse 2 émeraudes ; les gardes, impayés, traînent.
+		// La boîte posée, le taux normal : chaque adulte y verse 2 émeraudes, et les gardes y sont payés.
 		check(stage.compute(server -> {
 			ServerLevel level = server.overworld();
 			Town town = town(server);
@@ -108,21 +108,29 @@ public class BudgetScenes implements Scene {
 			Budget.morning(level, town, town.chronicle().ledger().day() + 1);
 			long adults = town.residents().values().stream().filter(r -> !r.isChild()).count();
 			int inBox = Budget.inTaxBox(level, town);
-			if (inBox != adults * 2) {
-				return "dans la boîte : " + inBox + " émeraudes pour " + adults + " adultes";
+			if (inBox != adults * 2 - 2 || town.chronicle().ledger().wages() != 2) {
+				return "dans la boîte : " + inBox + " émeraudes pour " + adults + " adultes, salaires "
+						+ town.chronicle().ledger().wages();
 			}
-			// Les gardes d'après les registres de la ville (l'entité ne relit sa fiche que de temps en temps).
-			long slowed = town.residents().entrySet().stream()
-					.filter(e -> e.getValue().job().filter(j -> j.job() == Job.GUARD).isPresent())
-					.map(e -> level.getEntity(e.getKey()))
-					.filter(e -> e instanceof CitizenEntity c && c.hasEffect(MobEffects.SLOWNESS)).count();
-			return slowed == 2 ? null : "gardes impayés ralentis : " + slowed;
+			return unpaid(town) == 0 ? null : "gardes impayés malgré la boîte : " + unpaid(town);
 		}));
 
 		// Les adultes se plaignent de l'impôt.
 		waitOrExplain(stage, server -> citizens(server).stream().filter(c -> !c.isChild())
-				.allMatch(c -> c.moodDetail().factors().contains(new Happiness.Factor("taxes", -1))), 400,
+				.allMatch(c -> c.moodDetail().factors().contains(new Happiness.Factor("taxes", -2))), 400,
 				"l'impôt ne pèse pas sur le moral");
+
+		// Plus d'impôt, la boîte et le grenier vides : les gardes, impayés, traînent.
+		check(stage.compute(server -> {
+			ServerLevel level = server.overworld();
+			Town town = town(server);
+			town.chronicle().ledger().setRate(Budget.TaxRate.NONE);
+			Budget.taxBox(level, town).ifPresent(b -> Stock.take(b, st -> st.is(Items.EMERALD), 1000));
+			Budget.morning(level, town, town.chronicle().ledger().day() + 1);
+			return town.chronicle().ledger().taxes() == 0 && unpaid(town) == 2 && slowed(level, town) == 2 ? null
+					: "impôt " + town.chronicle().ledger().taxes() + ", gardes impayés " + unpaid(town) + ", ralentis "
+							+ slowed(level, town);
+		}));
 
 		// Des émeraudes au grenier : les gardes sont payés.
 		check(stage.compute(server -> {
@@ -150,9 +158,24 @@ public class BudgetScenes implements Scene {
 				return "chantier refusé : " + ordered.get().getString();
 			}
 			int left = granary(server).map(g -> Stock.count(g, s -> s.is(Items.EMERALD))).orElse(-1);
-			return left == 9 && town.chronicle().ledger().works() == 4 ? null
+			return left == 5 && town.chronicle().ledger().works() == 8 ? null
 					: "après la commande : " + left + " émeraudes, chantiers " + town.chronicle().ledger().works();
 		}));
+	}
+
+	/** Les gardes impayés ce jour, d'après les comptes. */
+	private static long unpaid(Town town) {
+		return town.residents().entrySet().stream()
+				.filter(e -> e.getValue().job().filter(j -> j.job() == Job.GUARD).isPresent())
+				.filter(e -> town.chronicle().ledger().unpaid(e.getKey())).count();
+	}
+
+	/** Les gardes ralentis, d'après les registres de la ville (l'entité ne relit sa fiche que de temps en temps). */
+	private static long slowed(ServerLevel level, Town town) {
+		return town.residents().entrySet().stream()
+				.filter(e -> e.getValue().job().filter(j -> j.job() == Job.GUARD).isPresent())
+				.map(e -> level.getEntity(e.getKey()))
+				.filter(e -> e instanceof CitizenEntity c && c.hasEffect(MobEffects.SLOWNESS)).count();
 	}
 
 	private static ServerPlayer player(MinecraftServer server) {

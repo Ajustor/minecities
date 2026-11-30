@@ -24,9 +24,9 @@
    "...§..§...OOOOOOO"
   ],
   [
-   ".................",
+   "...£.............",
    ".PGWdWWPGPO.O O.O",
-   ".W L    +W.     .",
+   ".W      +W.     .",
    "(W       W) h   O",
    ".G       G.     .",
    "(W       W)   h O",
@@ -142,7 +142,6 @@
   "G": "{window}",
   "I": "minecraft:iron_bars",
   "J": "minecraft:lantern[hanging=true]",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "P": "{frame}[axis=y]",
   "R": "{roof}",
@@ -157,6 +156,7 @@
   "n": "minecraft:anvil[facing=east]",
   "t": "minecraft:torch",
   "|": "{frame}[axis=x]",
+  "£": "minecities:house_plaque[facing=north]",
   "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:carved_pumpkin[facing=north]",
   "β": "minecraft:red_banner[rotation=8]"

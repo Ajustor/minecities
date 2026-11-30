@@ -200,7 +200,7 @@ public class BuildScenes implements Scene {
 
 	/** Les lits de la maison bâtie (sa plaque est à l'intérieur du mur nord, derrière le perron). */
 	private static int homeBeds(MinecraftServer server) {
-		return town(server).houses().stream().filter(h -> h.plaque().equals(ORIGIN.offset(3, 2, 2)))
+		return town(server).houses().stream().filter(h -> h.plaque().equals(ORIGIN.offset(3, 2, 0)))
 				.mapToInt(House::capacity).sum();
 	}
 

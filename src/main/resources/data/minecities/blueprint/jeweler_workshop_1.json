@@ -24,9 +24,9 @@
    ".........."
   ],
   [
-   "..........",
+   "...£......",
    ".PPPdGGP..",
-   ".P L  +P.P",
+   ".P    +P.P",
    "(P1    P).",
    ".E     E..",
    "(P     P).",
@@ -82,7 +82,6 @@
   "E": "{fence}",
   "G": "{window}",
   "J": "minecraft:lantern[hanging=true]",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "P": "{frame}[axis=y]",
   "S": "{roof_slab}[type=bottom]",
@@ -91,6 +90,7 @@
   "d": "{door}[facing=north,half=upper,hinge=left]",
   "j": "minecities:jeweler_bench[facing=north]",
   "t": "minecraft:torch",
+  "£": "minecities:house_plaque[facing=north]",
   "γ": "minecraft:yellow_wall_banner[facing=north]"
  },
  "upgrade": "minecities:jeweler_workshop_2",

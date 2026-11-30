@@ -154,7 +154,9 @@ public class StationScreen extends Screen {
 	}
 
 	private int workersOffset() {
-		return 34 + 10 * description().size() + 30;
+		// Sous l'état, la ligne de la maîtrise tient dans l'écart ; celle de la spécialité aussi, sauf si les deux y sont.
+		int lines = (station.mastery().isEmpty() ? 0 : 1) + (station.pace().isEmpty() ? 0 : 1);
+		return 34 + 10 * description().size() + 30 + 12 * Math.max(0, lines - 1);
 	}
 
 	/** La hauteur de ce qu'il y a à montrer, du haut du cadre jusqu'aux boutons (sans eux). */
@@ -234,8 +236,16 @@ public class StationScreen extends Screen {
 						Component.translatable(station.detail()));
 		graphics.text(font, status, left + 12, y, fine ? GOOD : BAD, false);
 		if (!station.mastery().isEmpty()) {
+			y += 12;
 			graphics.text(font, Component.translatable("screen.minecities.station.mastery." + station.mastery()),
-					left + 12, y + 12, station.mastery().equals("active") ? GOOD : FADED, false);
+					left + 12, y, station.mastery().equals("active") ? GOOD : FADED, false);
+		}
+		// La spécialité de la ville presse ou ralentit ce métier.
+		if (!station.pace().isEmpty()) {
+			y += 12;
+			graphics.text(font, Component.translatable("screen.minecities.station.specialty." + station.pace(),
+							Component.translatable("specialty.minecities." + station.specialty())),
+					left + 12, y, station.pace().equals("faster") ? GOOD : BAD, false);
 		}
 		y = workersTop();
 		for (StationSnapshot.Worker worker : station.workers().stream().limit(MAX_WORKERS).toList()) {

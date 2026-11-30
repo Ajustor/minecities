@@ -24,9 +24,9 @@
    ".............."
   ],
   [
-   "..............",
+   "...£..........",
    ".PPPdPPP......",
-   ".P L  +P......",
+   ".P    +P......",
    "(P     P)..S..",
    ".E     E......",
    "(P     P).....",
@@ -80,7 +80,6 @@
   "D": "{door}[facing=north,half=lower,hinge=left]",
   "E": "{fence}",
   "J": "minecraft:lantern[hanging=true]",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "P": "{frame}[axis=y]",
   "S": "{roof_slab}[type=bottom]",
@@ -90,6 +89,7 @@
   "g": "{fence_gate}[facing=north]",
   "t": "minecraft:torch",
   "w": "minecraft:beehive[facing=north,honey_level=0]",
+  "£": "minecities:house_plaque[facing=north]",
   "α": "minecraft:grass_block",
   "β": "minecraft:honeycomb_block",
   "δ": "minecraft:poppy",

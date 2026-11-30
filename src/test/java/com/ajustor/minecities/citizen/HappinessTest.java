@@ -83,6 +83,24 @@ class HappinessTest {
 	}
 
 	@Test
+	void aWellRunMegalopolisIsHappyWithoutFestivals() {
+		// Mégalopole : repu, cinq aliments (autant qu'on en attend), logé, employé, la bibliothèque, un
+		// monument ; l'impôt bas en retire un. 5 + 1 + 1 + 1 + 1 + 1 + 1 - 1 = 10 : bien au-dessus des 7.
+		Happiness.Factors citizen = new Happiness.Factors(18, 5, 5, false, Happiness.expectedVariety(3), true, false,
+				true, false, false, false, 0, false, false, true, 0, 1);
+		int score = Happiness.of(citizen, List.of(new Happiness.Factor("taxes", -1))).score();
+		assertTrue(score >= 7, "humeur " + score);
+		// Sans monument ni bibliothèque, logé, nourri et employé suffisent encore à la ville (5).
+		assertEquals(7, Happiness.of(ordinary(0, 0, false), List.of(new Happiness.Factor("taxes", -1))).score());
+	}
+
+	@Test
+	void theMiserableAreAtTwoOrLess() {
+		assertEquals(2, Happiness.MISERABLE);
+		assertTrue(Happiness.workPace(Happiness.MISERABLE) > Happiness.workPace(Happiness.UNHAPPY));
+	}
+
+	@Test
 	void happyCitizensWorkFaster() {
 		assertTrue(Happiness.workPace(10) < Happiness.workPace(7));
 		assertTrue(Happiness.workPace(7) < Happiness.workPace(5));

@@ -24,9 +24,9 @@
    "...§..§..§...."
   ],
   [
-   "..............",
+   "...£..........",
    ".ZIWdWWZWWIZKK",
-   ".W L      +WKK",
+   ".W        +WKK",
    "(W         W).",
    ".I         Iαδ",
    "(W         W)ε",
@@ -166,7 +166,6 @@
   "I": "minecraft:iron_bars",
   "J": "minecraft:lantern[hanging=true]",
   "K": "{brick}",
-  "L": "minecities:house_plaque[facing=south]",
   "Q": "{fine_foundation}",
   "R": "{roof}",
   "S": "{roof_slab}[type=bottom]",
@@ -178,6 +177,7 @@
   "f": "{floor}",
   "s": "minecraft:smoker[facing=north]",
   "|": "{frame}[axis=x]",
+  "£": "minecities:house_plaque[facing=north]",
   "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:potted_fern",
   "δ": "minecraft:potted_cornflower",

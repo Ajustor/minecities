@@ -32,9 +32,9 @@
    "...........h.."
   ],
   [
-   "..............",
+   "...£..........",
    ".PPPdPPP..   .",
-   ".P L  +P..   .",
+   ".P    +P..   .",
    "(P     P).   .",
    ".E     E..   .",
    "(P     P).   .",
@@ -150,7 +150,6 @@
   "E": "{fence}",
   "I": "minecraft:iron_bars",
   "J": "minecraft:lantern[hanging=true]",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "P": "{frame}[axis=y]",
   "S": "{roof_slab}[type=bottom]",
@@ -159,6 +158,7 @@
   "d": "{door}[facing=north,half=upper,hinge=left]",
   "h": "minecraft:hay_block[axis=y]",
   "t": "minecraft:torch",
+  "£": "minecities:house_plaque[facing=north]",
   "¥": "minecities:archer_station[facing=north]",
   "β": "minecraft:ladder[facing=east]"
  },

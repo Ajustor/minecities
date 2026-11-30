@@ -24,9 +24,9 @@
    "...§..§......"
   ],
   [
-   ".............",
+   "...£.........",
    ".PGWdWWPGPFGF",
-   ".W L    +WF G",
+   ".W      +WF G",
    "(W      1WFFF",
    ".G       G...",
    "(W       W)..",
@@ -163,7 +163,6 @@
   "F": "{foundation}",
   "G": "{window}",
   "J": "minecraft:lantern[hanging=true]",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "P": "{frame}[axis=y]",
   "R": "{roof}",
@@ -175,6 +174,7 @@
   "t": "minecraft:torch",
   "x": "minecraft:chiseled_bookshelf[facing=north]",
   "|": "{frame}[axis=x]",
+  "£": "minecities:house_plaque[facing=north]",
   "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "{roof_stairs}[facing=south,half=bottom,shape=straight]",
   "β": "{roof_stairs}[facing=north,half=bottom,shape=straight]"

@@ -24,9 +24,9 @@
    "...§..§..§.........."
   ],
   [
-   "....................",
+   "...£................",
    ".ZIWdWWZWWIZ.].....]",
-   ".W L      +W........",
+   ".W        +W........",
    "(W         W).β...β.",
    ".I         I........",
    "(W         W).......",
@@ -154,7 +154,6 @@
   "I": "minecraft:iron_bars",
   "J": "minecraft:lantern[hanging=true]",
   "K": "{brick}",
-  "L": "minecities:house_plaque[facing=south]",
   "Q": "{fine_foundation}",
   "R": "{roof}",
   "S": "{roof_slab}[type=bottom]",
@@ -167,6 +166,7 @@
   "g": "{fence_gate}[facing=north]",
   "w": "minecraft:beehive[facing=north,honey_level=0]",
   "|": "{frame}[axis=x]",
+  "£": "minecities:house_plaque[facing=north]",
   "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:grass_block",
   "β": "minecraft:honeycomb_block",

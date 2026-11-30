@@ -24,9 +24,9 @@
    "............"
   ],
   [
-   "............",
+   "...£........",
    ".PPPdPPP....",
-   ".P L  +P..P.",
+   ".P    +P..P.",
    "(P     P)...",
    ".E     E....",
    "(P     P)...",
@@ -103,7 +103,6 @@
   "D": "{door}[facing=north,half=lower,hinge=left]",
   "E": "{fence}",
   "J": "minecraft:lantern[hanging=true]",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "P": "{frame}[axis=y]",
   "S": "{roof_slab}[type=bottom]",
@@ -113,6 +112,7 @@
   "n": "minecraft:anvil[facing=east]",
   "t": "minecraft:torch",
   "~": "minecraft:water",
+  "£": "minecities:house_plaque[facing=north]",
   "α": "minecraft:coal_block",
   "β": "minecraft:smooth_stone"
  },

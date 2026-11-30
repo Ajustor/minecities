@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * Le bonheur d'un citoyen (brief 04) : une note de 0 à 10, à partir de 5, que chaque facteur monte
  * ou descend. Heureux, il travaille plus vite et peut fonder une famille ; malheureux, il traîne,
- * et au bout d'un jour à 1 ou moins il quitte la ville.
+ * et au bout d'un jour à 2 ou moins il quitte la ville.
  */
 public final class Happiness {
 	public static final int MIN = 0;
@@ -20,7 +20,7 @@ public final class Happiness {
 	/** Jusque-là, il est malheureux : il traîne au travail. */
 	public static final int UNHAPPY = 3;
 	/** À ce point-là pendant un jour, il s'en va. */
-	public static final int MISERABLE = 1;
+	public static final int MISERABLE = 2;
 
 	private Happiness() {
 	}

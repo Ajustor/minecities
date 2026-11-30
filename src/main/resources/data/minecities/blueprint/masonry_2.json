@@ -24,9 +24,9 @@
    "...§..§........."
   ],
   [
-   "................",
+   "...£............",
    ".PGWdWWPGP....η.",
-   ".W L    +W.η....",
+   ".W      +W.η....",
    "(W       W).....",
    ".G       G..0..α",
    "(W       W).....",
@@ -140,7 +140,6 @@
   "F": "{foundation}",
   "G": "{window}",
   "J": "minecraft:lantern[hanging=true]",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "P": "{frame}[axis=y]",
   "R": "{roof}",
@@ -153,6 +152,7 @@
   "q": "minecraft:stonecutter[facing=north]",
   "t": "minecraft:torch",
   "|": "{frame}[axis=x]",
+  "£": "minecities:house_plaque[facing=north]",
   "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:spruce_log[axis=y]",
   "β": "minecraft:spruce_log[axis=x]",

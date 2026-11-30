@@ -38,7 +38,9 @@ Un mod de villes « à la MineColonies », mais **vanilla-friendly** :
 
 ### Règles
 
-- **Bâtiment** : depuis la plaque, on remplit l'espace libre (air, torches, tapis…). Les murs sont
+- **Bâtiment** : depuis la plaque, on remplit l'espace libre (air, torches, tapis…). La plaque
+  va dedans ou dehors à côté de la porte : si l'espace devant elle n'est pas clos, on traverse le mur
+  qui la porte (3 blocs au plus) et on relève la pièce derrière. Les murs sont
   les blocs qui bloquent le mouvement, plus vitres, barreaux, clôtures et murets ; portes, trappes
   et portillons ferment une ouverture et comptent comme porte. L'intérieur doit rester sous
   2048 blocs et tenir dans un cube de 32. Il faut au moins une porte, et des lits (une **maison** :
@@ -64,16 +66,20 @@ Un mod de villes « à la MineColonies », mais **vanilla-friendly** :
 - **Sommeil** : pas de sommeil là où les lits explosent (Nether, End).
 - **Population** : sous 5 habitants, un nouveau venu toutes les 20 secondes ; au-delà, pas
   d'immigration. Deux citoyens à moins de 5 blocs gagnent 3 points d'affinité toutes les
-  5 secondes ; à 70, ils demandent à se marier (une demande à la fois). Marié, un couple emménage
-  dans une maison qui a deux lits pour lui. La nuit, un couple logé ensemble, repu (faim ≥ 16),
-  avec un lit libre chez lui et pas de naissance depuis un jour, a une chance sur 200 par relevé
-  d'avoir un enfant ; l'enfant est adulte en 3 jours, ne travaille pas, mange moitié moins.
+  5 secondes ; à 70, ils demandent à se marier (une demande à la fois). Chaque citoyen est une
+  femme ou un homme (`Gender`, tiré au hasard à l'arrivée et à la naissance, prénom assorti ; d'après
+  le prénom pour les mondes d'avant). Deux adultes quelconques peuvent se marier. Marié, un couple
+  emménage dans une maison qui a deux lits pour lui. À midi, un couple d'une femme et d'un homme logé
+  ensemble, repu (faim ≥ 16), content, avec un lit libre chez lui et pas de naissance depuis un jour,
+  a une chance sur 3 de concevoir un enfant (sans lit libre, il le réclame ; un couple de deux femmes
+  ou de deux hommes n'en réclame pas) ; la mère (la femme) accouche à midi neuf jours plus tard ;
+  l'enfant (fille ou garçon) est adulte en 3 jours, ne travaille pas, mange moitié moins.
 - **Faim** : 0 à 20, la barre se vide en une journée de jeu. Sous 12, le citoyen va manger
   (coffres de sa maison, puis grenier) jusqu'à 18. À 0, il ralentit et perd un cœur toutes les
   30 secondes, jusqu'à en mourir. Repu (≥ 16), il se soigne.
 - **Sommeil** : de 12 500 à 23 500 (heure de l'Overworld), chacun rejoint son lit.
 - **Territoire** : un disque autour de l'hôtel de ville ; deux hôtels de ville doivent être à
-  plus de 96 blocs (et hors du territoire l'un de l'autre). Un joueur peut diriger plusieurs
+  plus de 1500 blocs (réglage `town_spacing`) (et hors du territoire l'un de l'autre). Un joueur peut diriger plusieurs
   villes. Les villageois vanilla du territoire comptent dans la population (palier), sans devenir
   citoyens. Villes possibles dans toutes les dimensions.
 - **Grenier** : ouvert à tous.

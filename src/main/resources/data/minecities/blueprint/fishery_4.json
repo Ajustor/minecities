@@ -26,9 +26,9 @@
    "..E..E..E..E...      "
   ],
   [
-   ".....................",
+   "...£.................",
    ".VHWdWWVWWVWHVβ......",
-   ".W L        +W.......",
+   ".W          +W.......",
    "(W           W)......",
    ".H           H.......",
    "(W1          W)......",
@@ -178,7 +178,6 @@
   "H": "minecraft:white_stained_glass_pane",
   "J": "minecraft:lantern[hanging=true]",
   "K": "{brick}",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "R": "{roof}",
   "V": "minecraft:quartz_pillar[axis=y]",
@@ -194,6 +193,7 @@
   "|": "{frame}[axis=x]",
   "}": "{fine_roof_stairs}[facing=west,half=bottom,shape=straight]",
   "~": "minecraft:water",
+  "£": "minecities:house_plaque[facing=north]",
   "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:barrel[facing=east]",
   "β": "minecraft:barrel[facing=north]",

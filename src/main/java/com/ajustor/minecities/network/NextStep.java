@@ -46,6 +46,8 @@ public record NextStep(String tier, List<TownTier.Condition> conditions, String 
 			case "population" -> switch (Families.growth(town, level.getGameTime()).key()) {
 				case "no_tavern" -> List.of("population.tavern", String.valueOf(Families.minimum()));
 				case "unhappy" -> List.of("population.unhappy");
+				// Un couple n'aura d'enfant qu'avec un lit libre chez lui.
+				case String key when Families.waitingForBed(town, level.getGameTime()) -> List.of("population.child_bed");
 				case "no_bed" -> List.of("population.beds");
 				default -> town.freeBeds() <= 0 ? List.of("population.beds") : List.of("population.wait", missing);
 			};

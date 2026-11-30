@@ -24,9 +24,9 @@
    ".........."
   ],
   [
-   "..........",
+   "...£......",
    ".PPPdPPPFF",
-   ".P L  +PFF",
+   ".P    +PFF",
    "(P    1P).",
    ".E     E..",
    "(P     P).",
@@ -93,7 +93,6 @@
   "E": "{fence}",
   "F": "{foundation}",
   "J": "minecraft:lantern[hanging=true]",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "P": "{frame}[axis=y]",
   "S": "{roof_slab}[type=bottom]",
@@ -101,7 +100,8 @@
   "_": "minecraft:coarse_dirt",
   "d": "{door}[facing=north,half=upper,hinge=left]",
   "t": "minecraft:torch",
-  "x": "minecraft:chiseled_bookshelf[facing=north]"
+  "x": "minecraft:chiseled_bookshelf[facing=north]",
+  "£": "minecities:house_plaque[facing=north]"
  },
  "upgrade": "minecities:library_2",
  "tier": "town"

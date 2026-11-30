@@ -105,7 +105,8 @@ public final class TownNetwork {
 					r.job().map(j -> j.job().translationKey()).orElse(""), hunger, r.hasHome(), spouse, r.isChild(),
 					town.mood(e.getKey()).orElse(-1), citizen == null ? Optional.empty() : citizen.lastNeed(),
 					citizen == null ? List.of() : factors(citizen),
-					r.wish().flatMap(com.ajustor.minecities.town.Wishes::item).map(i -> i.getDescriptionId()).orElse("")));
+					r.wish().flatMap(com.ajustor.minecities.town.Wishes::item).map(i -> i.getDescriptionId()).orElse(""),
+					r.gender().isFemale()));
 		}
 		List<TownSnapshot.BuildingRow> buildings = new ArrayList<>();
 		for (House house : town.houses()) {
@@ -138,7 +139,8 @@ public final class TownNetwork {
 		int meals = TownService.granary(level, town).map(TownService::countMeals).orElse(0);
 		long now = level.getGameTime();
 		Chronicle chronicle = town.chronicle();
-		com.ajustor.minecities.town.Families.Growth growth = com.ajustor.minecities.town.Families.growth(town, now);
+		com.ajustor.minecities.town.Families.Growth growth = com.ajustor.minecities.town.Families.growth(town, now,
+				level.getOverworldClockTime());
 		TownSnapshot.Life life = new TownSnapshot.Life(town.averageMood().map(m -> (int) Math.round(m * 10)).orElse(-1),
 				chronicle.partying(now), chronicle.canCelebrate(now), chronicle.untilNextFestival(now), Festivals.cost(),
 				chronicle.alarmed(now) || Raids.underAttack(town.id()),

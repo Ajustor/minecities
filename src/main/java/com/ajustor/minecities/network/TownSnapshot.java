@@ -90,10 +90,10 @@ public record TownSnapshot(BlockPos hall, String name, String tier, int populati
 
 	/**
 	 * Un citoyen : nom, métier et faim (clés), logé ou non, conjoint, enfant, humeur (-1 si inconnue), besoin,
-	 * et son souhait (la clé de l'objet, vide sans souhait).
+	 * son souhait (la clé de l'objet, vide sans souhait), femme ou homme.
 	 */
 	public record CitizenRow(UUID id, String name, String job, String hunger, boolean housed, String spouse,
-			boolean child, int mood, Optional<Component> need, List<String> factors, String wish) {
+			boolean child, int mood, Optional<Component> need, List<String> factors, String wish, boolean female) {
 	}
 
 	/**
@@ -185,6 +185,7 @@ public record TownSnapshot(BlockPos hall, String name, String tier, int populati
 			NEED.encode(buf, row.need);
 			writeStrings(buf, row.factors);
 			buf.writeUtf(row.wish);
+			buf.writeBoolean(row.female);
 		}
 		buf.writeVarInt(s.buildings.size());
 		for (BuildingRow building : s.buildings) {
@@ -320,7 +321,7 @@ public record TownSnapshot(BlockPos hall, String name, String tier, int populati
 		for (int i = 0; i < count; i++) {
 			rows.add(new CitizenRow(UUIDUtil.STREAM_CODEC.decode(buf), buf.readUtf(), buf.readUtf(), buf.readUtf(),
 					buf.readBoolean(), buf.readUtf(), buf.readBoolean(), buf.readInt(), NEED.decode(buf),
-					readStrings(buf), buf.readUtf()));
+					readStrings(buf), buf.readUtf(), buf.readBoolean()));
 		}
 		int buildingCount = buf.readVarInt();
 		List<BuildingRow> buildings = new ArrayList<>(buildingCount);

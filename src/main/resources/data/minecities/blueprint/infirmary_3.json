@@ -24,9 +24,9 @@
    "...§..§..§........."
   ],
   [
-   "...................",
+   "...£...............",
    ".ZIWdWWZWWIZ.ι....ι",
-   ".W L      +W.......",
+   ".W        +W.......",
    "(W         W)......",
    ".I         I.......",
    "(W1        W)......",
@@ -155,7 +155,6 @@
   "I": "minecraft:iron_bars",
   "J": "minecraft:lantern[hanging=true]",
   "K": "{brick}",
-  "L": "minecities:house_plaque[facing=south]",
   "Q": "{fine_foundation}",
   "R": "{roof}",
   "W": "{wall}",
@@ -168,6 +167,7 @@
   "f": "{floor}",
   "g": "{fence_gate}[facing=north]",
   "|": "{frame}[axis=x]",
+  "£": "minecities:house_plaque[facing=north]",
   "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:red_concrete",
   "β": "minecraft:white_concrete",

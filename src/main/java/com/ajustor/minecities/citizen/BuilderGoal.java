@@ -321,6 +321,10 @@ class BuilderGoal extends WorkGoal {
 		if (current.getBlock() != target.getBlock()) {
 			return false;
 		}
+		if (target.is(Blocks.WATER)) {
+			// L'eau qui coule d'une source voisine n'en est pas une : le bassin d'une fontaine resterait en pente.
+			return current.getFluidState().isSource();
+		}
 		for (Property<?> property : PLACEMENT) {
 			if (target.hasProperty(property) && !current.getValue(property).equals(target.getValue(property))) {
 				return false;
@@ -899,9 +903,26 @@ class BuilderGoal extends WorkGoal {
 		return true;
 	}
 
+	/** Cette maison tient-elle tout entière dans l'emprise du chantier (c'est celle qu'il remplace) ? */
+	private static boolean within(com.ajustor.minecities.town.House house, Construction construction) {
+		return house.min().isPresent() && house.max().isPresent()
+				&& house.min().get().getX() >= construction.min().getX() && house.max().get().getX() <= construction.max().getX()
+				&& house.min().get().getY() >= construction.min().getY() && house.max().get().getY() <= construction.max().getY()
+				&& house.min().get().getZ() >= construction.min().getZ() && house.max().get().getZ() <= construction.max().getZ();
+	}
+
 	private void finish(Construction construction) {
 		construction.finish();
 		ServerLevel level = level();
+		// Un bâtiment bâti avant la plaque dehors garde sa plaque dans la pièce, que le bâtisseur ne
+		// casse pas : à l'agrandissement, elle cède la place à la nouvelle, dehors à côté de la porte.
+		for (BuildPlan.Placement p : plan) {
+			if (p.state().isAir() && level.getBlockState(p.pos()).is(McBlocks.HOUSE_PLAQUE)
+					&& town().house(p.pos()).filter(h -> within(h, construction)).isPresent()) {
+				town().removeHouse(p.pos());
+				level.setBlock(p.pos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			}
+		}
 		plan.stream().filter(p -> p.state().is(McBlocks.HOUSE_PLAQUE)).findFirst()
 				.ifPresent(p -> TownService.declareBuilt(level, town(), p.pos()));
 		Optional<Blueprint> blueprint = Blueprints.get(level.getServer(), construction.blueprint());

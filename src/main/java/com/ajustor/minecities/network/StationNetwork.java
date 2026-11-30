@@ -197,7 +197,7 @@ public final class StationNetwork {
 		}
 		return Optional.of(new StationSnapshot(pos, state.getBlock().getDescriptionId(), job.serializedName(),
 				town.map(Town::name).orElse(""), status, detail, workers, sites, manager, mineState, ores, mastery,
-				missing, menu, orders, pickups));
+				missing, menu, orders, pickups, town.map(t -> t.specialty().serializedName()).orElse("")));
 	}
 
 	/**

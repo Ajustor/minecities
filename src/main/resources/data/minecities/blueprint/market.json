@@ -22,9 +22,9 @@
    "PWWWWWWWP"
   ],
   [
-   ".........",
+   "..£......",
    "PWWdWWWWP",
-   "W L     W",
+   "W       W",
    "W       W",
    "G       G",
    "W       W",
@@ -68,7 +68,6 @@
   "D": "{door}[facing=north,half=lower,hinge=left]",
   "F": "{foundation}",
   "G": "{window}",
-  "L": "minecities:house_plaque[facing=south]",
   "P": "{frame}[axis=y]",
   "R": "{roof}",
   "S": "{roof_slab}[type=bottom]",
@@ -78,7 +77,8 @@
   "f": "{floor}",
   "p": "minecraft:lectern[facing=north]",
   "t": "minecraft:torch",
-  "y": "minecraft:barrel[facing=north]"
+  "y": "minecraft:barrel[facing=north]",
+  "£": "minecities:house_plaque[facing=north]"
  },
  "upgrade": "minecities:market_2",
  "tier": "town",

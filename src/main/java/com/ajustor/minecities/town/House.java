@@ -62,9 +62,9 @@ public record House(BlockPos plaque, List<BlockPos> beds, List<BlockPos> contain
 		return new House(plaque, beds, containers, workstations, volume, village, min, max, true);
 	}
 
-	/** Ce bloc fait-il partie du bâtiment (son intérieur et ses murs) ? */
+	/** Ce bloc fait-il partie du bâtiment (son intérieur et ses murs, et sa plaque, même accrochée dehors) ? */
 	public boolean encloses(BlockPos pos) {
-		return min.isPresent() && max.isPresent() && pos.getX() >= min.get().getX() && pos.getX() <= max.get().getX()
+		return pos.equals(plaque) || min.isPresent() && max.isPresent() && pos.getX() >= min.get().getX() && pos.getX() <= max.get().getX()
 				&& pos.getY() >= min.get().getY() && pos.getY() <= max.get().getY()
 				&& pos.getZ() >= min.get().getZ() && pos.getZ() <= max.get().getZ();
 	}

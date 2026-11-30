@@ -24,9 +24,9 @@
    "...§..§......"
   ],
   [
-   ".............",
+   "...£.........",
    "αPGWdWWPGP...",
-   ".W L    +W..E",
+   ".W      +W..E",
    "(W       W)..",
    ".G       G...",
    "(W1      W)..",
@@ -174,7 +174,6 @@
   "F": "{foundation}",
   "G": "{window}",
   "J": "minecraft:lantern[hanging=true]",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "P": "{frame}[axis=y]",
   "R": "{roof}",
@@ -184,6 +183,7 @@
   "f": "{floor}",
   "t": "minecraft:torch",
   "|": "{frame}[axis=x]",
+  "£": "minecities:house_plaque[facing=north]",
   "¤": "minecities:courier_station[facing=north]",
   "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:barrel[facing=north]",

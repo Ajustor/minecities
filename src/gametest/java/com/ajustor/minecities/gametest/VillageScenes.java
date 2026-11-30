@@ -2,6 +2,7 @@ package com.ajustor.minecities.gametest;
 
 import com.ajustor.minecities.block.TownHallBlockEntity;
 import com.ajustor.minecities.registry.McItems;
+import com.ajustor.minecities.town.Families;
 import com.ajustor.minecities.town.House;
 import com.ajustor.minecities.town.Town;
 import com.ajustor.minecities.town.TownService;
@@ -22,7 +23,8 @@ import static com.ajustor.minecities.gametest.CityScenes.waitOrExplain;
 /**
  * Un village vanilla repris par une ville : une maison de deux lits sans plaque, et deux villageois
  * sans métier. La ville les recense, reprend leur maison (sans y loger de citoyen tant qu'ils y
- * dorment), puis l'un d'eux devient citoyen.
+ * dorment), puis l'un d'eux devient citoyen. Cinq villageois à métier arrivent ensuite : ils comptent
+ * dans la population, mais les fondateurs viennent quand même jusqu'à cinq citoyens.
  *
  * <p>{@code ./gradlew runClientGameTest -PminecitiesGametest=village}
  */
@@ -38,7 +40,7 @@ public class VillageScenes implements Scene {
 	@Override
 	public void play(Stage stage) {
 		// Cette scène compte ses citoyens : pas de nouveaux venus pour atteindre le minimum.
-		com.ajustor.minecities.town.Families.setMinimum(0);
+		Families.setMinimum(0);
 		stage.command("time set 1000");
 		stage.command("gamerule advance_time false");
 		stage.command("gamerule spawn_mobs false");
@@ -65,6 +67,22 @@ public class VillageScenes implements Scene {
 				server -> "villageois " + town(server).villagers() + ", citoyens " + town(server).citizens() + ".");
 		stage.waitTicks(40);
 		stage.shot("village_1_naturalized");
+
+		// Cinq villageois à métier (qui ne deviennent jamais citoyens) remplissent le village : les
+		// fondateurs viennent quand même, jusqu'au minimum de citoyens.
+		// Avec eux, le village passe le seuil des raids : pas de pillards pendant la scène.
+		boolean raids = com.ajustor.minecities.McConfig.get().raids;
+		com.ajustor.minecities.McConfig.get().raids = false;
+		for (int i = 0; i < 5; i++) {
+			stage.command(("summon minecraft:villager %d %d -8 {NoAI:1b,Xp:10,VillagerData:{profession:"
+					+ "\"minecraft:farmer\",level:2,type:\"minecraft:plains\"}}").formatted(-6 + i * 3, Y));
+		}
+		stage.run(server -> Families.setMinimum(Families.MINIMUM));
+		waitOrExplain(stage, server -> town(server).citizens() >= Families.MINIMUM, 4800,
+				"les fondateurs ne viennent pas dans un village de villageois à métier",
+				server -> "villageois " + town(server).villagers() + ", citoyens " + town(server).citizens() + ".");
+		stage.run(server -> Families.setMinimum(0));
+		com.ajustor.minecities.McConfig.get().raids = raids;
 	}
 
 	private static Town town(MinecraftServer server) {

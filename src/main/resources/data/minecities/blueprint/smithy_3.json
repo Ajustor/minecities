@@ -24,9 +24,9 @@
    "...§..§..§...ZZ."
   ],
   [
-   "................",
+   "...£............",
    ".ZIWdWWZWWIZ...P",
-   ".W L      +W....",
+   ".W        +W....",
    "(W        1W)...",
    ".I         I....",
    "(W         W)...",
@@ -177,7 +177,6 @@
   "I": "minecraft:iron_bars",
   "J": "minecraft:lantern[hanging=true]",
   "K": "{brick}",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "P": "{frame}[axis=y]",
   "Q": "{fine_foundation}",
@@ -190,6 +189,7 @@
   "n": "minecraft:anvil[facing=east]",
   "|": "{frame}[axis=x]",
   "~": "minecraft:water",
+  "£": "minecities:house_plaque[facing=north]",
   "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:coal_block",
   "β": "minecraft:smooth_stone"

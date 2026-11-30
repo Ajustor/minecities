@@ -67,17 +67,42 @@ LEFT_PANTS = box_faces(0, 48, 4, 12, 4)
 SKINS = ["#f1c7a1", "#e0ac83", "#c68a5e", "#8d5a3b", "#5c3a24", "#f5d5bb"]
 HAIRS = ["#3b2414", "#1d1410", "#7a4b23", "#c99b4a", "#a33f1c", "#5a5a5a", "#e6d29a"]
 
-# Les tenues des citoyens : (chemise, pantalon, chaussures, tablier ou None, cheveux longs).
+# Les tenues des hommes : (chemise, pantalon, chaussures, tablier ou None, moustache).
 OUTFITS = [
-    ("#3f6fb5", "#4b3a2a", "#2e2018", None, False),        # paysan en bleu
-    ("#a63a2f", "#3a3f4a", "#251a12", None, True),          # robe rouge
-    ("#dcd3bd", "#5b4a33", "#2e2018", "#8a6a43", False),    # artisan au tablier de cuir
-    ("#4f7f3a", "#5d4c38", "#2e2018", None, True),          # vert forestier
+    ("#3f6fb5", "#4b3a2a", "#2e2018", None, False),         # paysan en bleu
+    ("#dcd3bd", "#5b4a33", "#2e2018", "#8a6a43", True),     # artisan au tablier de cuir
     ("#e2c85a", "#3e4f6b", "#251a12", None, False),         # chemise jaune
-    ("#6b4b8f", "#2f2f38", "#1d1612", "#e9e4d8", True),     # boulangère au tablier blanc
-    ("#b9b9b9", "#4a4a52", "#262626", None, False),         # gris
-    ("#c9773a", "#4b3a2a", "#2e2018", "#e9e4d8", True),     # orange au tablier
+    ("#b9b9b9", "#4a4a52", "#262626", None, True),          # gris
+    ("#4f7f3a", "#5d4c38", "#2e2018", None, False),         # vert forestier
+    ("#a63a2f", "#3a3f4a", "#251a12", None, False),         # chemise rouge
 ]
+
+# Les tenues des femmes : (corsage, jupe, chaussures, tablier ou None, lacets du corsage ou None).
+DRESSES = [
+    ("#a63a2f", "#8c2f26", "#251a12", None, None),               # robe rouge
+    ("#6b4b8f", "#4f3870", "#1d1612", "#e9e4d8", None),          # boulangère au tablier blanc
+    ("#e9e4d8", "#5d4c38", "#2e2018", None, "#3f6a33"),          # corsage vert lacé, jupe brune
+    ("#3f6fb5", "#34588f", "#251a12", None, None),               # robe bleue au col blanc
+    ("#c9773a", "#7a4b2a", "#2e2018", "#e9e4d8", None),          # orange au tablier
+    ("#e2c85a", "#4f7f3a", "#251a12", "#8a6a43", None),          # jaune, jupe verte, tablier de cuir
+]
+
+# Les femmes ont les bras fins (3 pixels, comme Alex) ; leur peau fait 128 x 64 : à droite (u >= 64),
+# les cheveux longs et la jupe du modèle (voir CitizenModel.female).
+SLIM_RIGHT_ARM = box_faces(40, 16, 3, 12, 4)
+SLIM_RIGHT_SLEEVE = box_faces(40, 32, 3, 12, 4)
+SLIM_LEFT_ARM = box_faces(32, 48, 3, 12, 4)
+SLIM_LEFT_SLEEVE = box_faces(48, 48, 3, 12, 4)
+LONG_HAIR = box_faces(64, 0, 8, 7, 2)
+SKIRT_TOP = box_faces(64, 16, 8, 5, 4)
+SKIRT_BOTTOM = box_faces(64, 32, 8, 4, 4)
+# Le ventre d'une future mère (CitizenModel.withBelly) : toutes ses couches prennent cette case libre
+# des peaux de joueur, d'une seule couleur, celle du devant de la tenue à la taille.
+BELLY = (24, 0, 16, 8)
+
+
+def belly(img, rng, color):
+    face(img, rng, BELLY, color, 0.02)
 
 
 def face(img, rng, rect, color, amount=0.05):
@@ -92,7 +117,8 @@ def paint_box(img, rng, faces, color, amount=0.05):
 
 def citizen_skin(index):
     rng = random.Random(1000 + index)
-    shirt, pants, shoes, apron, long_hair = OUTFITS[index]
+    shirt, pants, shoes, apron, moustache = OUTFITS[index]
+    long_hair = False
     skin = hexc(SKINS[(index * 5 + 1) % len(SKINS)])
     hair = hexc(HAIRS[(index * 3 + 2) % len(HAIRS)])
     shirt, pants, shoes = hexc(shirt), hexc(pants), hexc(shoes)
@@ -124,6 +150,9 @@ def citizen_skin(index):
         img.putpixel((fx + mx, fy + 6), mouth)
     img.putpixel((fx + 3, fy + 5), shade(skin, 0.88))                # nez
     img.putpixel((fx + 4, fy + 5), shade(skin, 0.88))
+    if moustache:
+        for mx in (2, 3, 4, 5):
+            img.putpixel((fx + mx, fy + 5 + (mx in (2, 5))), shade(hair, 0.9))
     if long_hair:
         # Les cheveux longs retombent sur la nuque : la surcouche du chapeau, au dos.
         x, y, w, h = HAT["back"]
@@ -142,6 +171,7 @@ def citizen_skin(index):
         fill(img, rng, x + 1, y + 3, 6, 9, a, 0.04)
         x, y, w, h = JACKET["front"]
         fill(img, rng, x + 1, y + 6, 6, 6, a, 0.04)                     # le bas du tablier dépasse
+    belly(img, rng, hexc(apron) if apron else shirt)
 
     # Bras : manches puis mains.
     for arm in (RIGHT_ARM, LEFT_ARM):
@@ -164,6 +194,154 @@ def citizen_skin(index):
             for name in ("front", "back", "right", "left"):
                 x, y, w, h = leg[name]
                 fill(img, rng, x, y, w, 6, shade(shirt, 0.92))
+    return img
+
+
+def female_skin(index):
+    """Une femme : cheveux longs, bras fins, corsage et jupe (robe), parfois un tablier."""
+    rng = random.Random(2000 + index)
+    top, skirt, shoes, apron, laces = DRESSES[index]
+    skin = hexc(SKINS[(index * 5 + 3) % len(SKINS)])
+    hair = hexc(HAIRS[(index * 3 + 1) % len(HAIRS)])
+    top, skirt, shoes = hexc(top), hexc(skirt), hexc(shoes)
+    img = Image.new("RGBA", (128, 64), (0, 0, 0, 0))
+
+    # Tête : cheveux dessus, derrière et sur les côtés jusqu'en bas, la raie, puis le visage.
+    paint_box(img, rng, HEAD, skin, 0.03)
+    for name in ("top", "back"):
+        face(img, rng, HEAD[name], hair, 0.1)
+    for side in ("right", "left"):
+        x, y, w, h = HEAD[side]
+        fill(img, rng, x, y, w, 3, hair, 0.1)
+        # La moitié arrière du côté, jusqu'en bas ; devant, juste une mèche devant l'oreille.
+        back = x if side == "right" else x + w - 5
+        fill(img, rng, back, y + 3, 5, h - 3, hair, 0.1)
+        front = x + w - 1 if side == "right" else x
+        fill(img, rng, front, y + 3, 1, 4, hair, 0.1)
+    fx, fy, _, _ = HEAD["front"]
+    fill(img, rng, fx, fy, 8, 2, hair, 0.1)
+    img.putpixel((fx + 3, fy + 1), skin if index % 2 else shade(hair, 0.85))  # la raie, ou une frange
+    # Des mèches qui encadrent le visage, jusqu'au menton.
+    fill(img, rng, fx, fy + 2, 1, 6, hair, 0.1)
+    fill(img, rng, fx + 7, fy + 2, 1, 6, hair, 0.1)
+    white, iris = hexc("#f4f4f4"), hexc("#3b5f8a" if index % 2 else "#4a7a3a")
+    lash = shade(hair, 0.55)
+    for ex in (1, 5):
+        img.putpixel((fx + ex, fy + 4), white)
+        img.putpixel((fx + ex + 1, fy + 4), iris)
+        img.putpixel((fx + ex, fy + 3), lash)                          # les cils
+        img.putpixel((fx + ex + 1, fy + 3), lash)
+    lips = hexc("#b5504f")
+    for mx in (3, 4):
+        img.putpixel((fx + mx, fy + 6), lips)
+    blush = shade(hexc("#e58a8a"), 1.0)
+    img.putpixel((fx + 1, fy + 5), tuple((a + b) // 2 for a, b in zip(skin, blush)))
+    img.putpixel((fx + 6, fy + 5), tuple((a + b) // 2 for a, b in zip(skin, blush)))
+    # La surcouche : un peu de volume sur l'arrière et les côtés du crâne.
+    x, y, w, h = HAT["back"]
+    fill(img, rng, x, y, w, 8, shade(hair, 1.05), 0.1)
+    x, y, w, h = HAT["top"]
+    fill(img, rng, x, y, w, h, shade(hair, 1.05), 0.1)
+    for side in ("right", "left"):
+        x, y, w, h = HAT[side]
+        back = x if side == "right" else x + w - 3
+        fill(img, rng, back, y, 3, 8, shade(hair, 1.05), 0.1)
+    if index % 3 == 2:
+        # Un ruban dans les cheveux.
+        ribbon = hexc("#c23b5a")
+        for side in ("right", "left"):
+            x, y, w, h = HAT[side]
+            fill(img, rng, x, y + 1, w, 1, ribbon, 0.05)
+        x, y, w, h = HAT["back"]
+        fill(img, rng, x, y + 1, w, 1, ribbon, 0.05)
+
+    # Les cheveux longs, dans le dos (le pan du modèle) : des mèches plus sombres.
+    paint_box(img, rng, LONG_HAIR, hair, 0.1)
+    x, y, w, h = LONG_HAIR["back"]
+    for sx in range(x + 1, x + w, 2):
+        fill(img, rng, sx, y, 1, h - 1, shade(hair, 0.85), 0.08)
+    # Les pointes, en bas : irrégulières.
+    for sx in range(x, x + w):
+        if (sx + index) % 3 == 0:
+            img.putpixel((sx, y + h - 1), (0, 0, 0, 0))
+
+    # Le corsage : décolleté, taille marquée, lacets ou col.
+    paint_box(img, rng, BODY, top)
+    x, y, w, h = BODY["front"]
+    img.putpixel((x + 3, y), skin)
+    img.putpixel((x + 4, y), skin)
+    img.putpixel((x + 3, y + 1), skin)
+    img.putpixel((x + 4, y + 1), skin)
+    fill(img, rng, x + 1, y + 2, 6, 1, shade(top, 1.08))                 # la poitrine, un peu plus claire
+    if laces:
+        bodice = hexc(laces)
+        fill(img, rng, x + 1, y + 3, 6, 6, bodice, 0.05)
+        for ly in range(y + 3, y + 9, 2):
+            img.putpixel((x + 3, ly), hexc("#efe6cf"))
+            img.putpixel((x + 4, ly + 1), hexc("#efe6cf"))
+        for name in ("back", "right", "left"):
+            bx, by, bw, bh = BODY[name]
+            fill(img, rng, bx, by + 3, bw, 6, bodice, 0.05)
+    elif index == 3:
+        # Un col blanc.
+        fill(img, rng, x + 1, y, 2, 2, hexc("#f2efe6"), 0.03)
+        fill(img, rng, x + 5, y, 2, 2, hexc("#f2efe6"), 0.03)
+    sash = shade(skirt, 0.75)
+    for name in ("front", "back", "right", "left"):
+        bx, by, bw, bh = BODY[name]
+        fill(img, rng, bx, by + 8, bw, 2, sash, 0.04)                    # la taille
+        fill(img, rng, bx, by + 10, bw, 2, skirt)                        # sous la jupe
+    if apron:
+        a = hexc(apron)
+        fill(img, rng, x + 2, y + 3, 4, 5, a, 0.04)                      # la bavette du tablier
+        img.putpixel((x + 1, y + 2), a)
+        img.putpixel((x + 6, y + 2), a)
+
+    # Les bras fins : manches (longues ou bouffantes aux coudes), puis les mains.
+    for arm in (SLIM_RIGHT_ARM, SLIM_LEFT_ARM):
+        paint_box(img, rng, arm, skin, 0.03)
+        for name in ("front", "back", "right", "left"):
+            ax, ay, aw, ah = arm[name]
+            fill(img, rng, ax, ay, aw, 9 if index % 2 else 5, top)
+        face(img, rng, arm["top"], top)
+    if index % 2 == 0:
+        # Une manche courte et bouffante : la surcouche, un peu plus large.
+        for sleeve in (SLIM_RIGHT_SLEEVE, SLIM_LEFT_SLEEVE):
+            for name in ("front", "back", "right", "left"):
+                sx, sy, sw, sh = sleeve[name]
+                fill(img, rng, sx, sy, sw, 3, shade(top, 1.05))
+            face(img, rng, sleeve["top"], shade(top, 1.05))
+
+    # Les jambes : le dessous de la robe en haut (il se voit quand elles marchent), bas et souliers.
+    stockings = hexc("#efe6cf") if index % 2 else shade(skin, 0.95)
+    for leg in (RIGHT_LEG, LEFT_LEG):
+        paint_box(img, rng, leg, stockings, 0.03)
+        for name in ("front", "back", "right", "left"):
+            lx, ly, lw, lh = leg[name]
+            fill(img, rng, lx, ly, lw, 7, shade(skirt, 0.9))
+            fill(img, rng, lx, ly + 10, lw, 2, shoes, 0.04)
+        face(img, rng, leg["bottom"], shoes, 0.04)
+
+    belly(img, rng, hexc(apron) if apron else hexc(laces) if laces else top)
+
+    # La jupe : le haut ajusté, le bas évasé, un ourlet plus sombre ; le tablier devant.
+    paint_box(img, rng, SKIRT_TOP, skirt)
+    paint_box(img, rng, SKIRT_BOTTOM, skirt)
+    for name in ("front", "back", "right", "left"):
+        sx, sy, sw, sh = SKIRT_BOTTOM[name]
+        fill(img, rng, sx, sy + sh - 1, sw, 1, shade(skirt, 0.7), 0.04)
+        # Des plis.
+        for px in range(sx + 1, sx + sw, 3):
+            fill(img, rng, px, sy, 1, sh - 1, shade(skirt, 0.88), 0.03)
+        tx, ty, tw, th = SKIRT_TOP[name]
+        for px in range(tx + 1, tx + tw, 3):
+            fill(img, rng, px, ty + 2, 1, th - 2, shade(skirt, 0.9), 0.03)
+    if apron:
+        a = hexc(apron)
+        sx, sy, sw, sh = SKIRT_TOP["front"]
+        fill(img, rng, sx + 1, sy, 6, sh, a, 0.04)
+        sx, sy, sw, sh = SKIRT_BOTTOM["front"]
+        fill(img, rng, sx + 1, sy, 6, sh - 1, a, 0.04)
     return img
 
 
@@ -719,6 +897,8 @@ def save(img, path):
 def main():
     for i in range(len(OUTFITS)):
         save(citizen_skin(i), TEXTURES / f"entity/citizen/citizen_{i}.png")
+    for i in range(len(DRESSES)):
+        save(female_skin(i), TEXTURES / f"entity/citizen/citizen_female_{i}.png")
     save(bandit_skin(), TEXTURES / "entity/bandit.png")
     save(mod_icon(), ROOT / "src/main/resources/assets/minecities/icon.png")
     save(house_plaque(), TEXTURES / "block/house_plaque.png")

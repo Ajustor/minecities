@@ -24,9 +24,9 @@
    "...§..§......."
   ],
   [
-   "..............",
+   "...£..........",
    ".PGWdWWPGP.EE.",
-   ".W L    +Wα...",
+   ".W      +Wα...",
    "(W       W)EE.",
    ".G       G....",
    "(W       W)βζ.",
@@ -141,7 +141,6 @@
   "F": "{foundation}",
   "G": "{window}",
   "J": "minecraft:lantern[hanging=true]",
-  "L": "minecities:house_plaque[facing=south]",
   "O": "{foundation}",
   "P": "{frame}[axis=y]",
   "R": "{roof}",
@@ -154,6 +153,7 @@
   "n": "minecraft:anvil[facing=east]",
   "t": "minecraft:torch",
   "|": "{frame}[axis=x]",
+  "£": "minecities:house_plaque[facing=north]",
   "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:ladder[facing=east]",
   "β": "minecraft:cobblestone",

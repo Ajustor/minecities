@@ -130,6 +130,11 @@ public final class Chronicle {
 		servedAt = now;
 	}
 
+	/** Quand la taverne a servi pour la dernière fois ; -1 : jamais. */
+	public long servedAt() {
+		return servedAt;
+	}
+
 	/** La taverne a-t-elle servi depuis moins d'un jour ? */
 	public boolean tavernOpen(long now) {
 		return servedAt >= 0 && now - servedAt < 24000L;

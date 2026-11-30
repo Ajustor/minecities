@@ -163,4 +163,78 @@ class HouseScannerTest {
 		assertTrue(result.valid());
 		assertEquals(2, result.beds().size());
 	}
+
+	// La plaque dedans ou dehors (à côté de la porte) : survey part du mur qui la porte.
+
+	@Test
+	void aPlaqueInsideIsSurveyedFromTheRoomAsBefore() {
+		// Accrochée au mur nord, côté pièce : elle regarde vers le sud.
+		HouseScanner.Pos inside = new HouseScanner.Pos(1, 1, 0);
+		HouseScanner.Result result = HouseScanner.survey(furnishedRoom(), inside, 0, 1);
+		assertEquals(HouseScanner.scan(furnishedRoom(), inside), result);
+		assertTrue(result.valid());
+	}
+
+	@Test
+	void aPlaqueOutsideNextToTheDoorDeclaresTheRoomBehindTheWall() {
+		// Dehors, contre le mur nord, à côté de la porte : elle regarde vers le nord.
+		HouseScanner.Result result = HouseScanner.survey(furnishedRoom(), new HouseScanner.Pos(1, 1, -2), 0, -1);
+		assertTrue(result.valid());
+		assertEquals(1, result.beds().size());
+		assertEquals(new HouseScanner.Pos(0, 0, 0), result.min());
+		assertEquals(new HouseScanner.Pos(4, 2, 4), result.max());
+	}
+
+	@Test
+	void aPlaqueOutsideAThickWallReachesTheRoom() {
+		Blocks world = furnishedRoom();
+		// Un mur nord de deux blocs d'épaisseur ; la porte au fond d'un passage.
+		for (int x = -1; x <= 5; x++) {
+			for (int y = 0; y <= 3; y++) {
+				world.set(x, y, -2, HouseScanner.Cell.SOLID);
+			}
+		}
+		world.set(2, 0, -2, HouseScanner.Cell.OPEN);
+		world.set(2, 1, -2, HouseScanner.Cell.OPEN);
+		HouseScanner.Result result = HouseScanner.survey(world, new HouseScanner.Pos(1, 1, -3), 0, -1);
+		assertTrue(result.valid());
+		assertEquals(1, result.beds().size());
+	}
+
+	@Test
+	void aPlaqueOutsideARoomWithoutDoorSaysWhatIsMissing() {
+		Blocks world = furnishedRoom();
+		world.set(2, 0, -1, HouseScanner.Cell.SOLID);
+		world.set(2, 1, -1, HouseScanner.Cell.SOLID);
+		assertEquals(HouseScanner.Status.NO_DOOR,
+				HouseScanner.survey(world, new HouseScanner.Pos(1, 1, -2), 0, -1).status());
+	}
+
+	@Test
+	void aPlaqueOnAFreeStandingWallDeclaresNothing() {
+		// Un muret de jardin : dehors des deux côtés.
+		Blocks world = new Blocks();
+		for (int x = -3; x <= 3; x++) {
+			for (int y = 0; y <= 2; y++) {
+				world.set(x, y, 0, HouseScanner.Cell.SOLID);
+			}
+		}
+		world.set(1, 0, 1, HouseScanner.Cell.BED);
+		assertEquals(HouseScanner.Status.NOT_ENCLOSED,
+				HouseScanner.survey(world, new HouseScanner.Pos(0, 1, -1), 0, -1).status());
+	}
+
+	@Test
+	void aWallTooThickIsNotCrossed() {
+		Blocks world = furnishedRoom();
+		for (int z = -4; z <= -2; z++) {
+			for (int x = -1; x <= 5; x++) {
+				for (int y = 0; y <= 3; y++) {
+					world.set(x, y, z, HouseScanner.Cell.SOLID);
+				}
+			}
+		}
+		assertEquals(HouseScanner.Status.NOT_ENCLOSED,
+				HouseScanner.survey(world, new HouseScanner.Pos(1, 1, -5), 0, -1).status());
+	}
 }

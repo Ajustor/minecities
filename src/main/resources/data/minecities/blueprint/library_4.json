@@ -24,9 +24,9 @@
    "...§..§..§........"
   ],
   [
-   "..................",
+   "...£..............",
    ".VHWdWWVWWVWHVZHZJ",
-   ".W L        +WQ H.",
+   ".W          +WQ H.",
    "(W          1WZQZ.",
    ".H           H....",
    "(W           W)...",
@@ -198,7 +198,6 @@
   "H": "minecraft:white_stained_glass_pane",
   "J": "minecraft:lantern[hanging=true]",
   "K": "{brick}",
-  "L": "minecities:house_plaque[facing=south]",
   "Q": "{fine_foundation}",
   "R": "{roof}",
   "V": "minecraft:quartz_pillar[axis=y]",
@@ -213,6 +212,7 @@
   "{": "{fine_roof_stairs}[facing=east,half=bottom,shape=straight]",
   "|": "{frame}[axis=x]",
   "}": "{fine_roof_stairs}[facing=west,half=bottom,shape=straight]",
+  "£": "minecities:house_plaque[facing=north]",
   "§": "{trapdoor}[facing=north,half=top,open=false]",
   "γ": "{fine_roof_stairs}[facing=south,half=bottom,shape=straight]",
   "δ": "{fine_roof_stairs}[facing=north,half=bottom,shape=straight]",
