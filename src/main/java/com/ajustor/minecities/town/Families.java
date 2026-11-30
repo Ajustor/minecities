@@ -23,7 +23,8 @@ import java.util.UUID;
  * nouveaux venus arrivent) mais ne grandit, au-delà, que par les naissances. Les citoyens qui
  * vivent et travaillent côte à côte s'apprécient ; ceux qui s'entendent demandent au maire de les
  * marier ; un couple marié, logé ensemble, bien nourri, content de son sort, avec un lit libre chez
- * lui, peut avoir un enfant, qui grandit en trois jours.
+ * lui, peut concevoir un enfant (à midi, une chance sur trois par jour), qui naît neuf jours plus
+ * tard et grandit en trois jours.
  */
 public final class Families {
 	/** Le minimum d'habitants : en dessous, des nouveaux venus arrivent. */
@@ -44,13 +45,28 @@ public final class Families {
 
 	/** Un couple n'a pas plus d'un enfant par jour. */
 	private static final long BIRTH_SPACING = 24000L;
-	/** Chaque relevé de nuit (toutes les 5 secondes), une chance sur 200 : un peu moins d'une naissance par nuit. */
-	private static final int BIRTH_ODDS = 200;
+	/** Midi (heure de l'Overworld) : l'heure où les couples conçoivent, et où naissent les enfants attendus. */
+	public static final long NOON = 6000;
+	/** Un relevé qui a manqué midi rattrape le tirage jusqu'au coucher du soleil. */
+	private static final long NOON_END = 12500;
+	/** Une chance sur trois par jour, pour un couple qui en a les moyens. */
+	private static final int CONCEPTION_ODDS = 3;
+	/** Neuf jours de grossesse : l'enfant naît à midi, neuf jours après la conception. */
+	public static final int PREGNANCY_DAYS = 9;
+	/** Les chances de conception appliquées (les scènes de test la rendent sûre). */
+	private static int conceptionOdds = CONCEPTION_ODDS;
+	/** Le dernier jour où chaque couple (par la future mère) a tenté sa chance. */
+	private static final java.util.Map<UUID, Long> rolled = new java.util.HashMap<>();
 
 	/** Le minimum d'habitants appliqué (les scènes de test le baissent pour compter les leurs). */
 	private static int minimum = -1;
 
 	private Families() {
+	}
+
+	/** Une chance sur {@code odds} par jour (1 : à coup sûr) ; 0 remet la valeur normale. */
+	public static void setConceptionOdds(int odds) {
+		conceptionOdds = odds > 0 ? odds : CONCEPTION_ODDS;
 	}
 
 	public static void setMinimum(int value) {
@@ -263,42 +279,149 @@ public final class Families {
 		Towns.get(level.getServer()).changed();
 	}
 
-	/** La nuit, les couples qui en ont les moyens peuvent avoir un enfant. */
+	/** Le jour de jeu de cette heure de l'Overworld. */
+	public static long day(long clock) {
+		return Math.floorDiv(clock, 24000L);
+	}
+
+	/** De midi au coucher du soleil : le moment des conceptions et des naissances. */
+	public static boolean isNoon(long clock) {
+		long time = Math.floorMod(clock, 24000L);
+		return time >= NOON && time < NOON_END;
+	}
+
+	/** Le tirage du jour : passé midi, une fois par jour ({@code lastDay} : le jour du dernier tirage). */
+	public static boolean noonRoll(long clock, long lastDay) {
+		return isNoon(clock) && day(clock) != lastDay;
+	}
+
+	/** Conçu à {@code clock}, l'enfant naît à midi, {@link #PREGNANCY_DAYS} jours plus tard. */
+	public static long dueAt(long clock) {
+		return (day(clock) + PREGNANCY_DAYS) * 24000L + NOON;
+	}
+
+	/** Dans combien de jours (arrondi au-dessus) naît l'enfant ; 0 s'il est attendu. */
+	public static int daysLeft(long due, long clock) {
+		return (int) Math.max(0, Math.ceilDiv(due - clock, 24000L));
+	}
+
+	/** Ce qui sépare un couple d'un enfant. */
+	private enum Readiness { NOT_READY, NO_BED, READY }
+
+	/**
+	 * À midi, chaque couple qui en a les moyens tente sa chance ; celui à qui ne manque qu'un lit le dit
+	 * (le jour). La future mère est le premier des deux : le mod ne distingue pas hommes et femmes.
+	 * Les enfants attendus naissent à midi, le jour venu.
+	 */
 	private static void births(ServerLevel level, Town town, long now) {
-		if (!SleepInBedGoal.isNight(level)) {
+		long clock = level.getOverworldClockTime();
+		boolean night = SleepInBedGoal.isNight(level);
+		for (UUID[] couple : town.couples()) {
+			Readiness ready = readiness(level, town, couple[0], couple[1], now);
+			if (ready == Readiness.NO_BED && !night) {
+				Component line = Component.translatable("speech.minecities.child_bed");
+				for (UUID id : couple) {
+					if (level.getEntity(id) instanceof CitizenEntity parent) {
+						parent.need("child_bed", line);
+					}
+				}
+			} else if (ready == Readiness.READY && noonRoll(clock, rolled.getOrDefault(couple[0], Long.MIN_VALUE))) {
+				rolled.put(couple[0], day(clock));
+				if (level.getRandom().nextInt(conceptionOdds) == 0) {
+					conceive(level, town, couple[0], couple[1], now);
+				}
+			}
+		}
+		if (!isNoon(clock)) {
 			return;
 		}
-		for (UUID[] couple : town.couples()) {
-			if (level.getRandom().nextInt(BIRTH_ODDS) == 0) {
-				birth(level, town, couple[0], couple[1], now);
+		for (java.util.Map.Entry<UUID, Resident> e : town.residents().entrySet()) {
+			Optional<Resident.Pregnancy> pregnancy = e.getValue().pregnancy();
+			if (pregnancy.isPresent() && clock >= pregnancy.get().due()) {
+				deliver(level, town, e.getKey(), pregnancy.get(), now);
 			}
 		}
 	}
 
 	/**
-	 * Un enfant naît de ce couple, s'il en a les moyens : logés ensemble, bien nourris, un lit libre
-	 * chez eux, pas d'autre naissance depuis un jour. Renvoie l'enfant.
+	 * Ce couple peut-il concevoir : logés ensemble, bien nourris, contents, pas d'autre naissance depuis
+	 * un jour, pas déjà un enfant en route ; et un lit libre chez eux.
 	 */
-	public static Optional<CitizenEntity> birth(ServerLevel level, Town town, UUID first, UUID second, long now) {
+	private static Readiness readiness(ServerLevel level, Town town, UUID first, UUID second, long now) {
 		Optional<Resident> a = town.resident(first);
 		Optional<Resident> b = town.resident(second);
 		if (a.isEmpty() || b.isEmpty() || a.get().home().isEmpty() || !a.get().home().equals(b.get().home())
-				|| now - a.get().lastBirth() < BIRTH_SPACING && a.get().lastBirth() > 0
-				|| town.freeBedIn(a.get().home().get()).isEmpty()) {
-			return Optional.empty();
+				|| a.get().pregnancy().isPresent() || b.get().pregnancy().isPresent()
+				|| now - a.get().lastBirth() < BIRTH_SPACING && a.get().lastBirth() > 0) {
+			return Readiness.NOT_READY;
 		}
-		Entity ea = level.getEntity(first);
-		Entity eb = level.getEntity(second);
-		if (!(ea instanceof CitizenEntity mother) || !(eb instanceof CitizenEntity father)
+		if (!(level.getEntity(first) instanceof CitizenEntity mother)
+				|| !(level.getEntity(second) instanceof CitizenEntity father)
 				|| mother.hunger() < Hunger.WELL_FED || father.hunger() < Hunger.WELL_FED
 				|| mother.mood() < Happiness.CONTENT || father.mood() < Happiness.CONTENT) {
+			return Readiness.NOT_READY;
+		}
+		return town.freeBedIn(a.get().home().get()).isEmpty() ? Readiness.NO_BED : Readiness.READY;
+	}
+
+	/**
+	 * Un couple logé ensemble attend un lit libre chez lui pour avoir un enfant (pour la prochaine étape :
+	 * ce que la ville sait, sans la faim des entités).
+	 */
+	public static boolean waitingForBed(Town town, long now) {
+		for (UUID[] couple : town.couples()) {
+			Optional<Resident> a = town.resident(couple[0]);
+			Optional<Resident> b = town.resident(couple[1]);
+			if (a.isPresent() && b.isPresent() && a.get().home().isPresent() && a.get().home().equals(b.get().home())
+					&& a.get().pregnancy().isEmpty() && b.get().pregnancy().isEmpty()
+					&& (a.get().lastBirth() <= 0 || now - a.get().lastBirth() >= BIRTH_SPACING)
+					&& town.mood(couple[0]).orElse(Happiness.CONTENT) >= Happiness.CONTENT
+					&& town.mood(couple[1]).orElse(Happiness.CONTENT) >= Happiness.CONTENT
+					&& town.freeBedIn(a.get().home().get()).isEmpty()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Ce couple attend un enfant, s'il en a les moyens (voir {@link #readiness}) : la future mère
+	 * ({@code first}) est enceinte pour {@link #PREGNANCY_DAYS} jours. Vrai si c'est fait.
+	 */
+	public static boolean conceive(ServerLevel level, Town town, UUID first, UUID second, long now) {
+		if (readiness(level, town, first, second, now) != Readiness.READY) {
+			return false;
+		}
+		long clock = level.getOverworldClockTime();
+		town.expecting(first, new Resident.Pregnancy(second, clock, dueAt(clock)));
+		Entity mother = level.getEntity(first);
+		Entity father = level.getEntity(second);
+		if (mother != null && father != null) {
+			level.sendParticles(ParticleTypes.HEART, mother.getX(), mother.getY() + 2, mother.getZ(), 5, 0.3, 0.2, 0.3, 0);
+			TownService.notify(level.getServer(), town, Component.translatable("message.minecities.pregnant",
+					mother.getName(), father.getName(), PREGNANCY_DAYS));
+		}
+		Towns.get(level.getServer()).changed();
+		return true;
+	}
+
+	/**
+	 * Le jour venu, l'enfant naît près de sa mère (il faut qu'elle soit là) ; s'il n'y a plus de lit
+	 * libre chez ses parents, il naît sans logis. Renvoie l'enfant.
+	 */
+	public static Optional<CitizenEntity> deliver(ServerLevel level, Town town, UUID first,
+			Resident.Pregnancy pregnancy, long now) {
+		Optional<Resident> a = town.resident(first);
+		if (a.isEmpty() || !(level.getEntity(first) instanceof CitizenEntity mother)) {
 			return Optional.empty();
 		}
 		CitizenEntity child = McEntities.CITIZEN.create(level, EntitySpawnReason.BREEDING);
 		if (child == null) {
 			return Optional.empty();
 		}
-		String surname = level.getRandom().nextBoolean() ? a.get().surname() : b.get().surname();
+		UUID second = pregnancy.father();
+		Optional<Resident> b = town.resident(second);
+		String surname = b.isPresent() && level.getRandom().nextBoolean() ? b.get().surname() : a.get().surname();
 		String name = Names.firstName(level.getRandom()::nextInt) + " " + surname;
 		child.snapTo(mother.getX(), mother.getY(), mother.getZ(), mother.getYRot(), 0);
 		child.joinTown(town, name);
@@ -307,9 +430,13 @@ public final class Families {
 		town.born(child.getUUID(), name, first, second, now, now + childhood(town));
 		level.sendParticles(ParticleTypes.HEART, child.getX(), child.getY() + 1, child.getZ(), 8, 0.4, 0.4, 0.4, 0);
 		mother.act(com.ajustor.minecities.citizen.Action.CHEER, 60);
-		father.act(com.ajustor.minecities.citizen.Action.CHEER, 60);
+		Component fatherName = Component.literal(b.map(Resident::name).orElse("?"));
+		if (level.getEntity(second) instanceof CitizenEntity father) {
+			father.act(com.ajustor.minecities.citizen.Action.CHEER, 60);
+			fatherName = father.getName();
+		}
 		TownService.notify(level.getServer(), town, Component.translatable("message.minecities.birth", name,
-				mother.getName(), father.getName()));
+				mother.getName(), fatherName));
 		town.updateTier();
 		Towns.get(level.getServer()).changed();
 		return Optional.of(child);

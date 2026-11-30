@@ -871,6 +871,11 @@ public final class Town {
 		return house(home).flatMap(h -> h.beds().stream().filter(bed -> !taken.contains(bed)).findFirst());
 	}
 
+	/** Elle attend un enfant (voir {@link Families#conceive}). */
+	public void expecting(UUID mother, Resident.Pregnancy pregnancy) {
+		residents.computeIfPresent(mother, (id, r) -> r.expecting(pregnancy));
+	}
+
 	/** Un enfant naît d'un couple : il habite la maison de ses parents, et grandit. */
 	public Resident born(UUID child, String name, UUID parentA, UUID parentB, long now, long grownUpAt) {
 		Resident a = residents.get(parentA);

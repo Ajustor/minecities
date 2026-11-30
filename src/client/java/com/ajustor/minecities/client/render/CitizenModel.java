@@ -2,6 +2,9 @@ package com.ajustor.minecities.client.render;
 
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.util.Mth;
 
 /**
@@ -9,13 +12,35 @@ import net.minecraft.util.Mth;
  * ordinaire (marche, regard), les bras et la tête jouent ce qu'il fait.
  */
 public class CitizenModel extends HumanoidModel<CitizenRenderer.State> {
+	/** Le ventre d'une future mère, enfant du corps (il en suit les gestes) ; absent des autres couches. */
+	private final ModelPart belly;
+
 	public CitizenModel(ModelPart root) {
 		super(root);
+		belly = body.hasChild("belly") ? body.getChild("belly") : null;
+	}
+
+	/**
+	 * Ajoute le ventre au corps : un petit pavé devant le ventre, pris dans la peau du devant du corps,
+	 * caché tant qu'elle n'est pas enceinte. Son pivot est contre le corps : il s'arrondit vers l'avant.
+	 */
+	public static MeshDefinition withBelly(MeshDefinition mesh) {
+		mesh.getRoot().getChild("body").addOrReplaceChild("belly", CubeListBuilder.create().texOffs(18, 21)
+				.addBox(-3, -2.5f, -3, 6, 5, 3), PartPose.offset(0, 7.5f, -2));
+		return mesh;
 	}
 
 	@Override
 	public void setupAnim(CitizenRenderer.State state) {
 		super.setupAnim(state);
+		if (belly != null) {
+			// Caché sous une cuirasse ou un manteau, qu'il traverserait.
+			belly.visible = state.pregnant && state.chestEquipment.isEmpty();
+			// Il s'arrondit au fil des jours.
+			belly.xScale = 0.85f + 0.15f * state.pregnancy;
+			belly.yScale = 0.85f + 0.15f * state.pregnancy;
+			belly.zScale = 0.5f + 0.5f * state.pregnancy;
+		}
 		float t = state.ageInTicks;
 		switch (state.action) {
 			case EAT -> {

@@ -93,6 +93,9 @@ public class CitizenEntity extends PathfinderMob {
 	/** Ce qui ne va pas (voir {@link Trouble}) : une petite icône au-dessus de sa tête. */
 	private static final EntityDataAccessor<Integer> TROUBLE = SynchedEntityData.defineId(CitizenEntity.class,
 			EntityDataSerializers.INT);
+	/** Où en est sa grossesse, de 1 à 100 (0 : pas enceinte) : le client lui arrondit le ventre. */
+	private static final EntityDataAccessor<Integer> PREGNANCY = SynchedEntityData.defineId(CitizenEntity.class,
+			EntityDataSerializers.INT);
 	/** Une réplique reste affichée 4 secondes ; on l'entend (dans le chat) à 16 blocs. */
 	private static final int SPEECH_TICKS = 80;
 	private static final double EARSHOT = 16;
@@ -164,6 +167,7 @@ public class CitizenEntity extends PathfinderMob {
 		builder.define(MOOD, Happiness.BASE);
 		builder.define(JOB, -1);
 		builder.define(TROUBLE, 0);
+		builder.define(PREGNANCY, 0);
 	}
 
 	@Override
@@ -266,6 +270,23 @@ public class CitizenEntity extends PathfinderMob {
 
 	public int variant() {
 		return entityData.get(VARIANT);
+	}
+
+	/** Où en est sa grossesse, de 0 (pas enceinte, ou tout juste) à 1 (la naissance). */
+	public float pregnancy() {
+		return entityData.get(PREGNANCY) / 100f;
+	}
+
+	/** Enceinte ou non (le client en voit le ventre). */
+	public boolean isPregnant() {
+		return entityData.get(PREGNANCY) > 0;
+	}
+
+	/** Relit sa grossesse : de 1 à 100 selon l'heure de l'Overworld, 0 sans. */
+	private void syncPregnancy(Resident r) {
+		long clock = level().getOverworldClockTime();
+		entityData.set(PREGNANCY, r.pregnancy().map(p -> Math.clamp(
+				100 * (clock - p.since()) / Math.max(1, p.due() - p.since()), 1, 100)).orElse(0));
 	}
 
 	public void setVariant(int variant) {
@@ -831,6 +852,10 @@ public class CitizenEntity extends PathfinderMob {
 		if (r.wishGranted() > now) {
 			extra.add(new Happiness.Factor("wish_granted", 2));
 		}
+		// Un enfant en route réjouit un peu.
+		if (r.pregnancy().isPresent()) {
+			extra.add(new Happiness.Factor("pregnant", 1));
+		}
 		// Le logis (MC-64) : une belle maison réjouit ; s'y entasser, ou y dormir dans le noir, pèse.
 		r.home().flatMap(town.get()::house).ifPresent(house -> {
 			long occupants = town.get().residents().values().stream()
@@ -948,6 +973,7 @@ public class CitizenEntity extends PathfinderMob {
 		}
 		resident = record;
 		entityData.set(JOB, record.get().job().map(j -> j.job().ordinal()).orElse(-1));
+		syncPregnancy(record.get());
 		setHomeTo(town.get().hall(), town.get().radius());
 		return true;
 	}
@@ -1061,6 +1087,12 @@ public class CitizenEntity extends PathfinderMob {
 				.flatMap(com.ajustor.minecities.town.Wishes::item).ifPresent(item ->
 				player.sendSystemMessage(Component.translatable("citizen.minecities.wish",
 						new ItemStack(item).getHoverName()).withStyle(ChatFormatting.GOLD)));
+		// Un enfant en route : dans combien de jours il naît.
+		town().flatMap(t -> t.resident(getUUID())).flatMap(Resident::pregnancy).ifPresent(p -> {
+			int days = com.ajustor.minecities.town.Families.daysLeft(p.due(), level().getOverworldClockTime());
+			player.sendSystemMessage((days > 0 ? Component.translatable("citizen.minecities.pregnant", days)
+					: Component.translatable("citizen.minecities.pregnant.soon")).withStyle(ChatFormatting.LIGHT_PURPLE));
+		});
 		illness().ifPresent(d -> player.sendSystemMessage(Component.translatable(health.treated()
 						? "citizen.minecities.ill.treated" : "citizen.minecities.ill",
 				Component.translatable(d.translationKey()),

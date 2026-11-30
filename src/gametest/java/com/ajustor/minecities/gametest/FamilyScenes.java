@@ -123,30 +123,81 @@ public class FamilyScenes implements Scene {
 				instanceof CitizenEntity c && c.distanceToSqr(town(server).hall().getX() + 0.5, c.getY(),
 				town(server).hall().getZ() + 3.5) < 4 * 4), 1200, "les mariés ne viennent pas à l'hôtel de ville");
 		waitOrExplain(stage, server -> java.util.Arrays.stream(couple).allMatch(id -> server.overworld().getEntity(id)
-				instanceof CitizenEntity c && c.wedding().isEmpty()), 600, "la cérémonie ne finit pas");
+				instanceof CitizenEntity c && c.wedding().isEmpty()), 1200, "la cérémonie ne finit pas");
 
-		// Le joueur ajoute un lit dans leur maison, pour l'enfant à venir.
+		// Bien nourris, à midi (la conception à coup sûr, pour la scène).
+		Families.setConceptionOdds(1);
+		stage.run(server -> {
+			feed(server, couple);
+			command(server, "time set " + Families.NOON);
+		});
+		// Sans lit libre chez eux, ils en réclament un, et la prochaine étape le dit.
+		boolean full = stage.compute(server -> town(server).resident(couple[0]).flatMap(Resident::home)
+				.flatMap(town(server)::freeBedIn).isEmpty());
+		if (full) {
+			waitOrExplain(stage, server -> server.overworld().getEntity(couple[0]) instanceof CitizenEntity c
+					&& c.hasNeed("child_bed"), 400, "le couple ne réclame pas de lit pour un enfant");
+			check(stage.compute(server -> Families.waitingForBed(town(server), server.overworld().getGameTime())
+					&& town(server).resident(couple[0]).orElseThrow().pregnancy().isEmpty() ? null
+					: "sans lit libre, pas de grossesse, et la prochaine étape doit le dire"));
+		}
+
+		// Le joueur ajoute un lit dans leur maison, pour l'enfant à venir : à midi, elle attend un enfant.
 		stage.run(server -> {
 			command(server, "setblock -15 %d 5 minecraft:yellow_bed[facing=south,part=foot]".formatted(Y));
 			command(server, "setblock -15 %d 6 minecraft:yellow_bed[facing=south,part=head]".formatted(Y));
 			TownService.declareHouse(server.overworld(), BIG_PLAQUE, server.getPlayerList().getPlayers().getFirst());
+			feed(server, couple);
+		});
+		waitOrExplain(stage, server -> town(server).resident(couple[0]).orElseThrow().pregnancy().isPresent(), 600,
+				"pas de grossesse à midi", server -> town(server).residents().toString() + " humeurs "
+						+ town(server).mood(couple[0]) + "/" + town(server).mood(couple[1]));
+		check(stage.compute(server -> {
+			Resident.Pregnancy p = town(server).resident(couple[0]).orElseThrow().pregnancy().orElseThrow();
+			int days = Families.daysLeft(p.due(), server.overworld().getOverworldClockTime());
+			return days == Families.PREGNANCY_DAYS && p.father().equals(couple[1]) ? null
+					: "la naissance devrait être dans 9 jours : " + days + " (" + p + ")";
+		}));
+
+		// Huit jours plus tard, à midi : pas encore.
+		stage.run(server -> {
+			command(server, "time add " + 8 * 24000);
+			feed(server, couple);
+		});
+		stage.waitTicks(250);
+		check(stage.compute(server -> town(server).resident(couple[0]).orElseThrow().pregnancy().isPresent()
+				&& town(server).residents().values().stream().noneMatch(Resident::isChild) ? null
+				: "l'enfant est né avant neuf jours"));
+		check(stage.compute(server -> server.overworld().getEntity(couple[0]) instanceof CitizenEntity c
+				&& c.isPregnant() && c.pregnancy() > 0.8f ? null : "le ventre de la future mère ne se voit pas"));
+
+		// La future mère, de profil, de près : son ventre s'est arrondi.
+		stage.run(server -> {
+			if (server.overworld().getEntity(couple[0]) instanceof CitizenEntity c) {
+				c.setNoAi(true);
+				c.snapTo(0.5, Y, -4.5, 90, 0);
+				c.setYHeadRot(90);
+				c.yBodyRot = 90;
+			}
+		});
+		stage.look(0.5, Y + 1.3, -2.2, 0.5, Y + 1, -4.5);
+		stage.waitTicks(10);
+		stage.shot("family_3_pregnant");
+		stage.run(server -> {
+			if (server.overworld().getEntity(couple[0]) instanceof CitizenEntity c) {
+				c.setNoAi(false);
+			}
 		});
 
-		// Bien nourris, avec un lit libre chez eux : un enfant naît.
-		UUID child = stage.compute(server -> {
-			ServerLevel level = server.overworld();
-			for (UUID id : couple) {
-				if (level.getEntity(id) instanceof CitizenEntity parent) {
-					parent.setHunger(20);
-				}
-			}
-			return Families.birth(level, town(server), couple[0], couple[1], level.getGameTime())
-					.map(CitizenEntity::getUUID).orElse(null);
-		});
-		if (child == null) {
-			throw new AssertionError("aucun enfant n'est né : " + stage.compute(
-					server -> town(server).residents().toString()));
-		}
+		// Le neuvième jour, à midi : l'enfant naît.
+		stage.command("time add 24000");
+		waitOrExplain(stage, server -> town(server).residents().values().stream().anyMatch(Resident::isChild), 400,
+				"l'enfant n'est pas né au bout de neuf jours");
+		UUID child = stage.compute(server -> town(server).residents().entrySet().stream()
+				.filter(e -> e.getValue().isChild()).map(java.util.Map.Entry::getKey).findFirst().orElseThrow());
+		Families.setConceptionOdds(0);
+		check(stage.compute(server -> town(server).resident(couple[0]).orElseThrow().pregnancy().isEmpty() ? null
+				: "la grossesse ne s'est pas achevée"));
 		check(stage.compute(server -> {
 			Resident baby = town(server).resident(child).orElseThrow();
 			boolean small = server.overworld().getEntity(child) instanceof CitizenEntity c && c.isChild();
@@ -171,7 +222,7 @@ public class FamilyScenes implements Scene {
 		});
 		stage.look(0, Y + 1.8, -8, 0, Y + 1, -4);
 		stage.waitTicks(10);
-		stage.shot("family_3_newborn");
+		stage.shot("family_4_newborn");
 
 		// Trois jours plus tard, l'enfant est grand.
 		check(stage.compute(server -> {
@@ -181,6 +232,15 @@ public class FamilyScenes implements Scene {
 			return grown && !town(server).resident(child).orElseThrow().isChild() ? null : "l'enfant n'a pas grandi";
 		}));
 		Families.setMinimum(0);
+	}
+
+	/** Les deux époux mangent à leur faim. */
+	private static void feed(MinecraftServer server, UUID[] couple) {
+		for (UUID id : couple) {
+			if (server.overworld().getEntity(id) instanceof CitizenEntity parent) {
+				parent.setHunger(20);
+			}
+		}
 	}
 
 	private static Town town(MinecraftServer server) {

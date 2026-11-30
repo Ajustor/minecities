@@ -35,7 +35,10 @@ your other mods and your playtime.
    **Population**: the town gets its **five first inhabitants**; below five, newcomers arrive. Beyond,
    it only grows through **births**: citizens who live and work together grow fond of each other,
    those who get along ask the mayor to **marry** them; married couples move in together and, well
-   fed with a free bed at home, may have a **child** who grows up in three days. Citizens have a
+   fed, content and with a free bed at home, may conceive a **child** at noon (one chance in three a
+   day). The mother-to-be is pregnant for nine days (right-click her to see how many are left); the
+   child is born at noon and grows up in three days. A level-1 house only has two beds: the child
+   needs one more, and the couple asks for it ("We'd need one more bed for a child"). Citizens have a
    gesture for each action (hoe, axe, rod, building, cooking, talking, cheering).
 4. **Citizens** stroll by day, sleep in their bed at night (not where beds explode), eat when hungry
    (chests of their house first, then the granary) and can starve to death. They speak: a speech

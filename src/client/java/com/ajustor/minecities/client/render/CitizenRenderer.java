@@ -37,11 +37,14 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
 		public Action action = Action.NONE;
 		/** Son métier (rang dans {@link com.ajustor.minecities.town.Job}), ou -1 : son couvre-chef. */
 		public int job = -1;
+		/** Enceinte, et où en est sa grossesse (0 à 1) : son ventre s'arrondit. */
+		public boolean pregnant;
+		public float pregnancy;
 	}
 
 	public CitizenRenderer(EntityRendererProvider.Context context) {
-		super(context, new CitizenModel(LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, false),
-				64, 64).bakeRoot()), 0.5f);
+		super(context, new CitizenModel(LayerDefinition.create(CitizenModel.withBelly(
+				PlayerModel.createMesh(CubeDeformation.NONE, false)), 64, 64).bakeRoot()), 0.5f);
 		// L'armure qu'il porte (les gardes), puis le couvre-chef de son métier.
 		addLayer(new HumanoidArmorLayer<>(this, ArmorModelSet.bake(ModelLayers.PLAYER_ARMOR, context.getModelSet(),
 				part -> new HumanoidModel<State>(part)), context.getEquipmentRenderer()));
@@ -59,6 +62,8 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
 		state.variant = entity.variant();
 		state.action = entity.action();
 		state.job = entity.jobIndex();
+		state.pregnant = entity.isPregnant();
+		state.pregnancy = entity.pregnancy();
 	}
 
 	/** À terre (MC-80) : couché sur le flanc, comme un mob qui tombe. */
