@@ -20,6 +20,8 @@ import java.util.function.Predicate;
  * Un artisan (brief 11) : il prend au grenier de quoi faire un ouvrage, le fait à son poste, et le
  * rapporte. Ses recettes sont dans l'ordre de ses préférences ; il ne refait pas ce dont le grenier
  * a déjà assez. Le joaillier, le maçon, le verrier, le tisserand et le bibliothécaire travaillent ainsi.
+ * Les commandes des joueurs passent avant tout, sans souci de ce que le grenier a déjà ; ce qu'elles
+ * donnent attend le joueur au lieu d'aller au grenier.
  */
 class CraftGoal extends WorkGoal {
 	/** Un ingrédient : ce qui convient, et combien. */
@@ -50,6 +52,9 @@ class CraftGoal extends WorkGoal {
 	private int timer;
 	/** Le contenant où il va chercher de quoi travailler. */
 	private BlockPos source;
+	private final Job job;
+	/** La commande que sert l'ouvrage en cours ; vide pour un ouvrage pour le grenier. */
+	private java.util.UUID serving;
 
 	CraftGoal(CitizenEntity citizen, Job job, List<Craft> crafts, int workTime, Action gesture, SoundEvent sound,
 			ParticleOptions particle) {
@@ -59,6 +64,7 @@ class CraftGoal extends WorkGoal {
 	CraftGoal(CitizenEntity citizen, Job job, java.util.function.Supplier<List<Craft>> recipes, int workTime,
 			Action gesture, SoundEvent sound, ParticleOptions particle) {
 		super(citizen, job);
+		this.job = job;
 		this.recipes = recipes;
 		this.workTime = workTime;
 		this.gesture = gesture;
@@ -131,7 +137,9 @@ class CraftGoal extends WorkGoal {
 	 */
 	private Optional<BlockPos> source() {
 		List<Container> pool = pool(supplies());
-		List<Craft> doable = crafts.stream().filter(craft -> possible(pool, craft, stocked(pool, craft)) > 0).toList();
+		List<Craft> doable = new java.util.ArrayList<>(orders().stream().map(o -> o.craft)
+				.filter(craft -> possible(pool, craft, 0) > 0).toList());
+		doable.addAll(crafts.stream().filter(craft -> possible(pool, craft, stocked(pool, craft)) > 0).toList());
 		if (doable.isEmpty()) {
 			return Optional.empty();
 		}
@@ -152,29 +160,53 @@ class CraftGoal extends WorkGoal {
 			return;
 		}
 		source = null;
+		serving = null;
 		List<Container> pool = pool(supplies());
+		// D'abord les commandes des joueurs, une fournée chacune, dans l'ordre où elles ont été passées.
+		for (Commission order : orders()) {
+			if (possible(pool, order.craft, 0) > 0) {
+				fetch(pool, order.craft, 1);
+				serving = order.id;
+				return;
+			}
+		}
 		for (Craft craft : crafts) {
 			int batches = possible(pool, craft, stocked(pool, craft));
 			if (batches <= 0) {
 				continue;
 			}
-			for (Input input : craft.inputs()) {
-				int left = input.count() * batches;
-				while (left > 0) {
-					ItemStack taken = take(pool, input.accepts(), left);
-					if (taken.isEmpty()) {
-						break;
-					}
-					left -= taken.getCount();
-					citizen.carry(taken);
-				}
-			}
-			current = craft;
-			timer = 0;
-			phase = Phase.WORK;
+			fetch(pool, craft, batches);
 			return;
 		}
 		rest(IDLE_LONG / 2);
+	}
+
+	/** Une commande qu'il sait faire : son numéro, et l'ouvrage (sans plafond : on la fait quoi qu'il y ait au grenier). */
+	private record Commission(java.util.UUID id, Craft craft) {
+	}
+
+	/** Les commandes en cours pour son métier, qu'il sait faire. */
+	private List<Commission> orders() {
+		return town().orders().pending(job).stream().flatMap(o -> Crafts.ordered(job, o.item())
+				.map(c -> new Commission(o.id(), new Craft(c.inputs(), c.result(), 0))).stream()).toList();
+	}
+
+	/** Prend de quoi faire tant de fournées de cet ouvrage, et s'y met. */
+	private void fetch(List<Container> pool, Craft craft, int batches) {
+		for (Input input : craft.inputs()) {
+			int left = input.count() * batches;
+			while (left > 0) {
+				ItemStack taken = take(pool, input.accepts(), left);
+				if (taken.isEmpty()) {
+					break;
+				}
+				left -= taken.getCount();
+				citizen.carry(taken);
+			}
+		}
+		current = craft;
+		timer = 0;
+		phase = Phase.WORK;
 	}
 
 	private boolean has(Craft craft) {
@@ -205,7 +237,27 @@ class CraftGoal extends WorkGoal {
 			spend(citizen.inventory(), input.accepts(), input.count());
 		}
 		EntityCompat.swing(citizen, InteractionHand.MAIN_HAND);
-		citizen.carry(current.result().copy());
 		level().playSound(null, station, sound, SoundSource.BLOCKS, 0.7f, 1.0f);
+		if (serving != null) {
+			java.util.UUID id = serving;
+			serving = null;
+			// La commande est faite : elle attend son joueur. Annulée entre-temps, l'ouvrage va au grenier.
+			Optional<com.ajustor.minecities.town.Orders.Order> done = town().orders().fulfil(id);
+			if (done.isPresent()) {
+				com.ajustor.minecities.town.Towns.get(level().getServer()).changed();
+				net.minecraft.server.level.ServerPlayer player = level().getServer().getPlayerList()
+						.getPlayer(done.get().player());
+				if (player != null) {
+					player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+							"message.minecities.order.ready", done.get().count(),
+							done.get().stack().getHoverName(),
+							net.minecraft.network.chat.Component.translatable(job.translationKey()))
+							.withStyle(net.minecraft.ChatFormatting.GREEN));
+				}
+				phase = Phase.DELIVER;
+				return;
+			}
+		}
+		citizen.carry(current.result().copy());
 	}
 }

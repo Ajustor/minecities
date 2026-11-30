@@ -31,7 +31,7 @@ public final class Town {
 	private record Head(UUID id, String name, ResourceKey<Level> dimension, BlockPos hall, UUID mayor,
 			String mayorName, List<UUID> deputies, long founded, Membership membership, Election election,
 			Map<UUID, BlockPos> whereabouts, List<BlockPos> yards, List<Field> fields, String specialty,
-			long specialtyChanged) {
+			long specialtyChanged, Orders orders) {
 		static final MapCodec<Head> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 				UUIDUtil.CODEC.fieldOf("id").forGetter(Head::id),
 				Codec.STRING.fieldOf("name").forGetter(Head::name),
@@ -48,14 +48,16 @@ public final class Town {
 				BlockPos.CODEC.listOf().optionalFieldOf("yards", List.of()).forGetter(Head::yards),
 				Field.CODEC.listOf().optionalFieldOf("fields", List.of()).forGetter(Head::fields),
 				Codec.STRING.optionalFieldOf("specialty", Specialty.NONE.serializedName()).forGetter(Head::specialty),
-				Codec.LONG.optionalFieldOf("specialty_changed", -1L).forGetter(Head::specialtyChanged)
+				Codec.LONG.optionalFieldOf("specialty_changed", -1L).forGetter(Head::specialtyChanged),
+				Orders.CODEC.forGetter(Head::orders)
 		).apply(i, Head::new));
 	}
 
 	public static final Codec<Town> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Head.CODEC.forGetter(t -> new Head(t.id, t.name, t.dimension, t.hall, t.mayor, t.mayorName,
 					List.copyOf(t.deputies), t.founded, t.membership, t.election, Map.copyOf(t.whereabouts),
-					List.copyOf(t.yards), List.copyOf(t.fields), t.specialty.serializedName(), t.specialtyChanged)),
+					List.copyOf(t.yards), List.copyOf(t.fields), t.specialty.serializedName(), t.specialtyChanged,
+					t.orders)),
 			House.CODEC.listOf().optionalFieldOf("houses", List.of()).forGetter(t -> List.copyOf(t.houses.values())),
 			Codec.unboundedMap(UUIDUtil.STRING_CODEC, Resident.CODEC).optionalFieldOf("residents", Map.of())
 					.forGetter(t -> t.residents),
@@ -95,6 +97,7 @@ public final class Town {
 		town.fields.addAll(head.fields());
 		town.specialty = Specialty.fromSerializedName(head.specialty()).orElse(Specialty.NONE);
 		town.specialtyChanged = head.specialtyChanged();
+		town.orders = head.orders();
 		return town;
 	}));
 
@@ -163,6 +166,8 @@ public final class Town {
 	private Membership membership = Membership.founded();
 	/** Le mandat du maire et l'élection en cours. */
 	private Election election = Election.none();
+	/** Les commandes des joueurs aux artisans, et ce qui les attend. */
+	private Orders orders = new Orders();
 	/** L'humeur de chaque citoyen, à son dernier calcul (non sauvegardé : l'entité la recalcule). */
 	private final Map<UUID, Integer> moods = new HashMap<>();
 
@@ -250,6 +255,10 @@ public final class Town {
 
 	public Membership membership() {
 		return membership;
+	}
+
+	public Orders orders() {
+		return orders;
 	}
 
 	/** Le rang de ce joueur dans la ville. */

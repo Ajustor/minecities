@@ -16,8 +16,65 @@ import static com.ajustor.minecities.citizen.CraftGoal.of;
  * maçon, la rivière et le désert le verrier, l'élevage le tisserand, et tous remplissent les besoins
  * des bâtisseurs (briques, pierre taillée, verre, lits) ou le trésor (les bijoux se vendent cher).
  */
-final class Crafts {
+public final class Crafts {
 	private Crafts() {
+	}
+
+	/** Ce qu'un joueur de la ville peut commander à ce métier : ses ouvrages courants ; rien pour les autres métiers. */
+	static List<Craft> orderable(com.ajustor.minecities.town.Job job) {
+		return switch (job) {
+			case JEWELER -> JEWELER;
+			case MASON -> MASON;
+			case GLASSBLOWER -> GLASSBLOWER;
+			case WEAVER -> WEAVER;
+			case LIBRARIAN -> LIBRARIAN;
+			case TANNER -> TANNER;
+			case CARPENTER -> CARPENTER;
+			default -> List.of();
+		};
+	}
+
+	/** Ce qu'on peut commander à ce métier, une fournée de chaque ouvrage (le menu du poste). */
+	public static List<ItemStack> menu(com.ajustor.minecities.town.Job job) {
+		return orderable(job).stream().map(c -> c.result().copy()).toList();
+	}
+
+	/** L'ouvrage de ce métier qui donne cette commande. */
+	static java.util.Optional<Craft> ordered(com.ajustor.minecities.town.Job job, net.minecraft.world.item.Item item) {
+		return orderable(job).stream().filter(c -> c.result().is(item)).findFirst();
+	}
+
+	/**
+	 * Ce qui manque aux réserves de la ville (ateliers de ce métier, entrepôt, grenier) pour faire cette
+	 * commande : pour chaque ingrédient, de quoi le montrer et combien il en manque.
+	 */
+	public static java.util.Map<net.minecraft.world.item.Item, Integer> missing(net.minecraft.server.level.ServerLevel level,
+			com.ajustor.minecities.town.Town town, com.ajustor.minecities.town.Orders.Order order) {
+		java.util.Map<net.minecraft.world.item.Item, Integer> missing = new java.util.LinkedHashMap<>();
+		java.util.Optional<com.ajustor.minecities.town.Job> job = com.ajustor.minecities.town.Job.fromSerializedName(order.job());
+		java.util.Optional<Craft> craft = job.flatMap(j -> ordered(j, order.item()));
+		if (craft.isEmpty()) {
+			return missing;
+		}
+		java.util.Set<net.minecraft.core.BlockPos> stores = new java.util.LinkedHashSet<>();
+		town.houses().stream().filter(h -> h.workstations().stream().anyMatch(w -> w.job() == job.get()))
+				.forEach(h -> stores.addAll(h.containers()));
+		stores.addAll(com.ajustor.minecities.town.Storage.stores(town));
+		for (Input input : craft.get().inputs()) {
+			int have = 0;
+			for (net.minecraft.core.BlockPos pos : stores) {
+				if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof net.minecraft.world.Container c) {
+					have += com.ajustor.minecities.town.Stock.count(c, input.accepts());
+				}
+			}
+			int lacking = input.count() - have;
+			if (lacking > 0) {
+				// De quoi montrer l'ingrédient : le premier objet qui convient (une planche pour « des planches »).
+				net.minecraft.core.registries.BuiltInRegistries.ITEM.stream().filter(i -> input.accepts().test(new ItemStack(i)))
+						.findFirst().ifPresent(i -> missing.merge(i, lacking, Integer::sum));
+			}
+		}
+		return missing;
 	}
 
 	/** Le joaillier : des bijoux, du plus précieux au plus simple ; le marchand les vend cher. */
