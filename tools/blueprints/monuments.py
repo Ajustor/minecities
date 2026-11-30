@@ -1,9 +1,9 @@
 """
 Les monuments (MC-11) : la statue, la fontaine et le beffroi. Chacun se reconnaît de loin : une
-silhouette blanche qui lève une flamme d'or sur son socle, une vasque qui ruisselle au milieu de son
+silhouette de bronze qui lève sa lanterne sur un socle blanc, une vasque qui ruisselle au milieu de son
 bassin, une tour de pierre à la cloche pendue sous ses arcs et coiffée d'une flèche.
 
-Pierre taillée, quartz et or ; le toit du beffroi et les bancs de la fontaine suivent le style de la
+Pierre taillée, quartz, or et pierre noire polie ; le toit du beffroi et les bancs de la fontaine suivent le style de la
 ville. Le repère : x d'ouest en est, y de bas en haut (y = 0 le pavage, posé sur le terrain), z du
 nord au sud ; la façade regarde le nord. « espace » exige de l'air.
 
@@ -25,10 +25,19 @@ KEY = {
     "V": "minecraft:quartz_pillar[axis=y]",
     "_": "minecraft:smooth_quartz_slab[type=bottom]",
     "$": "minecraft:gold_block",
+    # Le « bronze » de la statue : la pierre noire polie, en blocs, en murets pour les membres (les
+    # murets d'un bras touchent le corps : « low » de son côté), la tête ciselée ; une épée de
+    # baguette de l'End, un manteau de bannière.
+    "D": "minecraft:polished_blackstone",
+    "h": "minecraft:chiseled_polished_blackstone",
+    "{": "minecraft:polished_blackstone_wall[east=low,up=true]",
+    "}": "minecraft:polished_blackstone_wall[west=low,up=true]",
+    "|": "minecraft:polished_blackstone_wall[up=true]",
+    "/": "minecraft:end_rod[facing=up]",
+    "m": "minecraft:black_wall_banner[facing=south]",
     # La lumière, l'eau, les fleurs, la cloche.
     "L": "minecraft:lantern[hanging=false]",
     "'": "minecraft:sea_lantern",
-    "t": "minecraft:torch",
     "~": "minecraft:water",
     "1": "minecraft:potted_red_tulip",
     "2": "minecraft:potted_cornflower",
@@ -46,6 +55,7 @@ STAIRS = {
     "quartz": "minecraft:smooth_quartz_stairs",
     "roof": "{fine_roof_stairs}",
     "bench": "{roof_stairs}",
+    "bronze": "minecraft:polished_blackstone_stairs",
 }
 FACINGS = ("north", "south", "west", "east")
 
@@ -144,10 +154,12 @@ def lamp_posts(g, k=0):
 def statue():
     """
     La statue : sur une placette de 9 x 9 (andésite polie, réverbères aux coins, fleurs en pots), un
-    perron de pierre à trois degrés, un piédestal de quartz à plaque d'or, et dessus une figure de
-    quartz debout, face au nord, qui lève au bout de son bras droit une flamme d'or.
+    perron de pierre à trois degrés, un piédestal de quartz à plaque d'or, et dessus un guerrier de
+    bronze (pierre noire polie) debout, face au nord : bottes, jambes fines, tunique, torse, tête
+    casquée ; le bras droit levé brandit une lanterne, le gauche tombe le long du corps et tient une
+    épée pointe en bas ; un manteau au dos. Six blocs de haut, sept avec le bras levé.
     """
-    g = Grid(9, 13)
+    g = Grid(9, 14)
     # La placette, pavée en étoile de pierre ciselée.
     g.fill(0, 0, 0, 8, 0, 8, "a")
     for i in range(9):
@@ -170,21 +182,22 @@ def statue():
     g.mids(4, 3, "C")
     g.set(4, 4, 3, "$")
     g.fill(3, 5, 3, 5, 5, 5, "q")
-    # La figure (x = 2..6, z = 4), face au nord : deux jambes, un torse sur deux rangs (le dos en
-    # z = 5), le bras gauche le long du corps, le droit levé qui tient une flamme d'or.
+    # La figure, face au nord (son bras droit à l'est, x = 5 ; le gauche à l'ouest, x = 3).
+    g.set(4, 6, 4, stair("bronze", "south"))            # les bottes
+    g.set(4, 7, 4, "|")                                  # les jambes
+    g.set(4, 8, 4, "D")                                  # le bas de la tunique
+    g.fill(4, 9, 4, 4, 10, 4, "D")                       # le torse
+    g.set(4, 11, 4, "h")                                 # la tête, casquée
+    g.set(3, 10, 4, stair("bronze", "east"))            # l'épaule gauche, qui tombe
+    for y in (8, 9):
+        g.set(3, y, 4, "{")                              # le bras gauche, le long du corps…
     for y in (6, 7):
-        g.set(3, y, 4, "V")
-        g.set(5, y, 4, "V")
-    g.fill(3, 8, 4, 5, 9, 4, "q")
-    g.fill(3, 8, 5, 5, 9, 5, "Q")
-    g.fill(4, 6, 5, 4, 7, 5, "Q")   # le pan du manteau, derrière les jambes
-    g.set(2, 9, 4, "q")             # l'épaule et le bras gauche, le long du corps
-    g.set(2, 8, 4, "q")
-    g.set(6, 9, 4, "q")             # le bras droit, levé
-    g.set(6, 10, 4, "q")
-    g.set(6, 11, 4, "$")            # la flamme d'or…
-    g.set(6, 12, 4, "t")            # …qui brûle
-    g.set(4, 10, 4, "C")            # la tête
+        g.set(3, y, 4, "/")                              # …qui tient l'épée, pointe en bas
+    g.set(5, 10, 4, "}")                                 # le bras droit, levé
+    for y in (11, 12):
+        g.set(5, y, 4, "|")
+    g.set(5, 13, 4, "L")                                 # la lanterne qu'il brandit
+    g.set(4, 10, 5, "m")                                 # le manteau, au dos
     return g.rows()
 
 
