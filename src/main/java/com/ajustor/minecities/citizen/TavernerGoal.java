@@ -59,10 +59,7 @@ class TavernerGoal extends WorkGoal {
 		}
 		citizen.satisfied("drinks");
 		List<Container> pool = pool(supplies());
-		ItemStack taken = take(pool, DRINK, CARRY);
-		if (!taken.isEmpty()) {
-			citizen.carry(taken);
-		}
+		citizen.carry(take(pool, DRINK, CARRY));
 		timer = 0;
 	}
 
@@ -81,12 +78,7 @@ class TavernerGoal extends WorkGoal {
 			return;
 		}
 		timer = 0;
-		for (ItemStack stack : citizen.inventory()) {
-			if (DRINK.test(stack)) {
-				stack.shrink(1);
-				break;
-			}
-		}
+		spend(citizen.inventory(), DRINK, 1);
 		level().playSound(null, station, SoundEvents.VILLAGER_TRADE, SoundSource.NEUTRAL, 0.6f, 1.0f);
 		town().chronicle().served(level().getGameTime());
 		rest(600);

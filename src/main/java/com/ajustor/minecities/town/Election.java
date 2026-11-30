@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.UUIDUtil;
 
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -46,12 +47,7 @@ public final class Election {
 		}
 
 		static Phase fromSerializedName(String name) {
-			for (Phase phase : values()) {
-				if (phase.serializedName().equals(name)) {
-					return phase;
-				}
-			}
-			return NONE;
+			return Arrays.stream(values()).filter(p -> p.serializedName().equals(name)).findFirst().orElse(NONE);
 		}
 	}
 
@@ -91,12 +87,6 @@ public final class Election {
 
 	private Election(long termEnds, long lastElection, List<UUID> petition, String phase, long phaseEnds, int round,
 			Map<UUID, String> candidates, Map<UUID, UUID> votes, String lastWinner, int lastVotes, boolean disabled) {
-		this(termEnds, lastElection, petition, phase, phaseEnds, round, candidates, votes, lastWinner, lastVotes);
-		this.disabled = disabled;
-	}
-
-	private Election(long termEnds, long lastElection, List<UUID> petition, String phase, long phaseEnds, int round,
-			Map<UUID, String> candidates, Map<UUID, UUID> votes, String lastWinner, int lastVotes) {
 		this.termEnds = termEnds;
 		this.lastElection = lastElection;
 		this.petition = new LinkedHashSet<>(petition);
@@ -107,10 +97,11 @@ public final class Election {
 		this.votes = new LinkedHashMap<>(votes);
 		this.lastWinner = lastWinner;
 		this.lastVotes = lastVotes;
+		this.disabled = disabled;
 	}
 
 	public static Election none() {
-		return new Election(0L, 0L, List.of(), Phase.NONE.serializedName(), 0L, 1, Map.of(), Map.of(), "", 0);
+		return new Election(0L, 0L, List.of(), Phase.NONE.serializedName(), 0L, 1, Map.of(), Map.of(), "", 0, false);
 	}
 
 	public long termEnds() {

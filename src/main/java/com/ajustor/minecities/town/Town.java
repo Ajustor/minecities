@@ -401,9 +401,7 @@ public final class Town {
 
 	/** La distance horizontale entre l'hôtel de ville et ce point. */
 	public double distance(BlockPos pos) {
-		double dx = pos.getX() - hall.getX();
-		double dz = pos.getZ() - hall.getZ();
-		return Math.sqrt(dx * dx + dz * dz);
+		return Math.sqrt(squared(hall, pos));
 	}
 
 	// Maisons
@@ -496,27 +494,22 @@ public final class Town {
 	public Map<UUID, Resident.Employment> assignJobs(long now) {
 		Set<BlockPos> taken = new HashSet<>();
 		residents.values().forEach(r -> r.job().ifPresent(j -> taken.add(j.station())));
-		Map<UUID, Resident.Employment> hired = new LinkedHashMap<>();
+		// Les postes ouverts, dans l'ordre : ceux des bâtiments, puis les postes isolés. Un poste dont le
+		// métier n'est pas encore ouvert à ce palier attend.
+		List<Resident.Employment> open = new ArrayList<>();
 		for (House house : houses.values()) {
 			for (House.Workstation station : house.workstations()) {
-				// Un poste dont le métier n'est pas encore ouvert à ce palier attend.
-				if (taken.contains(station.pos()) || !station.job().unlockedAt(tier)) {
-					continue;
+				if (station.job().unlockedAt(tier)) {
+					open.add(new Resident.Employment(station.job(), house.plaque(), station.pos(), now));
 				}
-				Optional<UUID> jobless = residents.entrySet().stream()
-						.filter(e -> e.getValue().job().isEmpty() && !e.getValue().isChild())
-						.map(Map.Entry::getKey).findFirst();
-				if (jobless.isEmpty()) {
-					return hired;
-				}
-				Resident.Employment employment = new Resident.Employment(station.job(), house.plaque(), station.pos(), now);
-				residents.put(jobless.get(), residents.get(jobless.get()).employed(employment));
-				taken.add(station.pos());
-				hired.put(jobless.get(), employment);
 			}
 		}
-		for (BlockPos yard : yards) {
-			if (taken.contains(yard) || !Job.BUILDER.unlockedAt(tier)) {
+		if (Job.BUILDER.unlockedAt(tier)) {
+			yards.forEach(yard -> open.add(new Resident.Employment(Job.BUILDER, yard, yard, now)));
+		}
+		Map<UUID, Resident.Employment> hired = new LinkedHashMap<>();
+		for (Resident.Employment employment : open) {
+			if (taken.contains(employment.station())) {
 				continue;
 			}
 			Optional<UUID> jobless = residents.entrySet().stream()
@@ -525,9 +518,8 @@ public final class Town {
 			if (jobless.isEmpty()) {
 				return hired;
 			}
-			Resident.Employment employment = new Resident.Employment(Job.BUILDER, yard, yard, now);
 			residents.put(jobless.get(), residents.get(jobless.get()).employed(employment));
-			taken.add(yard);
+			taken.add(employment.station());
 			hired.put(jobless.get(), employment);
 		}
 		return hired;

@@ -1,6 +1,7 @@
 package com.ajustor.minecities.field;
 
 import com.ajustor.minecities.MineCities;
+import com.ajustor.minecities.registry.McItems;
 import com.ajustor.minecities.town.Field;
 import com.ajustor.minecities.town.Town;
 import com.ajustor.minecities.town.Towns;
@@ -19,7 +20,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
@@ -122,7 +122,7 @@ public final class FieldNetwork {
 		}
 		Towns towns = Towns.get(server);
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			ItemStack marker = held(player);
+			ItemStack marker = McItems.held(player, McItems.FIELD_MARKER);
 			if (marker.isEmpty() || !(player.level() instanceof ServerLevel level)) {
 				continue;
 			}
@@ -184,15 +184,5 @@ public final class FieldNetwork {
 			case PUMPKINS -> 0xE07B1A;
 			case MELONS -> 0x5DB33A;
 		};
-	}
-
-	private static ItemStack held(ServerPlayer player) {
-		for (InteractionHand hand : InteractionHand.values()) {
-			ItemStack stack = player.getItemInHand(hand);
-			if (stack.getItem() instanceof FieldMarkerItem) {
-				return stack;
-			}
-		}
-		return ItemStack.EMPTY;
 	}
 }

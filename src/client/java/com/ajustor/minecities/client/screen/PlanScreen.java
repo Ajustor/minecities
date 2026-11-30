@@ -47,10 +47,6 @@ public class PlanScreen extends Screen {
 		}
 	}
 
-	public PlanNetwork.PlanSnapshot plan() {
-		return plan;
-	}
-
 	@Override
 	protected void init() {
 		left = (width - WIDTH) / 2;

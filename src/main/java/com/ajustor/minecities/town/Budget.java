@@ -3,7 +3,6 @@ package com.ajustor.minecities.town;
 import com.ajustor.minecities.McConfig;
 import com.ajustor.minecities.block.TaxBoxBlockEntity;
 import com.ajustor.minecities.citizen.CitizenEntity;
-import com.ajustor.minecities.compat.EntityCompat;
 import com.ajustor.minecities.registry.McBlocks;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -20,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -75,12 +75,7 @@ public final class Budget {
 		}
 
 		public static TaxRate fromSerializedName(String name) {
-			for (TaxRate rate : values()) {
-				if (rate.serializedName.equals(name)) {
-					return rate;
-				}
-			}
-			return LOW;
+			return Arrays.stream(values()).filter(r -> r.serializedName.equals(name)).findFirst().orElse(LOW);
 		}
 	}
 
@@ -303,10 +298,7 @@ public final class Budget {
 		if (refusal.isPresent()) {
 			player.sendSystemMessage(Component.translatable("message.minecities.tax_box.refused." + refusal.get())
 					.withStyle(ChatFormatting.RED));
-			level.removeBlock(pos, false);
-			if (!player.isCreative()) {
-				EntityCompat.placeBack(player, stack.copyWithCount(1));
-			}
+			TownService.giveBack(level, pos, player, stack);
 			return;
 		}
 		Town town = found.get();

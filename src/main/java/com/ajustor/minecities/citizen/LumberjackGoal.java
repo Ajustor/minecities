@@ -70,7 +70,7 @@ class LumberjackGoal extends WorkGoal {
 			return;
 		}
 		int produce = produce(LumberjackGoal::isSapling, SAPLINGS_KEPT);
-		if (delivering || produce >= LOAD || citizen.inventoryFull() && produce > 0 || evening() && produce > 0) {
+		if (delivering || produce >= LOAD || (citizen.inventoryFull() || evening()) && produce > 0) {
 			delivering = !deliver(LumberjackGoal::isSapling, SAPLINGS_KEPT);
 			return;
 		}

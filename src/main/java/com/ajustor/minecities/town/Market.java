@@ -168,10 +168,6 @@ public final class Market {
 		return Optional.ofNullable(SELL.get(item));
 	}
 
-	public static boolean sells(ItemStack stack) {
-		return SELL.containsKey(stack.getItem());
-	}
-
 	/** Ce qu'on peut vendre d'un stock, sans entamer la réserve : un multiple du cours. */
 	public static int saleable(int stock, int rate) {
 		int surplus = Math.max(0, stock - reserve());

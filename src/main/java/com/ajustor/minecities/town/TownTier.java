@@ -1,5 +1,7 @@
 package com.ajustor.minecities.town;
 
+import java.util.Arrays;
+
 /**
  * Les paliers d'une ville, du hameau à la mégalopole. Une ville monte de palier quand elle a assez
  * d'habitants et de maisons, un bonheur moyen et des métiers assez variés, et le bâtiment public de ce
@@ -120,11 +122,6 @@ public enum TownTier {
 	}
 
 	public static TownTier fromSerializedName(String name) {
-		for (TownTier t : values()) {
-			if (t.serializedName.equals(name)) {
-				return t;
-			}
-		}
-		return VILLAGE;
+		return Arrays.stream(values()).filter(t -> t.serializedName.equals(name)).findFirst().orElse(VILLAGE);
 	}
 }

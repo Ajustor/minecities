@@ -110,12 +110,7 @@ public final class TownCommands {
 				.then(Commands.literal("join")
 						.executes(c -> join(c, Optional.empty()))
 						.then(Commands.argument("town", StringArgumentType.greedyString())
-								.suggests((c, b) -> {
-									for (Town t : Towns.get(c.getSource().getServer()).all()) {
-										b.suggest(t.name());
-									}
-									return b.buildFuture();
-								})
+								.suggests(TownCommands::suggestTowns)
 								.executes(c -> join(c, Optional.of(StringArgumentType.getString(c, "town"))))))
 				.then(Commands.literal("leave").executes(TownCommands::leave))
 				.then(Commands.literal("resident")
@@ -189,12 +184,7 @@ public final class TownCommands {
 				.then(Commands.literal("trade")
 						.executes(TownCommands::tradeList)
 						.then(Commands.argument("town", StringArgumentType.greedyString())
-								.suggests((c, b) -> {
-									for (Town t : Towns.get(c.getSource().getServer()).all()) {
-										b.suggest(t.name());
-									}
-									return b.buildFuture();
-								})
+								.suggests(TownCommands::suggestTowns)
 								.executes(TownCommands::trade)))
 				.then(Commands.literal("marry")
 						.then(Commands.literal("accept").then(Commands.argument("number",
@@ -234,8 +224,8 @@ public final class TownCommands {
 							Festivals.celebrate(level, town, "message.minecities.festival.offered");
 							return 1;
 						}))
-						.then(Commands.literal("feed").executes(TownCommands::feed))
-						.then(Commands.literal("starve").executes(TownCommands::starve)));
+						.then(Commands.literal("feed").executes(c -> setHunger(c, Hunger.MAX)))
+						.then(Commands.literal("starve").executes(c -> setHunger(c, Hunger.HUNGRY - 1))));
 	}
 
 	/** La ville où se trouve le joueur, sinon celle qu'il gère. */
@@ -308,13 +298,8 @@ public final class TownCommands {
 		Decree decree = Decree.fromSerializedName(StringArgumentType.getString(context, "decree"))
 				.orElseThrow(NO_DECREE::create);
 		ServerLevel level = context.getSource().getServer().getLevel(town.dimension());
-		Optional<Component> refusal = TownService.decree(level != null ? level : context.getSource().getLevel(),
-				town, decree);
-		if (refusal.isPresent()) {
-			context.getSource().sendFailure(refusal.get());
-			return 0;
-		}
-		return Command.SINGLE_SUCCESS;
+		return refused(context, TownService.decree(level != null ? level : context.getSource().getLevel(), town,
+				decree));
 	}
 
 	/** Le maire signe (ou dénonce) un accord de commerce avec une autre ville. */
@@ -539,6 +524,15 @@ public final class TownCommands {
 		return Command.SINGLE_SUCCESS;
 	}
 
+	/** Les noms des villes, à compléter. */
+	private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestTowns(
+			CommandContext<CommandSourceStack> context, com.mojang.brigadier.suggestion.SuggestionsBuilder builder) {
+		for (Town town : Towns.get(context.getSource().getServer()).all()) {
+			builder.suggest(town.name());
+		}
+		return builder.buildFuture();
+	}
+
 	private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestPlayers(
 			CommandContext<CommandSourceStack> context, com.mojang.brigadier.suggestion.SuggestionsBuilder builder,
 			boolean requests) {
@@ -700,26 +694,17 @@ public final class TownCommands {
 		Blueprint blueprint = Blueprints.get(context.getSource().getServer(), id).orElseThrow(NO_BLUEPRINT::create);
 		Rotation rotation = BuildPlan.facing(player.getDirection().getOpposite());
 		BlockPos origin = BuildPlan.originFacing(blueprint, player.blockPosition(), rotation);
-		Optional<Component> refusal = Proposals.propose(level, player, town, blueprint, style, origin, rotation);
-		if (refusal.isPresent()) {
-			context.getSource().sendFailure(refusal.get());
-			return 0;
-		}
-		return Command.SINGLE_SUCCESS;
+		return refused(context, Proposals.propose(level, player, town, blueprint, style, origin, rotation));
 	}
 
 	private static int rotateBuild(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-		ServerPlayer player = context.getSource().getPlayerOrException();
-		Optional<Component> refusal = Proposals.rotate(context.getSource().getLevel(), player);
-		refusal.ifPresent(context.getSource()::sendFailure);
-		return refusal.isEmpty() ? Command.SINGLE_SUCCESS : 0;
+		return refused(context, Proposals.rotate(context.getSource().getLevel(),
+				context.getSource().getPlayerOrException()));
 	}
 
 	private static int confirmBuild(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-		ServerPlayer player = context.getSource().getPlayerOrException();
-		Optional<Component> refusal = Proposals.confirm(context.getSource().getLevel(), player);
-		refusal.ifPresent(context.getSource()::sendFailure);
-		return refusal.isEmpty() ? Command.SINGLE_SUCCESS : 0;
+		return refused(context, Proposals.confirm(context.getSource().getLevel(),
+				context.getSource().getPlayerOrException()));
 	}
 
 	/** Abandonne le chantier proposé, s'il y en a un ; sinon annule le chantier en cours. */
@@ -798,14 +783,6 @@ public final class TownCommands {
 			return 0;
 		}
 		return Command.SINGLE_SUCCESS;
-	}
-
-	private static int feed(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-		return setHunger(context, Hunger.MAX);
-	}
-
-	private static int starve(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-		return setHunger(context, Hunger.HUNGRY - 1);
 	}
 
 	private static int setHunger(CommandContext<CommandSourceStack> context, float hunger) throws CommandSyntaxException {

@@ -284,14 +284,10 @@ public class CitizenEntity extends PathfinderMob {
 
 	/** En fait le marchand d'une caravane, sous ce nom. */
 	public void travel(String name) {
-		travel(name, Job.MERCHANT);
+		travel(name.isEmpty() ? null : Component.literal(name), Job.MERCHANT);
 	}
 
 	/** En fait un membre d'une caravane (le marchand, un garde d'escorte), sous ce nom. */
-	public void travel(String name, Job job) {
-		travel(name.isEmpty() ? null : Component.literal(name), job);
-	}
-
 	public void travel(Component name, Job job) {
 		traveler = true;
 		setNoAi(true);
@@ -998,12 +994,12 @@ public class CitizenEntity extends PathfinderMob {
 		if (level() instanceof ServerLevel serverLevel) {
 			inventory.forEach(stack -> spawnAtLocation(serverLevel, stack));
 			inventory.clear();
-		}
-		if (level() instanceof ServerLevel serverLevel && townId != null) {
-			// Une mort pèse sur toute la ville pendant un jour.
-			town().ifPresent(t -> t.chronicle().death(serverLevel.getGameTime()));
-			TownService.farewell(serverLevel, townId, getUUID(),
-					Component.translatable("message.minecities.citizen.died", getName()));
+			if (townId != null) {
+				// Une mort pèse sur toute la ville pendant un jour.
+				town().ifPresent(t -> t.chronicle().death(serverLevel.getGameTime()));
+				TownService.farewell(serverLevel, townId, getUUID(),
+						Component.translatable("message.minecities.citizen.died", getName()));
+			}
 		}
 	}
 

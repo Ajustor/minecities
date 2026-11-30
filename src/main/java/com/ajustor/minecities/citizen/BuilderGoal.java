@@ -713,13 +713,14 @@ class BuilderGoal extends WorkGoal {
 		return citizen.inventory().stream().filter(s -> s.is(item)).mapToInt(ItemStack::getCount).sum();
 	}
 
+	/** Les blocs qui restent à poser au chantier et qui demandent ce matériau. */
+	private int remaining(Construction construction, Item item) {
+		return (int) plan.subList(construction.step(), plan.size()).stream()
+				.filter(p -> BuildPlan.material(p.state()).filter(item::equals).isPresent()).count();
+	}
+
 	private void consume(Item item) {
-		for (ItemStack stack : citizen.inventory()) {
-			if (stack.is(item)) {
-				stack.shrink(1);
-				break;
-			}
-		}
+		spend(citizen.inventory(), s -> s.is(item), 1);
 		if (item == Items.WATER_BUCKET) {
 			citizen.carry(new ItemStack(Items.BUCKET));
 		}
@@ -750,11 +751,10 @@ class BuilderGoal extends WorkGoal {
 		if (source.isPresent() && town().workers(Job.COURIER) > 0 && citizen.wanted().isEmpty()
 				&& now >= selfServeUntil) {
 			requestedAt = now;
-			int needed = (int) plan.subList(construction.step(), plan.size()).stream()
-					.filter(p -> BuildPlan.material(p.state()).filter(item::equals).isPresent()).count();
-			citizen.request(item, Math.max(1, Math.min(HAUL, needed)));
-			citizen.need("wait:" + item, Component.translatable("speech.minecities.wait_courier",
-					Math.max(1, Math.min(HAUL, needed)), item.getName(new ItemStack(item))));
+			int needed = Math.max(1, Math.min(HAUL, remaining(construction, item)));
+			citizen.request(item, needed);
+			citizen.need("wait:" + item, Component.translatable("speech.minecities.wait_courier", needed,
+					item.getName(new ItemStack(item))));
 		}
 		if (citizen.wanted().filter(item::equals).isPresent()) {
 			if (now - requestedAt <= COURIER_PATIENCE) {
@@ -775,15 +775,12 @@ class BuilderGoal extends WorkGoal {
 				borrow(construction, lender.get(), item);
 				return;
 			}
-		}
-		if (source.isEmpty() && saw(construction, item)) {
-			return;
-		}
-		if (source.isEmpty()) {
+			if (saw(construction, item)) {
+				return;
+			}
 			// Introuvable : il passe les blocs qui en ont besoin et continue le reste du chantier ; il
 			// le réclamera quand il aura posé tout ce qu'il pouvait.
-			int needed = Math.max(1, (int) plan.subList(construction.step(), plan.size()).stream()
-					.filter(p -> BuildPlan.material(p.state()).filter(item::equals).isPresent()).count());
+			int needed = Math.max(1, remaining(construction, item));
 			citizen.need("material:" + item, Component.translatable("speech.minecities.missing", needed,
 					item.getName(new ItemStack(item))));
 			shortages.put(item, level().getGameTime() + RECHECK);
@@ -851,8 +848,7 @@ class BuilderGoal extends WorkGoal {
 			goTo(lender.blockPosition());
 			return;
 		}
-		int wanted = Math.max(1, Math.min(HAUL, (int) plan.subList(construction.step(), plan.size()).stream()
-				.filter(p -> BuildPlan.material(p.state()).filter(item::equals).isPresent()).count()));
+		int wanted = Math.max(1, Math.min(HAUL, remaining(construction, item)));
 		for (ItemStack stack : lender.inventory()) {
 			if (wanted <= 0 || freeSlots() == 0) {
 				break;
@@ -879,12 +875,9 @@ class BuilderGoal extends WorkGoal {
 			return false;
 		}
 		// Les bûches que le chantier pose lui-même restent des bûches.
-		int logsKept = (int) plan.subList(construction.step(), plan.size()).stream()
-				.filter(p -> BuildPlan.material(p.state()).filter(log.get()::equals).isPresent()).count();
-		int spare = count(log.get()) - logsKept;
+		int spare = count(log.get()) - remaining(construction, log.get());
 		if (spare > 0) {
-			int needed = (int) plan.subList(construction.step(), plan.size()).stream()
-					.filter(p -> BuildPlan.material(p.state()).filter(planks::equals).isPresent()).count();
+			int needed = remaining(construction, planks);
 			int sawn = Math.min(spare, Math.min(HAUL / 4, (needed + 3) / 4));
 			for (int i = 0; i < sawn; i++) {
 				consume(log.get());

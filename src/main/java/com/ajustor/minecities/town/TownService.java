@@ -176,10 +176,7 @@ public final class TownService {
 			}
 			player.sendSystemMessage(Component.translatable("message.minecities.hall.not_mayor", orphan.get().name())
 					.withStyle(ChatFormatting.RED));
-			level.removeBlock(pos, false);
-			if (!player.isCreative()) {
-				EntityCompat.placeBack(player, stack.copyWithCount(1));
-			}
+			giveBack(level, pos, player, stack);
 			return;
 		}
 		Optional<Town> neighbour = towns.tooClose(level.dimension(), pos);
@@ -192,10 +189,7 @@ public final class TownService {
 			player.sendSystemMessage(Component.translatable("message.minecities.found.too_close",
 					neighbour.get().name(), (int) neighbour.get().distance(pos), Towns.spacing(neighbour.get()),
 					Component.translatable("direction.minecities." + away)).withStyle(ChatFormatting.RED));
-			level.removeBlock(pos, false);
-			if (!player.isCreative()) {
-				EntityCompat.placeBack(player, stack.copyWithCount(1));
-			}
+			giveBack(level, pos, player, stack);
 			return;
 		}
 		Component customName = stack.get(DataComponents.CUSTOM_NAME);
@@ -233,6 +227,14 @@ public final class TownService {
 					.withStyle(ChatFormatting.GRAY));
 		}
 		level.playSound(null, pos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 1.0f, 1.0f);
+	}
+
+	/** Le bloc posé est refusé : il disparaît, et le joueur récupère l'objet (sauf en créatif). */
+	static void giveBack(ServerLevel level, BlockPos pos, ServerPlayer player, ItemStack stack) {
+		level.removeBlock(pos, false);
+		if (!player.isCreative()) {
+			EntityCompat.placeBack(player, stack.copyWithCount(1));
+		}
 	}
 
 	private static String uniqueName(Towns towns, ServerLevel level) {
@@ -286,10 +288,7 @@ public final class TownService {
 			player.sendSystemMessage(Component.translatable("message.minecities.annex.refused." + refusal.get(),
 					Component.translatable(TownTier.CITY.translationKey()), Town.ANNEX_SPACING)
 					.withStyle(ChatFormatting.RED));
-			level.removeBlock(pos, false);
-			if (!player.isCreative()) {
-				EntityCompat.placeBack(player, stack.copyWithCount(1));
-			}
+			giveBack(level, pos, player, stack);
 			return;
 		}
 		Town town = found.get();
@@ -813,7 +812,6 @@ public final class TownService {
 		}
 	}
 
-	/** Prend ou lève un décret, et l'annonce à la ville. */
 	/**
 	 * Prend ou lève ce décret ; renvoie le refus, s'il y en a un. Un village ne décrète pas encore : il
 	 * faut le palier Ville (lever un décret reste toujours possible).
@@ -1063,13 +1061,9 @@ public final class TownService {
 
 	/**
 	 * Où ce citoyen peut trouver à manger, du plus proche de lui au plus commun : les coffres de sa
-	 * maison, puis le grenier de l'hôtel de ville.
+	 * maison, puis le grenier de l'hôtel de ville ; affamé ({@code desperate}), aussi ceux où il ne reste
+	 * que du gâté.
 	 */
-	public static List<BlockPos> pantries(ServerLevel level, Town town, Resident resident) {
-		return pantries(level, town, resident, false);
-	}
-
-	/** Les garde-manger ; affamé ({@code desperate}), aussi ceux où il ne reste que du gâté. */
 	public static List<BlockPos> pantries(ServerLevel level, Town town, Resident resident, boolean desperate) {
 		List<BlockPos> pantries = new ArrayList<>();
 		resident.home().flatMap(town::house).ifPresent(h -> pantries.addAll(h.containers()));

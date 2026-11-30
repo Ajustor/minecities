@@ -87,10 +87,6 @@ public class TownMapScreen extends Screen {
 		town = snapshot;
 	}
 
-	public TownSnapshot town() {
-		return town;
-	}
-
 	@Override
 	protected void init() {
 		left = 12;
@@ -285,10 +281,6 @@ public class TownMapScreen extends Screen {
 		// Le point sous le curseur y reste.
 		centerX = x - (mouseX - (left + right) / 2.0) / scale;
 		centerZ = z - (mouseY - (top + bottom) / 2.0) / scale;
-	}
-
-	public double scale() {
-		return scale;
 	}
 
 	@Override

@@ -1064,10 +1064,4 @@ public final class Caravans extends SavedData {
 	public static boolean embodied(UUID caravan) {
 		return CREWS.containsKey(caravan);
 	}
-
-	/** Le joueur le plus proche, s'il y en a un (pour les messages des scènes). */
-	static Optional<ServerPlayer> nearest(ServerLevel level, Vec3 at) {
-		return level.players().stream().min(java.util.Comparator.comparingDouble(p -> p.distanceToSqr(at)))
-				.map(p -> (ServerPlayer) p);
-	}
 }

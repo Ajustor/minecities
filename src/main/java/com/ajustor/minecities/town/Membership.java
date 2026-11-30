@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.UUIDUtil;
 
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -49,12 +50,7 @@ public final class Membership {
 		}
 
 		public static Optional<Rank> fromSerializedName(String name) {
-			for (Rank rank : values()) {
-				if (rank.serializedName().equals(name)) {
-					return Optional.of(rank);
-				}
-			}
-			return Optional.empty();
+			return Arrays.stream(values()).filter(r -> r.serializedName().equals(name)).findFirst();
 		}
 	}
 
@@ -76,12 +72,7 @@ public final class Membership {
 		}
 
 		public static Optional<Permission> fromSerializedName(String name) {
-			for (Permission permission : values()) {
-				if (permission.serializedName().equals(name)) {
-					return Optional.of(permission);
-				}
-			}
-			return Optional.empty();
+			return Arrays.stream(values()).filter(p -> p.serializedName().equals(name)).findFirst();
 		}
 
 		static List<String> names(Set<Permission> permissions) {
