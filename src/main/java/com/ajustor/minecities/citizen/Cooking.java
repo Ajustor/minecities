@@ -77,7 +77,8 @@ final class Cooking {
 		this.master = master;
 	}
 
-	private static Map<Item, Integer> ordered(Object... pairs) {
+	/** Une table ordonnée objet → nombre, à partir de paires (objet, nombre). */
+	static Map<Item, Integer> ordered(Object... pairs) {
 		Map<Item, Integer> map = new LinkedHashMap<>();
 		for (int i = 0; i < pairs.length; i += 2) {
 			map.put((Item) pairs[i], (Integer) pairs[i + 1]);
@@ -115,16 +116,7 @@ final class Cooking {
 	ItemStack cookOne(List<ItemStack> inventory) {
 		for (Recipe recipe : RECIPES) {
 			if (makes(recipe) && has(inventory, recipe)) {
-				recipe.ingredients().forEach((item, needed) -> {
-					int left = needed;
-					for (ItemStack stack : inventory) {
-						if (left > 0 && stack.is(item)) {
-							int used = Math.min(left, stack.getCount());
-							stack.shrink(used);
-							left -= used;
-						}
-					}
-				});
+				recipe.ingredients().forEach((item, needed) -> WorkGoal.spend(inventory, s -> s.is(item), needed));
 				return new ItemStack(recipe.dish(), recipe.count());
 			}
 		}

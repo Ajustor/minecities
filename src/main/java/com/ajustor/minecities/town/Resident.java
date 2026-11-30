@@ -47,16 +47,9 @@ public record Resident(String name, Optional<BlockPos> home, Optional<BlockPos> 
 		}
 	}
 
-	public Resident(String name, Optional<BlockPos> home, Optional<BlockPos> bed, Optional<Employment> job) {
-		this(name, home, bed, job, Optional.empty(), Optional.empty(), 0L);
-	}
-
-	public Resident(String name, Optional<BlockPos> home, Optional<BlockPos> bed) {
-		this(name, home, bed, Optional.empty());
-	}
-
 	public static Resident homeless(String name) {
-		return new Resident(name, Optional.empty(), Optional.empty());
+		return new Resident(name, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
+				Optional.empty(), 0L);
 	}
 
 	/** Un enfant qui vient de naître, adulte à {@code grownUpAt}. */

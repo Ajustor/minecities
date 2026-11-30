@@ -11,9 +11,6 @@ import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.AbstractFurnaceBlock;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
 import java.util.Optional;
@@ -167,18 +164,6 @@ class CookGoal extends WorkGoal {
 	private void deliver() {
 		if (deliver(s -> false, 0)) {
 			phase = Phase.FETCH;
-		}
-	}
-
-	/** Allume ou éteint le fumoir (ou le four) pendant qu'il cuisine. */
-	private void light(boolean lit) {
-		if (citizen.job().isEmpty() || !(citizen.level() instanceof net.minecraft.server.level.ServerLevel level)) {
-			return;
-		}
-		BlockPos station = employment().station();
-		BlockState state = level.getBlockState(station);
-		if (state.hasProperty(AbstractFurnaceBlock.LIT) && state.getValue(AbstractFurnaceBlock.LIT) != lit) {
-			level.setBlock(station, state.setValue(AbstractFurnaceBlock.LIT, lit), Block.UPDATE_ALL);
 		}
 	}
 }

@@ -12,6 +12,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.Arrays;
 import java.util.Optional;
 import java.util.function.Predicate;
 
@@ -159,12 +160,7 @@ public enum Job {
 	}
 
 	public static Optional<Job> fromSerializedName(String name) {
-		for (Job job : values()) {
-			if (job.serializedName.equals(name)) {
-				return Optional.of(job);
-			}
-		}
-		return Optional.empty();
+		return Arrays.stream(values()).filter(j -> j.serializedName.equals(name)).findFirst();
 	}
 
 	/** Posé seul au sol : un sol plein dessous, rien de plein dessus. */

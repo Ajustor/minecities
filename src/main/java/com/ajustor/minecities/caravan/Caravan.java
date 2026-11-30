@@ -149,10 +149,6 @@ public final class Caravan {
 		traveled += blocks;
 	}
 
-	public long departed() {
-		return departed;
-	}
-
 	public String merchant() {
 		return merchant;
 	}

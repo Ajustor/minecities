@@ -13,7 +13,6 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.phys.AABB;
 
 import java.util.List;
 import java.util.Optional;
@@ -101,12 +100,7 @@ class MerchantGoal extends WorkGoal {
 					Item item = stack.getItem();
 					int pieces = Math.max(1, Math.min(stack.getCount(),
 							(cap - town().chronicle().earnedToday(now)) / value.get()));
-					ItemStack taken = take(goods, s -> s.is(item), pieces);
-					buying = null;
-					selling = item;
-					sellingCount = taken.getCount();
-					citizen.carry(taken);
-					phase = Phase.CARRY_TO_STALL;
+					sell(goods, item, pieces);
 					return;
 				}
 			}
@@ -121,12 +115,7 @@ class MerchantGoal extends WorkGoal {
 				if (saleable <= 0) {
 					continue;
 				}
-				ItemStack taken = take(goods, s -> s.is(item), saleable);
-				buying = null;
-				selling = item;
-				sellingCount = taken.getCount();
-				citizen.carry(taken);
-				phase = Phase.CARRY_TO_STALL;
+				sell(goods, item, saleable);
 				return;
 			}
 		}
@@ -136,6 +125,16 @@ class MerchantGoal extends WorkGoal {
 					Component.translatable(wanted.get().item().getDescriptionId()), wanted.get().price()));
 		}
 		rest(IDLE_LONG / 2);
+	}
+
+	/** Prend aux réserves tant de cet objet, et part le vendre au pupitre. */
+	private void sell(List<Container> goods, Item item, int count) {
+		ItemStack taken = take(goods, s -> s.is(item), count);
+		buying = null;
+		selling = item;
+		sellingCount = taken.getCount();
+		citizen.carry(taken);
+		phase = Phase.CARRY_TO_STALL;
 	}
 
 	/**
@@ -154,20 +153,11 @@ class MerchantGoal extends WorkGoal {
 	}
 
 	private Optional<Market.Offer> wanted(List<Container> granary) {
-		BlockPos hall = town().hall();
-		int r = town().radius();
-		List<CitizenEntity> workers = level().getEntitiesOfClass(CitizenEntity.class, new AABB(hall).inflate(r, 48, r),
-				w -> w.townId().filter(town().id()::equals).isPresent() && w.job().isPresent());
-		for (CitizenEntity worker : workers) {
+		for (CitizenEntity worker : townCitizens(w -> w.job().isPresent())) {
 			Job job = worker.job().get().job();
 			Optional<Market.Offer> offer = Optional.empty();
 			if (worker.hasNeed("tool:")) {
-				for (String name : new String[]{"pickaxe", "shovel", "axe"}) {
-					if (worker.hasNeed("tool:" + name)) {
-						offer = Market.builderTool(name);
-						break;
-					}
-				}
+				offer = builderToolNeed(worker).flatMap(Market::builderTool);
 			} else if (worker.hasNeed("tool")) {
 				offer = Market.toolFor(job);
 			} else if (worker.hasNeed("arrows")) {
@@ -222,16 +212,12 @@ class MerchantGoal extends WorkGoal {
 		// L'affaire est faite : ce qu'il a apporté pour elle contre ce qu'il rapporte. Le reste de ses poches
 		// (un achat pas encore rangé, le grenier plein) ne part pas avec.
 		if (buying != null) {
-			spend(s -> s.is(Items.EMERALD), buying.price());
-		} else if (selling != null) {
-			Item sold = selling;
-			spend(s -> s.is(sold), sellingCount);
-		}
-		if (buying != null) {
+			spend(citizen.inventory(), s -> s.is(Items.EMERALD), buying.price());
 			citizen.carry(buying.stack());
 			citizen.say("bought", Component.translatable("speech.minecities.bought",
 					Component.translatable(buying.item().getDescriptionId())));
 		} else if (selling != null) {
+			spend(citizen.inventory(), s -> s.is(selling), sellingCount);
 			int emeralds = Market.value(selling).map(v -> v * sellingCount)
 					.orElseGet(() -> Market.emeralds(sellingCount, Market.rate(selling).orElse(sellingCount + 1)));
 			if (master()) {
@@ -254,12 +240,7 @@ class MerchantGoal extends WorkGoal {
 		if (!goTo(granary)) {
 			return;
 		}
-		container(granary).ifPresent(c -> {
-			List<ItemStack> inventory = citizen.inventory();
-			for (int i = 0; i < inventory.size(); i++) {
-				inventory.set(i, Stock.insert(c, inventory.get(i)));
-			}
-		});
+		container(granary).ifPresent(this::unload);
 		if (buying != null) {
 			TownService.notify(level().getServer(), town(), Component.translatable("message.minecities.market.bought",
 					citizen.getName(), buying.count(), Component.translatable(buying.item().getDescriptionId()),
@@ -270,17 +251,5 @@ class MerchantGoal extends WorkGoal {
 		// Le grenier plein : il garde le reste et y retournera, plutôt que de l'effacer à l'affaire suivante.
 		phase = citizen.inventory().stream().allMatch(ItemStack::isEmpty) ? Phase.DECIDE : Phase.CARRY_HOME;
 		rest(200);
-	}
-
-	/** Retire de ses poches tant de pièces de ce qui convient. */
-	private void spend(java.util.function.Predicate<ItemStack> filter, int count) {
-		int left = count;
-		for (ItemStack stack : citizen.inventory()) {
-			if (left > 0 && filter.test(stack)) {
-				int used = Math.min(left, stack.getCount());
-				stack.shrink(used);
-				left -= used;
-			}
-		}
 	}
 }

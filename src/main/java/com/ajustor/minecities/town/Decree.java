@@ -1,5 +1,6 @@
 package com.ajustor.minecities.town;
 
+import java.util.Arrays;
 import java.util.Optional;
 
 /**
@@ -45,11 +46,6 @@ public enum Decree {
 	}
 
 	public static Optional<Decree> fromSerializedName(String name) {
-		for (Decree decree : values()) {
-			if (decree.serializedName.equals(name)) {
-				return Optional.of(decree);
-			}
-		}
-		return Optional.empty();
+		return Arrays.stream(values()).filter(d -> d.serializedName.equals(name)).findFirst();
 	}
 }

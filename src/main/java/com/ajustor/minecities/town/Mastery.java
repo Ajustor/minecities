@@ -56,7 +56,9 @@ public final class Mastery {
 			if (town.buildingLevel(workshop) < LEVEL || town.chronicle().mastered(workshop)) {
 				continue;
 			}
-			Optional<Container> shelf = book(level, town);
+			// Un contenant des réserves qui a un livre.
+			Optional<Container> shelf = Storage.find(level, town, s -> s.is(Items.BOOK))
+					.map(pos -> (Container) level.getBlockEntity(pos));
 			if (shelf.isEmpty()) {
 				return;
 			}
@@ -68,16 +70,5 @@ public final class Mastery {
 					town.name(), Component.translatable(job.translationKey())));
 			Towns.get(level.getServer()).changed();
 		}
-	}
-
-	/** Un contenant des réserves qui a un livre : le grenier, puis les entrepôts. */
-	private static Optional<Container> book(ServerLevel level, Town town) {
-		for (BlockPos pos : Storage.stores(town)) {
-			if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof Container c
-					&& Stock.count(c, s -> s.is(Items.BOOK)) > 0) {
-				return Optional.of(c);
-			}
-		}
-		return Optional.empty();
 	}
 }

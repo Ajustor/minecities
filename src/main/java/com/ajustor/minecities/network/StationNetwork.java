@@ -46,13 +46,6 @@ public final class StationNetwork {
 	private static final int COOLDOWN = 10;
 	private static final Map<UUID, Long> LAST_ACTION = new java.util.HashMap<>();
 
-	/** Trop tôt après la précédente demande de ce joueur ? (MC-49) */
-	private static boolean throttled(ServerPlayer player) {
-		long now = player.level().getGameTime();
-		Long last = LAST_ACTION.put(player.getUUID(), now);
-		return last != null && now - last >= 0 && now - last < COOLDOWN;
-	}
-
 	/** Le joueur fait luire le travailleur de ce poste. */
 	public record ActionPayload(BlockPos pos, String action, UUID target) implements CustomPacketPayload {
 		public static final Type<ActionPayload> TYPE = new Type<>(MineCities.id("station_action"));
@@ -75,7 +68,7 @@ public final class StationNetwork {
 		PayloadTypeRegistry.clientboundPlay().register(StationSnapshot.TYPE, StationSnapshot.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ActionPayload.TYPE, ActionPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ActionPayload.TYPE, (payload, context) -> {
-			if (!throttled(context.player())) {
+			if (!TownNetwork.throttled(LAST_ACTION, context.player(), COOLDOWN)) {
 				act(context.player(), payload);
 			}
 		});
@@ -230,11 +223,17 @@ public final class StationNetwork {
 				.withStyle(net.minecraft.ChatFormatting.GREEN);
 	}
 
+	/** Ce citoyen travaille-t-il à ce poste ? */
+	private static boolean staffs(ServerLevel level, BlockPos pos, UUID worker) {
+		return snapshot(level, pos).filter(s -> s.workers().stream().anyMatch(w -> w.id().equals(worker))).isPresent();
+	}
+
 	private static void act(ServerPlayer player, ActionPayload payload) {
 		ServerLevel level = player.level();
 		if (player.distanceToSqr(Vec3.atCenterOf(payload.pos())) > REACH * REACH) {
 			return;
 		}
+		Optional<Town> town = Towns.get(level.getServer()).at(level.dimension(), payload.pos());
 		if (payload.action().equals("refresh")) {
 			// L'écran ouvert redemande l'état du poste (MC-72).
 			open(level, payload.pos(), player);
@@ -242,7 +241,6 @@ public final class StationNetwork {
 		}
 		if (payload.action().equals("pause")) {
 			// Le maire (ou un adjoint) suspend ce chantier, ou le reprend (MC-84).
-			Optional<Town> town = Towns.get(level.getServer()).at(level.dimension(), payload.pos());
 			town.filter(t -> t.canManage(player.getUUID())).flatMap(t -> t.constructions().stream()
 					.filter(c -> c.id().equals(payload.target()) && !c.done()).findFirst()).ifPresent(c -> {
 				boolean paused = c.togglePause();
@@ -255,7 +253,6 @@ public final class StationNetwork {
 		}
 		if (payload.action().equals("supply")) {
 			// Le joueur dépose, de son inventaire, ce qui manque aux chantiers de la ville.
-			Optional<Town> town = Towns.get(level.getServer()).at(level.dimension(), payload.pos());
 			if (town.isPresent() && job(level, payload.pos(), level.getBlockState(payload.pos()))
 					.filter(j -> j == Job.BUILDER).isPresent()) {
 				player.sendSystemMessage(supplied(com.ajustor.minecities.build.Builds.supply(level, town.get(), player)));
@@ -265,7 +262,6 @@ public final class StationNetwork {
 		}
 		if (payload.action().equals("close_mine")) {
 			// Le maire (ou un adjoint) rebouche le puits épuisé de ce treuil.
-			Optional<Town> town = Towns.get(level.getServer()).at(level.dimension(), payload.pos());
 			Optional<com.ajustor.minecities.town.Mine> mine = town.flatMap(t -> t.mine(payload.pos()));
 			if (town.isPresent() && mine.isPresent() && town.get().canManage(player.getUUID())) {
 				Optional<String> refusal = com.ajustor.minecities.town.Mines.close(level, town.get(), mine.get());
@@ -278,9 +274,8 @@ public final class StationNetwork {
 		}
 		if (payload.action().equals("posting")) {
 			// Le maire (ou un adjoint) fait revenir le travailleur de ce poste.
-			Optional<Town> town = Towns.get(level.getServer()).at(level.dimension(), payload.pos());
-			if (town.isPresent() && town.get().canManage(player.getUUID()) && snapshot(level, payload.pos())
-					.filter(s -> s.workers().stream().anyMatch(w -> w.id().equals(payload.target()))).isPresent()) {
+			if (town.isPresent() && town.get().canManage(player.getUUID())
+					&& staffs(level, payload.pos(), payload.target())) {
 				com.ajustor.minecities.town.Postings.Outcome outcome = com.ajustor.minecities.town.Postings.send(level,
 						town.get(), payload.target());
 				player.sendSystemMessage(outcome.message().copy().withStyle(outcome.sent()
@@ -289,8 +284,7 @@ public final class StationNetwork {
 			return;
 		}
 		if (payload.action().equals("locate") && level.getEntity(payload.target()) instanceof CitizenEntity citizen
-				&& snapshot(level, payload.pos()).filter(s -> s.workers().stream()
-						.anyMatch(w -> w.id().equals(payload.target()))).isPresent()) {
+				&& staffs(level, payload.pos(), payload.target())) {
 			citizen.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200, 0, false, false));
 			player.sendSystemMessage(Component.translatable("message.minecities.locate", citizen.getName(),
 					citizen.blockPosition().toShortString()));

@@ -145,16 +145,7 @@ class InventorGoal extends WorkGoal {
 	}
 
 	private void assemble(Map<Item, Integer> recipe, BlockPos at) {
-		for (Map.Entry<Item, Integer> e : recipe.entrySet()) {
-			int left = e.getValue();
-			for (ItemStack stack : citizen.inventory()) {
-				if (left > 0 && stack.is(e.getKey())) {
-					int used = Math.min(left, stack.getCount());
-					stack.shrink(used);
-					left -= used;
-				}
-			}
-		}
+		recipe.forEach((item, n) -> spend(citizen.inventory(), s -> s.is(item), n));
 		Mob golem = recipe == IRON_GOLEM ? EntityTypes.IRON_GOLEM.create(level(), EntitySpawnReason.MOB_SUMMONED)
 				: EntityTypes.SNOW_GOLEM.create(level(), EntitySpawnReason.MOB_SUMMONED);
 		if (golem == null) {

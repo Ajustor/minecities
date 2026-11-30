@@ -170,9 +170,7 @@ public final class BuildingNetwork {
 		if (town.isEmpty() || !near) {
 			return;
 		}
-		long now = level.getGameTime();
-		Long last = LAST_ACTION.put(player.getUUID(), now);
-		if (last != null && now - last >= 0 && now - last < COOLDOWN) {
+		if (TownNetwork.throttled(LAST_ACTION, player, COOLDOWN)) {
 			return;
 		}
 		if (payload.action().equals("upgrade") && town.get().canManage(player.getUUID())) {

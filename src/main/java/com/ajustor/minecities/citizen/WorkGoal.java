@@ -13,6 +13,10 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -250,6 +254,56 @@ abstract class WorkGoal extends Goal {
 		return all;
 	}
 
+	/** Retire de ces cases tant de pièces de ce qui convient (ses poches, les ingrédients d'un plat). */
+	protected static void spend(List<ItemStack> slots, Predicate<ItemStack> filter, int count) {
+		int left = count;
+		for (ItemStack stack : slots) {
+			if (left > 0 && filter.test(stack)) {
+				int used = Math.min(left, stack.getCount());
+				stack.shrink(used);
+				left -= used;
+			}
+		}
+	}
+
+	/** Vide ses poches dans ce contenant ; ce qui n'y tient pas lui reste. */
+	protected void unload(Container into) {
+		List<ItemStack> inventory = citizen.inventory();
+		for (int i = 0; i < inventory.size(); i++) {
+			inventory.set(i, Stock.insert(into, inventory.get(i)));
+		}
+	}
+
+	/** Les citoyens de sa ville, sur tout le territoire, qui répondent à ce filtre. */
+	protected List<CitizenEntity> townCitizens(Predicate<CitizenEntity> filter) {
+		BlockPos hall = town().hall();
+		int r = town().radius();
+		return level().getEntitiesOfClass(CitizenEntity.class, new AABB(hall).inflate(r, 48, r),
+				w -> w.townId().filter(town().id()::equals).isPresent() && filter.test(w));
+	}
+
+	/** L'outil que réclame ce bâtisseur (« tool:pickaxe »…), s'il en réclame un. */
+	protected static Optional<String> builderToolNeed(CitizenEntity worker) {
+		for (String name : new String[]{"pickaxe", "shovel", "axe"}) {
+			if (worker.hasNeed("tool:" + name)) {
+				return Optional.of(name);
+			}
+		}
+		return Optional.empty();
+	}
+
+	/** Allume ou éteint le fourneau de son poste (fumoir, four, haut fourneau) pendant qu'il travaille. */
+	protected void light(boolean lit) {
+		if (citizen.job().isEmpty() || !(citizen.level() instanceof ServerLevel level)) {
+			return;
+		}
+		BlockPos station = employment().station();
+		BlockState state = level.getBlockState(station);
+		if (state.hasProperty(AbstractFurnaceBlock.LIT) && state.getValue(AbstractFurnaceBlock.LIT) != lit) {
+			level.setBlock(station, state.setValue(AbstractFurnaceBlock.LIT, lit), Block.UPDATE_ALL);
+		}
+	}
+
 	/** Le premier contenant de la liste qui a ce qu'on cherche. */
 	protected Optional<BlockPos> find(List<BlockPos> containers, Predicate<ItemStack> filter) {
 		return containers.stream().filter(p -> reachable(p) && level().isLoaded(p) && level().getBlockEntity(p) instanceof Container c
@@ -288,9 +342,7 @@ abstract class WorkGoal extends Goal {
 				if (!taken.isEmpty()) {
 					ItemStack previous = citizen.getMainHandItem();
 					citizen.setItemSlot(EquipmentSlot.MAINHAND, taken);
-					if (!previous.isEmpty()) {
-						citizen.carry(previous);
-					}
+					citizen.carry(previous);
 				}
 			});
 		}
@@ -441,7 +493,7 @@ abstract class WorkGoal extends Goal {
 
 	/** Un atelier de niveau 4 (une demeure) : ses travailleurs y ont l'outillage du maître (brief 11). */
 	protected boolean master() {
-		return citizen.job().filter(j -> com.ajustor.minecities.town.Mastery.active(town(), j.workshop())).isPresent();
+		return citizen.masterCraftsman();
 	}
 
 	/**

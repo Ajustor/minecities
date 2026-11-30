@@ -2,6 +2,7 @@ package com.ajustor.minecities.client.screen;
 
 import com.ajustor.minecities.network.StationNetwork;
 import com.ajustor.minecities.network.StationSnapshot;
+import com.ajustor.minecities.network.TownActionPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -11,6 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
  * L'interface d'un poste de travail : le métier et ce qu'il fait, l'état du poste (s'il sert, et
@@ -47,10 +49,6 @@ public class StationScreen extends Screen {
 		this.station = station;
 	}
 
-	public StationSnapshot station() {
-		return station;
-	}
-
 	public boolean shows(StationSnapshot snapshot) {
 		return snapshot.pos().equals(station.pos());
 	}
@@ -69,10 +67,13 @@ public class StationScreen extends Screen {
 	public void tick() {
 		super.tick();
 		if (++age % REFRESH == 0) {
-			ClientPlayNetworking.send(new StationNetwork.ActionPayload(station.pos(), "refresh", new java.util.UUID(0, 0)));
+			send("refresh", TownActionPayload.NONE);
 		}
 	}
 
+	private void send(String action, UUID target) {
+		ClientPlayNetworking.send(new StationNetwork.ActionPayload(station.pos(), action, target));
+	}
 
 	@Override
 	protected void init() {
@@ -82,11 +83,11 @@ public class StationScreen extends Screen {
 		int y = workersTop();
 		for (StationSnapshot.Worker worker : station.workers().stream().limit(MAX_WORKERS).toList()) {
 			addRenderableWidget(Button.builder(Component.translatable("screen.minecities.locate"),
-					b -> ClientPlayNetworking.send(new StationNetwork.ActionPayload(station.pos(), "locate", worker.id())))
+					b -> send("locate", worker.id()))
 					.tooltip(Tooltip.create(Component.translatable("screen.minecities.locate.tooltip"))).bounds(left + WIDTH - 44, y - 2, 34, 16).build());
 			if (station.manager()) {
 				addRenderableWidget(Button.builder(Component.translatable("screen.minecities.posting"),
-						b -> ClientPlayNetworking.send(new StationNetwork.ActionPayload(station.pos(), "posting", worker.id())))
+						b -> send("posting", worker.id()))
 						.tooltip(Tooltip.create(Component.translatable("screen.minecities.posting.tooltip"))).bounds(left + WIDTH - 86, y - 2, 40, 16).build());
 			}
 			y += ROW;
@@ -96,33 +97,28 @@ public class StationScreen extends Screen {
 			int sy = y + 12;
 			for (StationSnapshot.Site site : station.sites().stream().limit(MAX_SITES).toList()) {
 				addRenderableWidget(Button.builder(Component.literal(site.paused() ? "▶" : "Ⅱ"),
-						b -> ClientPlayNetworking.send(new StationNetwork.ActionPayload(station.pos(), "pause", site.id())))
+						b -> send("pause", site.id()))
 						.tooltip(Tooltip.create(Component.translatable(site.paused() ? "screen.minecities.station.resume"
 								: "screen.minecities.station.pause"))).bounds(left + WIDTH - 22, sy - 2, 12, 12).build());
 				sy += 12;
 			}
 		}
+		// « Terminé » au milieu, ou à droite quand un bouton d'action occupe la gauche.
+		int done = left + WIDTH - 90;
 		if (station.manager() && station.mine().equals("exhausted")) {
 			addRenderableWidget(Button.builder(Component.translatable("screen.minecities.mine.close"),
-					b -> ClientPlayNetworking.send(new StationNetwork.ActionPayload(station.pos(), "close_mine",
-							new java.util.UUID(0, 0)))).bounds(left + 10, top + boxHeight - 24, 130, 18).build());
-			addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
-					.bounds(left + WIDTH - 90, top + boxHeight - 24, 80, 18).build());
-			return;
-		}
-		if (!station.missing().isEmpty()) {
+					b -> send("close_mine", TownActionPayload.NONE)).bounds(left + 10, top + boxHeight - 24, 130, 18).build());
+		} else if (!station.missing().isEmpty()) {
 			// Déposer d'un clic, de son inventaire, ce qui manque aux chantiers.
 			addRenderableWidget(Button.builder(Component.translatable("screen.minecities.station.supply"),
-					b -> ClientPlayNetworking.send(new StationNetwork.ActionPayload(station.pos(), "supply",
-							new java.util.UUID(0, 0))))
+					b -> send("supply", TownActionPayload.NONE))
 					.tooltip(Tooltip.create(Component.translatable("screen.minecities.station.supply.tooltip")))
 					.bounds(left + 10, top + boxHeight - 24, 170, 18).build());
-			addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
-					.bounds(left + WIDTH - 90, top + boxHeight - 24, 80, 18).build());
-			return;
+		} else {
+			done = left + WIDTH / 2 - 40;
 		}
 		addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
-				.bounds(left + WIDTH / 2 - 40, top + boxHeight - 24, 80, 18).build());
+				.bounds(done, top + boxHeight - 24, 80, 18).build());
 	}
 
 	/** Où commence la liste des travailleurs, sous la description. */

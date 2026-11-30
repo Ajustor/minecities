@@ -145,12 +145,7 @@ class CourierGoal extends WorkGoal {
 		if (!goTo(haul.to())) {
 			return;
 		}
-		container(haul.to()).ifPresent(c -> {
-			java.util.List<ItemStack> inventory = citizen.inventory();
-			for (int i = 0; i < inventory.size(); i++) {
-				inventory.set(i, Stock.insert(c, inventory.get(i)));
-			}
-		});
+		container(haul.to()).ifPresent(this::unload);
 		EntityCompat.swing(citizen, InteractionHand.MAIN_HAND);
 		haul = null;
 	}

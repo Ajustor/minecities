@@ -40,10 +40,6 @@ public class BuildingScreen extends Screen {
 		this.building = building;
 	}
 
-	public BuildingSnapshot building() {
-		return building;
-	}
-
 	public boolean shows(BuildingSnapshot snapshot) {
 		return building.plaque().equals(snapshot.plaque());
 	}

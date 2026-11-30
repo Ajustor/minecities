@@ -202,14 +202,7 @@ class CraftGoal extends WorkGoal {
 			return;
 		}
 		for (Input input : current.inputs()) {
-			int left = input.count();
-			for (ItemStack stack : citizen.inventory()) {
-				if (left > 0 && input.accepts().test(stack)) {
-					int used = Math.min(left, stack.getCount());
-					stack.shrink(used);
-					left -= used;
-				}
-			}
+			spend(citizen.inventory(), input.accepts(), input.count());
 		}
 		EntityCompat.swing(citizen, InteractionHand.MAIN_HAND);
 		citizen.carry(current.result().copy());

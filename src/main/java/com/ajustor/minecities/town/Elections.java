@@ -263,7 +263,6 @@ public final class Elections {
 		return String.join(", ", election.candidates().stream().map(Map.Entry::getValue).toList());
 	}
 
-	/** Prévient les joueurs de la ville connectés. */
 	/** Le maire coupe ou rétablit les élections de sa ville (MC-91) ; un scrutin en cours est annulé. */
 	public static void toggle(ServerLevel level, Town town) {
 		boolean running = town.election().phase() != Election.Phase.NONE;
@@ -278,6 +277,7 @@ public final class Elections {
 				: "message.minecities.election.enabled", town.mayorName()));
 	}
 
+	/** Prévient les joueurs de la ville connectés. */
 	public static void announce(MinecraftServer server, Town town, Component message) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			if (town.isMember(player.getUUID())) {

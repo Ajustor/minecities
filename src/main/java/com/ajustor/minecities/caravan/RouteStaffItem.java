@@ -1,5 +1,6 @@
 package com.ajustor.minecities.caravan;
 
+import com.ajustor.minecities.registry.McItems;
 import com.ajustor.minecities.town.Town;
 import com.ajustor.minecities.town.Towns;
 import net.minecraft.ChatFormatting;
@@ -11,7 +12,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -151,7 +151,7 @@ public class RouteStaffItem extends Item {
 		}
 		Towns towns = Towns.get(server);
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			ItemStack staff = held(player);
+			ItemStack staff = McItems.held(player, McItems.ROUTE_STAFF);
 			Optional<UUID[]> route = staff.isEmpty() ? Optional.empty() : route(staff);
 			Optional<Town> from = route.flatMap(r -> towns.byId(r[0]));
 			Optional<Town> to = route.flatMap(r -> towns.byId(r[1]));
@@ -178,15 +178,5 @@ public class RouteStaffItem extends Item {
 				}
 			}
 		}
-	}
-
-	private static ItemStack held(ServerPlayer player) {
-		for (InteractionHand hand : InteractionHand.values()) {
-			ItemStack stack = player.getItemInHand(hand);
-			if (stack.getItem() instanceof RouteStaffItem) {
-				return stack;
-			}
-		}
-		return ItemStack.EMPTY;
 	}
 }

@@ -98,7 +98,6 @@ public final class Chronicle {
 		return now / 24000L == marketDay ? earnedToday : 0;
 	}
 
-	/** Les émeraudes que le marché a rapportées depuis la fondation. */
 	public long lastRaid() {
 		return lastRaid;
 	}
@@ -140,6 +139,7 @@ public final class Chronicle {
 		return ledger;
 	}
 
+	/** Les émeraudes que le marché a rapportées depuis la fondation. */
 	public long earnedTotal() {
 		return earnedTotal;
 	}

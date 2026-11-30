@@ -45,11 +45,14 @@ public final class TownNetwork {
 	private static final int COOLDOWN = 4;
 	private static final Map<UUID, Long> LAST_ACTION = new java.util.HashMap<>();
 
-	/** Trop tôt après la précédente demande de ce joueur ? (MC-49) */
-	private static boolean throttled(ServerPlayer player) {
+	/**
+	 * Trop tôt après la précédente demande de ce joueur ? (MC-49) Chaque interface garde ses propres
+	 * dernières demandes et son propre délai.
+	 */
+	static boolean throttled(Map<UUID, Long> lastAction, ServerPlayer player, int cooldown) {
 		long now = player.level().getGameTime();
-		Long last = LAST_ACTION.put(player.getUUID(), now);
-		return last != null && now - last >= 0 && now - last < COOLDOWN;
+		Long last = lastAction.put(player.getUUID(), now);
+		return last != null && now - last >= 0 && now - last < cooldown;
 	}
 
 	private TownNetwork() {
@@ -60,7 +63,7 @@ public final class TownNetwork {
 		PayloadTypeRegistry.clientboundPlay().register(GhostPayload.TYPE, GhostPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(TownActionPayload.TYPE, TownActionPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(TownActionPayload.TYPE, (payload, context) -> {
-			if (!throttled(context.player())) {
+			if (!throttled(LAST_ACTION, context.player(), COOLDOWN)) {
 				act(context.player(), payload);
 			}
 		});
@@ -289,6 +292,17 @@ public final class TownNetwork {
 				towns, offered, viewer != null && town.mayor().equals(viewer.getUUID()), !town.election().disabled());
 	}
 
+	/** « x,y,z » en position ; vide si la demande est mal formée. */
+	private static Optional<BlockPos> parsePos(String xyz) {
+		String[] parts = xyz.split(",");
+		try {
+			return Optional.of(new BlockPos(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]),
+					Integer.parseInt(parts[2])));
+		} catch (RuntimeException e) {
+			return Optional.empty();
+		}
+	}
+
 	public static void act(ServerPlayer player, TownActionPayload payload) {
 		ServerLevel level = player.level();
 		if (player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(payload.hall())) > REACH * REACH) {
@@ -301,26 +315,13 @@ public final class TownNetwork {
 		Town town = found.get();
 		if (payload.action().startsWith("building:")) {
 			// « building:x,y,z » : l'interface de ce bâtiment de la ville.
-			String[] xyz = payload.action().substring("building:".length()).split(",");
-			try {
-				BlockPos plaque = new BlockPos(Integer.parseInt(xyz[0]), Integer.parseInt(xyz[1]), Integer.parseInt(xyz[2]));
-				if (town.house(plaque).isPresent()) {
-					BuildingNetwork.open(level, plaque, player);
-				}
-			} catch (RuntimeException e) {
-				// Une demande mal formée : on l'ignore.
-			}
+			parsePos(payload.action().substring("building:".length())).filter(plaque -> town.house(plaque).isPresent())
+					.ifPresent(plaque -> BuildingNetwork.open(level, plaque, player));
 			return;
 		}
 		if (payload.action().startsWith("glow:")) {
 			// « glow:x,y,z » : le bâtiment cliqué sur la carte luit quelques secondes.
-			String[] xyz = payload.action().substring("glow:".length()).split(",");
-			try {
-				glow(level, town, player, new BlockPos(Integer.parseInt(xyz[0]), Integer.parseInt(xyz[1]),
-						Integer.parseInt(xyz[2])));
-			} catch (RuntimeException e) {
-				// Une demande mal formée : on l'ignore.
-			}
+			parsePos(payload.action().substring("glow:".length())).ifPresent(at -> glow(level, town, player, at));
 			return;
 		}
 		if (payload.action().startsWith("permission:")) {

@@ -2,7 +2,6 @@ package com.ajustor.minecities.citizen;
 
 import com.ajustor.minecities.compat.EntityCompat;
 import com.ajustor.minecities.town.Job;
-import com.ajustor.minecities.town.Stock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -14,15 +13,13 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.AbstractFurnaceBlock;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+
+import static com.ajustor.minecities.citizen.Cooking.ordered;
 
 /**
  * Le forgeron, au haut fourneau (brief 11). D'abord, il forge ce qui manque : l'outil qu'un travailleur
@@ -47,7 +44,7 @@ class SmithGoal extends WorkGoal {
 	/** Les pièces de forge que réclament les chantiers des niveaux 3 et 4 (brief 11), et de quoi les faire. */
 	static final Map<Item, Forging> MATERIALS = materials();
 
-	/** Un objet vanilla par son nom (le cuivre ciré n'a pas de champ à lui dans {@code Items}). */
+	// pas Crafts.item : charger Crafts charge McItems, impossible dans les tests unitaires
 	private static Item vanilla(String name) {
 		return net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
 				net.minecraft.resources.Identifier.withDefaultNamespace(name));
@@ -56,14 +53,15 @@ class SmithGoal extends WorkGoal {
 	private static Map<Item, Forging> materials() {
 		Map<Item, Forging> map = new LinkedHashMap<>();
 		for (Forging f : new Forging[]{
-				new Forging(Items.LANTERN, 1, of(Items.IRON_INGOT, 1, Items.COAL, 1, Items.STICK, 1)),
-				new Forging(Items.IRON_BARS, 8, of(Items.IRON_INGOT, 3)),
-				new Forging(Items.CAULDRON, 1, of(Items.IRON_INGOT, 7)),
-				new Forging(Items.ANVIL, 1, of(Items.IRON_INGOT, 31)),
-				new Forging(Items.RAIL, 16, of(Items.IRON_INGOT, 6, Items.STICK, 1)),
-				new Forging(Items.GOLD_BLOCK, 1, of(Items.GOLD_INGOT, 9)),
-				new Forging(vanilla("waxed_cut_copper"), 4, of(Items.COPPER_INGOT, 9, Items.HONEYCOMB, 1)),
-				new Forging(vanilla("waxed_cut_copper_stairs"), 4, of(Items.COPPER_INGOT, 9, Items.HONEYCOMB, 1))}) {
+				new Forging(Items.LANTERN, 1, ordered(Items.IRON_INGOT, 1, Items.COAL, 1, Items.STICK, 1)),
+				new Forging(Items.IRON_BARS, 8, ordered(Items.IRON_INGOT, 3)),
+				new Forging(Items.CAULDRON, 1, ordered(Items.IRON_INGOT, 7)),
+				new Forging(Items.ANVIL, 1, ordered(Items.IRON_INGOT, 31)),
+				new Forging(Items.RAIL, 16, ordered(Items.IRON_INGOT, 6, Items.STICK, 1)),
+				new Forging(Items.GOLD_BLOCK, 1, ordered(Items.GOLD_INGOT, 9)),
+				// Le cuivre ciré n'a pas de champ à lui dans Items : on le prend par son nom.
+				new Forging(vanilla("waxed_cut_copper"), 4, ordered(Items.COPPER_INGOT, 9, Items.HONEYCOMB, 1)),
+				new Forging(vanilla("waxed_cut_copper_stairs"), 4, ordered(Items.COPPER_INGOT, 9, Items.HONEYCOMB, 1))}) {
 			map.put(f.result(), f);
 		}
 		return map;
@@ -79,35 +77,27 @@ class SmithGoal extends WorkGoal {
 		super(citizen, Job.SMITH);
 	}
 
-	private static Map<Item, Integer> of(Object... pairs) {
-		Map<Item, Integer> map = new LinkedHashMap<>();
-		for (int i = 0; i < pairs.length; i += 2) {
-			map.put((Item) pairs[i], (Integer) pairs[i + 1]);
-		}
-		return map;
-	}
-
 	/** Les façons de faire l'outil d'un besoin (« tool » d'un métier, « tool:pickaxe »…), la meilleure d'abord. */
 	static List<Forging> forgings(String tool) {
 		return switch (tool) {
-			case "hoe" -> List.of(new Forging(Items.IRON_HOE, of(Items.IRON_INGOT, 2, Items.STICK, 2)),
-					new Forging(Items.STONE_HOE, of(Items.COBBLESTONE, 2, Items.STICK, 2)));
-			case "axe" -> List.of(new Forging(Items.IRON_AXE, of(Items.IRON_INGOT, 3, Items.STICK, 2)),
-					new Forging(Items.STONE_AXE, of(Items.COBBLESTONE, 3, Items.STICK, 2)));
-			case "pickaxe" -> List.of(new Forging(Items.IRON_PICKAXE, of(Items.IRON_INGOT, 3, Items.STICK, 2)),
-					new Forging(Items.STONE_PICKAXE, of(Items.COBBLESTONE, 3, Items.STICK, 2)));
-			case "shovel" -> List.of(new Forging(Items.IRON_SHOVEL, of(Items.IRON_INGOT, 1, Items.STICK, 2)),
-					new Forging(Items.STONE_SHOVEL, of(Items.COBBLESTONE, 1, Items.STICK, 2)));
-			case "sword" -> List.of(new Forging(Items.IRON_SWORD, of(Items.IRON_INGOT, 2, Items.STICK, 1)),
-					new Forging(Items.STONE_SWORD, of(Items.COBBLESTONE, 2, Items.STICK, 1)));
-			case "rod" -> List.of(new Forging(Items.FISHING_ROD, of(Items.STICK, 3, Items.STRING, 2)));
-			case "bow" -> List.of(new Forging(Items.BOW, of(Items.STICK, 3, Items.STRING, 3)));
-			case "chestplate" -> List.of(new Forging(Items.IRON_CHESTPLATE, of(Items.IRON_INGOT, 8)));
-			case "helmet" -> List.of(new Forging(Items.IRON_HELMET, of(Items.IRON_INGOT, 5)));
-			case "shears" -> List.of(new Forging(Items.SHEARS, of(Items.IRON_INGOT, 2)));
-			case "iron_block" -> List.of(new Forging(Items.IRON_BLOCK, of(Items.IRON_INGOT, 9)));
-			case "leggings" -> List.of(new Forging(Items.IRON_LEGGINGS, of(Items.IRON_INGOT, 7)));
-			case "boots" -> List.of(new Forging(Items.IRON_BOOTS, of(Items.IRON_INGOT, 4)));
+			case "hoe" -> List.of(new Forging(Items.IRON_HOE, ordered(Items.IRON_INGOT, 2, Items.STICK, 2)),
+					new Forging(Items.STONE_HOE, ordered(Items.COBBLESTONE, 2, Items.STICK, 2)));
+			case "axe" -> List.of(new Forging(Items.IRON_AXE, ordered(Items.IRON_INGOT, 3, Items.STICK, 2)),
+					new Forging(Items.STONE_AXE, ordered(Items.COBBLESTONE, 3, Items.STICK, 2)));
+			case "pickaxe" -> List.of(new Forging(Items.IRON_PICKAXE, ordered(Items.IRON_INGOT, 3, Items.STICK, 2)),
+					new Forging(Items.STONE_PICKAXE, ordered(Items.COBBLESTONE, 3, Items.STICK, 2)));
+			case "shovel" -> List.of(new Forging(Items.IRON_SHOVEL, ordered(Items.IRON_INGOT, 1, Items.STICK, 2)),
+					new Forging(Items.STONE_SHOVEL, ordered(Items.COBBLESTONE, 1, Items.STICK, 2)));
+			case "sword" -> List.of(new Forging(Items.IRON_SWORD, ordered(Items.IRON_INGOT, 2, Items.STICK, 1)),
+					new Forging(Items.STONE_SWORD, ordered(Items.COBBLESTONE, 2, Items.STICK, 1)));
+			case "rod" -> List.of(new Forging(Items.FISHING_ROD, ordered(Items.STICK, 3, Items.STRING, 2)));
+			case "bow" -> List.of(new Forging(Items.BOW, ordered(Items.STICK, 3, Items.STRING, 3)));
+			case "chestplate" -> List.of(new Forging(Items.IRON_CHESTPLATE, ordered(Items.IRON_INGOT, 8)));
+			case "helmet" -> List.of(new Forging(Items.IRON_HELMET, ordered(Items.IRON_INGOT, 5)));
+			case "shears" -> List.of(new Forging(Items.SHEARS, ordered(Items.IRON_INGOT, 2)));
+			case "iron_block" -> List.of(new Forging(Items.IRON_BLOCK, ordered(Items.IRON_INGOT, 9)));
+			case "leggings" -> List.of(new Forging(Items.IRON_LEGGINGS, ordered(Items.IRON_INGOT, 7)));
+			case "boots" -> List.of(new Forging(Items.IRON_BOOTS, ordered(Items.IRON_INGOT, 4)));
 			default -> tool.startsWith("material:") ? MATERIALS.values().stream()
 					.filter(f -> tool.equals("material:" + f.result())).toList() : List.of();
 		};
@@ -208,22 +198,10 @@ class SmithGoal extends WorkGoal {
 	/** Ce qu'attendent les travailleurs, et qui n'est pas déjà dans les réserves. */
 	private List<String> wanted(List<Container> granary) {
 		List<String> wanted = new java.util.ArrayList<>();
-		BlockPos hall = town().hall();
-		int r = town().radius();
-		for (CitizenEntity worker : level().getEntitiesOfClass(CitizenEntity.class, new AABB(hall).inflate(r, 48, r),
-				w -> w.townId().filter(town().id()::equals).isPresent() && w.job().isPresent())) {
+		for (CitizenEntity worker : townCitizens(w -> w.job().isPresent())) {
 			Job job = worker.job().get().job();
-			Optional<String> tool = Optional.empty();
-			if (worker.hasNeed("tool:")) {
-				for (String name : new String[]{"pickaxe", "shovel", "axe"}) {
-					if (worker.hasNeed("tool:" + name)) {
-						tool = Optional.of(name);
-						break;
-					}
-				}
-			} else if (worker.hasNeed("tool")) {
-				tool = toolOf(job);
-			}
+			Optional<String> tool = worker.hasNeed("tool:") ? builderToolNeed(worker)
+					: worker.hasNeed("tool") ? toolOf(job) : Optional.empty();
 			if (job == Job.GUARD && worker.getItemBySlot(EquipmentSlot.CHEST).isEmpty()
 					&& count(granary, s -> s.is(Items.IRON_CHESTPLATE)) == 0) {
 				wanted.add("chestplate");
@@ -273,16 +251,7 @@ class SmithGoal extends WorkGoal {
 		EntityCompat.swing(citizen, InteractionHand.MAIN_HAND);
 		if (forging != null) {
 			// Il use ses matériaux, et seulement eux : le reste de ses poches (une pièce pas encore livrée) reste.
-			forging.materials().forEach((item, n) -> {
-				int left = n;
-				for (ItemStack stack : citizen.inventory()) {
-					if (left > 0 && stack.is(item)) {
-						int used = Math.min(left, stack.getCount());
-						stack.shrink(used);
-						left -= used;
-					}
-				}
-			});
+			forging.materials().forEach((item, n) -> spend(citizen.inventory(), s -> s.is(item), n));
 			citizen.carry(new ItemStack(forging.result(), forging.count()));
 			level().playSound(null, station, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6f, 1.0f);
 			citizen.say("forged", Component.translatable("speech.minecities.forged",
@@ -311,16 +280,13 @@ class SmithGoal extends WorkGoal {
 	 */
 	private boolean dress() {
 		for (ItemStack stack : citizen.inventory()) {
-			net.minecraft.world.item.equipment.Equippable equippable = stack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
-			if (stack.isEmpty() || equippable == null || equippable.slot().getType() != EquipmentSlot.Type.HUMANOID_ARMOR) {
+			Optional<EquipmentSlot> armor = GuardGoal.armorSlot(stack);
+			if (stack.isEmpty() || armor.isEmpty()) {
 				continue;
 			}
-			EquipmentSlot slot = equippable.slot();
-			BlockPos hall = town().hall();
-			int r = town().radius();
-			Optional<CitizenEntity> guard = level().getEntitiesOfClass(CitizenEntity.class, new AABB(hall).inflate(r, 48, r),
-					g -> g.isAlive() && g.townId().filter(town().id()::equals).isPresent()
-							&& g.job().filter(j -> j.job() == Job.GUARD).isPresent() && g.getItemBySlot(slot).isEmpty())
+			EquipmentSlot slot = armor.get();
+			Optional<CitizenEntity> guard = townCitizens(g -> g.isAlive()
+					&& g.job().filter(j -> j.job() == Job.GUARD).isPresent() && g.getItemBySlot(slot).isEmpty())
 					.stream().min(java.util.Comparator.comparingDouble(citizen::distanceToSqr));
 			if (guard.isEmpty()) {
 				continue;
@@ -339,17 +305,5 @@ class SmithGoal extends WorkGoal {
 			return true;
 		}
 		return false;
-	}
-
-	/** Allume ou éteint le haut fourneau pendant qu'il travaille. */
-	private void light(boolean lit) {
-		if (citizen.job().isEmpty()) {
-			return;
-		}
-		BlockPos station = employment().station();
-		BlockState state = level().getBlockState(station);
-		if (state.hasProperty(AbstractFurnaceBlock.LIT) && state.getValue(AbstractFurnaceBlock.LIT) != lit) {
-			level().setBlock(station, state.setValue(AbstractFurnaceBlock.LIT, lit), Block.UPDATE_ALL);
-		}
 	}
 }

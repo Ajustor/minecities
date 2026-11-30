@@ -80,7 +80,7 @@ class GuardGoal extends WorkGoal {
 	private int armorWait;
 
 	/** La pièce d'armure de cet objet, s'il en est une. */
-	private static Optional<EquipmentSlot> armorSlot(ItemStack stack) {
+	static Optional<EquipmentSlot> armorSlot(ItemStack stack) {
 		Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
 		return equippable == null || equippable.slot().getType() != EquipmentSlot.Type.HUMANOID_ARMOR
 				? Optional.empty() : Optional.of(equippable.slot());

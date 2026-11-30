@@ -111,7 +111,6 @@ class BreederGoal extends WorkGoal {
 		for (Map.Entry<EntityType<?>, List<Animal>> e : bySpecies.entrySet()) {
 			List<Animal> adults = e.getValue().stream().filter(a -> !a.isBaby()).toList();
 			if (adults.size() > CULL) {
-				species = e.getKey();
 				target = adults.getFirst();
 				task = Task.CULL;
 				return;
@@ -178,14 +177,7 @@ class BreederGoal extends WorkGoal {
 
 	/** Tond le mouton, ou trait la vache, une fois à côté. */
 	private void harvest() {
-		if (target == null || !target.isAlive()) {
-			task = Task.NONE;
-			target = null;
-			return;
-		}
-		citizen.getLookControl().setLookAt(target);
-		if (citizen.distanceToSqr(target) > 2.5 * 2.5) {
-			follow(target);
+		if (!approach()) {
 			return;
 		}
 		citizen.getNavigation().stop();
@@ -256,12 +248,7 @@ class BreederGoal extends WorkGoal {
 			return;
 		}
 		citizen.getNavigation().stop();
-		for (ItemStack stack : citizen.inventory()) {
-			if (target.isFood(stack)) {
-				stack.shrink(1);
-				break;
-			}
-		}
+		spend(citizen.inventory(), target::isFood, 1);
 		EntityCompat.swing(citizen, InteractionHand.MAIN_HAND);
 		citizen.act(Action.FEED, 20);
 		target.setInLove(null);
@@ -324,15 +311,26 @@ class BreederGoal extends WorkGoal {
 		return best;
 	}
 
-	private void cull() {
+	/**
+	 * S'approche de sa bête (tonte, traite, abattage) : vrai une fois à côté. Si elle n'est plus là, la
+	 * tâche tombe.
+	 */
+	private boolean approach() {
 		if (target == null || !target.isAlive()) {
 			task = Task.NONE;
 			target = null;
-			return;
+			return false;
 		}
 		citizen.getLookControl().setLookAt(target);
 		if (citizen.distanceToSqr(target) > 2.5 * 2.5) {
 			follow(target);
+			return false;
+		}
+		return true;
+	}
+
+	private void cull() {
+		if (!approach()) {
 			return;
 		}
 		EntityCompat.swing(citizen, InteractionHand.MAIN_HAND);

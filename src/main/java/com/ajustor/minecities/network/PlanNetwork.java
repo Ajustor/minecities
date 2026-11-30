@@ -26,7 +26,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -225,13 +224,7 @@ public final class PlanNetwork {
 
 	/** Le plan que tient ce joueur, en main ou dans l'autre main. */
 	public static Optional<ItemStack> held(ServerPlayer player) {
-		for (InteractionHand hand : InteractionHand.values()) {
-			ItemStack stack = player.getItemInHand(hand);
-			if (stack.is(McItems.PLAN)) {
-				return Optional.of(stack);
-			}
-		}
-		return Optional.empty();
+		return Optional.of(McItems.held(player, McItems.PLAN)).filter(stack -> !stack.isEmpty());
 	}
 
 	/** Ce que l'interface montre à ce joueur, dans la ville où il est ; vide hors des villes. */

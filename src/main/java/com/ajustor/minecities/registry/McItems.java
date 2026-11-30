@@ -9,36 +9,29 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.level.block.Block;
 
 import java.util.function.Function;
 
 public final class McItems {
-	public static final Item TOWN_HALL = register("town_hall", p -> new BlockItem(McBlocks.TOWN_HALL, p),
-			new Item.Properties().stacksTo(1).useBlockDescriptionPrefix());
-	public static final Item HOUSE_PLAQUE = register("house_plaque", p -> new BlockItem(McBlocks.HOUSE_PLAQUE, p),
-			new Item.Properties().useBlockDescriptionPrefix());
-	public static final Item TOWN_ANNEX = register("town_annex", p -> new BlockItem(McBlocks.TOWN_ANNEX, p),
-			new Item.Properties().stacksTo(16).useBlockDescriptionPrefix());
-	public static final Item TAX_BOX = register("tax_box", p -> new BlockItem(McBlocks.TAX_BOX, p),
-			new Item.Properties().stacksTo(1).useBlockDescriptionPrefix());
-	public static final Item MINE_WINCH = register("mine_winch", p -> new BlockItem(McBlocks.MINE_WINCH, p),
-			new Item.Properties().useBlockDescriptionPrefix());
-	public static final Item JEWELER_BENCH = register("jeweler_bench", p -> new BlockItem(McBlocks.JEWELER_BENCH, p),
-			new Item.Properties().useBlockDescriptionPrefix());
-	public static final Item GLASS_KILN = register("glass_kiln", p -> new BlockItem(McBlocks.GLASS_KILN, p),
-			new Item.Properties().useBlockDescriptionPrefix());
-	public static final Item TANNING_RACK = register("tanning_rack", p -> new BlockItem(McBlocks.TANNING_RACK, p),
-			new Item.Properties().useBlockDescriptionPrefix());
-	public static final Item WAREHOUSE_LEDGER = register("warehouse_ledger", p -> new BlockItem(McBlocks.WAREHOUSE_LEDGER, p),
-			new Item.Properties().useBlockDescriptionPrefix());
-	public static final Item CARPENTER_BENCH = register("carpenter_bench", p -> new BlockItem(McBlocks.CARPENTER_BENCH, p),
-			new Item.Properties().useBlockDescriptionPrefix());
+	public static final Item TOWN_HALL = blockItem("town_hall", McBlocks.TOWN_HALL, new Item.Properties().stacksTo(1));
+	public static final Item HOUSE_PLAQUE = blockItem("house_plaque", McBlocks.HOUSE_PLAQUE);
+	public static final Item TOWN_ANNEX = blockItem("town_annex", McBlocks.TOWN_ANNEX, new Item.Properties().stacksTo(16));
+	public static final Item TAX_BOX = blockItem("tax_box", McBlocks.TAX_BOX, new Item.Properties().stacksTo(1));
+	public static final Item MINE_WINCH = blockItem("mine_winch", McBlocks.MINE_WINCH);
+	public static final Item JEWELER_BENCH = blockItem("jeweler_bench", McBlocks.JEWELER_BENCH);
+	public static final Item GLASS_KILN = blockItem("glass_kiln", McBlocks.GLASS_KILN);
+	public static final Item TANNING_RACK = blockItem("tanning_rack", McBlocks.TANNING_RACK);
+	public static final Item WAREHOUSE_LEDGER = blockItem("warehouse_ledger", McBlocks.WAREHOUSE_LEDGER);
+	public static final Item CARPENTER_BENCH = blockItem("carpenter_bench", McBlocks.CARPENTER_BENCH);
 	/** Les bijoux du joaillier : ils se vendent cher au marché. */
 	public static final Item AMETHYST_BROOCH = register("amethyst_brooch", Item::new,
 			new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
@@ -75,8 +68,7 @@ public final class McItems {
 	private static java.util.Map<com.ajustor.minecities.town.Job, Item> stations() {
 		java.util.Map<com.ajustor.minecities.town.Job, Item> stations =
 				new java.util.EnumMap<>(com.ajustor.minecities.town.Job.class);
-		McBlocks.STATIONS.forEach((job, block) -> stations.put(job, register(job.stationId(),
-				p -> new BlockItem(block, p), new Item.Properties().useBlockDescriptionPrefix())));
+		McBlocks.STATIONS.forEach((job, block) -> stations.put(job, blockItem(job.stationId(), block)));
 		return java.util.Collections.unmodifiableMap(stations);
 	}
 
@@ -89,6 +81,26 @@ public final class McItems {
 	private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, MineCities.id(name));
 		return Registry.register(BuiltInRegistries.ITEM, key, factory.apply(properties.setId(key)));
+	}
+
+	/** L'objet qui pose ce bloc, sous le nom du bloc. */
+	private static Item blockItem(String name, Block block) {
+		return blockItem(name, block, new Item.Properties());
+	}
+
+	private static Item blockItem(String name, Block block, Item.Properties properties) {
+		return register(name, p -> new BlockItem(block, p), properties.useBlockDescriptionPrefix());
+	}
+
+	/** L'objet de ce type que tient le joueur, en main ou dans l'autre main ; vide sinon. */
+	public static ItemStack held(Player player, Item item) {
+		for (InteractionHand hand : InteractionHand.values()) {
+			ItemStack stack = player.getItemInHand(hand);
+			if (stack.is(item)) {
+				return stack;
+			}
+		}
+		return ItemStack.EMPTY;
 	}
 
 	public static void register() {

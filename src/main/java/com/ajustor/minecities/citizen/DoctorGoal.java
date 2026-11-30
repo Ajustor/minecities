@@ -76,11 +76,8 @@ class DoctorGoal extends WorkGoal {
 		}
 		take(pool, s -> s.is(Items.MELON_SLICE), 1);
 		take(pool, s -> s.is(Items.GOLD_NUGGET), 8);
-		ItemStack rest = container(town().hall()).map(c -> Stock.insert(c, new ItemStack(Items.GLISTERING_MELON_SLICE)))
-				.orElse(new ItemStack(Items.GLISTERING_MELON_SLICE));
-		if (!rest.isEmpty()) {
-			citizen.carry(rest);
-		}
+		citizen.carry(container(town().hall()).map(c -> Stock.insert(c, new ItemStack(Items.GLISTERING_MELON_SLICE)))
+				.orElse(new ItemStack(Items.GLISTERING_MELON_SLICE)));
 	}
 
 	/** A-t-il besoin du médecin ? */
@@ -187,9 +184,7 @@ class DoctorGoal extends WorkGoal {
 				ItemStack left = remedy.is(Items.HONEY_BOTTLE) ? new ItemStack(Items.GLASS_BOTTLE)
 						: remedy.is(Items.MILK_BUCKET) ? new ItemStack(Items.BUCKET) : ItemStack.EMPTY;
 				remedy.shrink(1);
-				if (!left.isEmpty()) {
-					citizen.carry(left.copy());
-				}
+				citizen.carry(left);
 				if (patient.treat()) {
 					patient.say("treated", Component.translatable("speech.minecities.treated"));
 				}
