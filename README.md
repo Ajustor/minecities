@@ -306,6 +306,14 @@ fichier écrit par une version d'avant l'équilibrage garde ses anciennes valeur
 | `town_spacing` | 1500 | la distance minimale entre deux hôtels de ville, en blocs (0 : seulement que leurs territoires ne se chevauchent pas) |
 | `give_guide` | vrai | chaque joueur reçoit le guide de la ville à sa première venue |
 
+### Voix des citoyens
+
+Les citoyens à moins de 16 blocs disent tout haut ce qu'affiche leur bulle, chacun avec sa voix (plus
+aiguë chez les enfants), un seul à la fois. C'est le jeu du joueur qui parle, pas le serveur : il se sert
+des voix de synthèse du système (Windows, `say` sous macOS ; sous Linux, il faut `espeak-ng`), dans la
+langue du mod quand le système en a une, sinon il se tait. Le volume suit celui de « Voix » dans les
+réglages du son ; « Voix des citoyens » et son volume se règlent dans l'écran du mod (Mod Menu).
+
 ### Jade
 
 Avec [Jade](https://modrinth.com/mod/jade) (facultatif), l'infobulle d'un citoyen dit sa faim et s'il

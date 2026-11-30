@@ -225,6 +225,14 @@ too, with a chance equal to their happiness: happy ones for the outgoing mayor, 
 their vote weighs as much. On a tie, the tied candidates face a new vote. Alone in their town, or
 unopposed, the mayor is re-elected automatically.
 
+## Citizen voices
+
+Citizens within 16 blocks speak their speech bubbles aloud, each with their own voice (higher for
+children), one at a time. It happens on the player's client, not the server, using the system's
+text-to-speech voices (Windows, `say` on macOS; Linux needs `espeak-ng`), in the mod's language when
+the system has a voice for it, otherwise they stay silent. The volume follows the "Voice" slider of the
+sound settings; "Citizen voices" and their volume are set in the mod's screen (Mod Menu).
+
 ## Jade
 
 With [Jade](https://modrinth.com/mod/jade) (optional), a citizen's tooltip shows their hunger and

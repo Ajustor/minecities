@@ -33,6 +33,8 @@ public class MineCitiesClient implements ClientModInitializer {
 			}
 		});
 		com.ajustor.minecities.client.screen.PlanCosts.register();
+		// Les citoyens disent tout haut ce qu'affiche leur bulle (voix du système).
+		com.ajustor.minecities.client.voice.CitizenVoices.register();
 		// À quoi sert chaque objet du mod : une ligne grise sous son nom (MC-73).
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
 			net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());

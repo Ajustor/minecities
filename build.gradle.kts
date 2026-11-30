@@ -84,6 +84,12 @@ java {
 	targetCompatibility = JavaVersion.VERSION_25
 }
 
+// Les tests voient aussi les classes du client, pour ses parties sans Minecraft (client/voice).
+sourceSets.test {
+	compileClasspath += sourceSets["client"].output
+	runtimeClasspath += sourceSets["client"].output
+}
+
 tasks.test {
 	useJUnitPlatform()
 	// Les tests lisent les fichiers de langue directement dans le dépôt.
@@ -117,11 +123,15 @@ fabricApi {
 }
 
 // -PminecitiesGametest=city,work : ne joue que ces scènes ; -PminecitiesFilm : les films image par image ;
-// -PminecitiesLang=fr_fr : les captures dans cette langue.
+// -PminecitiesLang=fr_fr : les captures dans cette langue ; -PminecitiesVoices : les citoyens parlent
+// tout haut (muets sinon pendant les scènes).
 loom.runs.matching { it.name == "clientGameTest" || it.name == "gameTest" }.configureEach {
 	findProperty("minecitiesGametest")?.let { vmArg("-Dminecities.gametest=$it") }
 	if (hasProperty("minecitiesFilm")) {
 		vmArg("-Dminecities.film=true")
+	}
+	if (hasProperty("minecitiesVoices")) {
+		vmArg("-Dminecities.voices=true")
 	}
 	findProperty("minecitiesLang")?.let { vmArg("-Dminecities.lang=$it") }
 }

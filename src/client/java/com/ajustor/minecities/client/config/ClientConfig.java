@@ -17,11 +17,13 @@ import java.util.List;
  * mods (Mod Menu). Le fichier est créé au premier lancement ; une clé absente reprend sa valeur par
  * défaut.
  *
- * @param language la langue des textes du mod seuls (« fr_fr », « en_us »…), indépendante de celle du
- *                 jeu ; vide : celle du jeu
+ * @param language    la langue des textes du mod seuls (« fr_fr », « en_us »…), indépendante de celle du
+ *                    jeu ; vide : celle du jeu
+ * @param voices      les citoyens disent tout haut ce qu'affiche leur bulle (voix du système)
+ * @param voiceVolume le volume de ces voix, de 0 à 100 %, sous celui de « Voix » des réglages du son
  */
-public record ClientConfig(String language) {
-	public static final ClientConfig DEFAULT = new ClientConfig("");
+public record ClientConfig(String language, boolean voices, int voiceVolume) {
+	public static final ClientConfig DEFAULT = new ClientConfig("", true, 100);
 	/** La langue de référence du mod : sous toutes les autres, pour les clés qui leur manqueraient. */
 	public static final String BASE_LANGUAGE = "en_us";
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -29,6 +31,7 @@ public record ClientConfig(String language) {
 
 	public ClientConfig {
 		language = language == null ? "" : language;
+		voiceVolume = Math.clamp(voiceVolume, 0, 100);
 	}
 
 	public static ClientConfig get() {
@@ -36,7 +39,15 @@ public record ClientConfig(String language) {
 	}
 
 	public ClientConfig withLanguage(String value) {
-		return new ClientConfig(value);
+		return new ClientConfig(value, voices, voiceVolume);
+	}
+
+	public ClientConfig withVoices(boolean value) {
+		return new ClientConfig(language, value, voiceVolume);
+	}
+
+	public ClientConfig withVoiceVolume(int value) {
+		return new ClientConfig(language, voices, value);
 	}
 
 	/**
@@ -51,12 +62,16 @@ public record ClientConfig(String language) {
 	}
 
 	public static ClientConfig fromJson(JsonObject json) {
-		return new ClientConfig(json.has("language") ? json.get("language").getAsString() : DEFAULT.language());
+		return new ClientConfig(json.has("language") ? json.get("language").getAsString() : DEFAULT.language(),
+				json.has("voices") ? json.get("voices").getAsBoolean() : DEFAULT.voices(),
+				json.has("voice_volume") ? json.get("voice_volume").getAsInt() : DEFAULT.voiceVolume());
 	}
 
 	public JsonObject toJson() {
 		JsonObject out = new JsonObject();
 		out.addProperty("language", language);
+		out.addProperty("voices", voices);
+		out.addProperty("voice_volume", voiceVolume);
 		return out;
 	}
 

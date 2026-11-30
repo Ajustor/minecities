@@ -1,6 +1,7 @@
 package com.ajustor.minecities.client.config;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
@@ -12,7 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Les réglages du mod, ouverts depuis le menu des mods (Mod Menu) : la langue des textes du mod.
+ * Les réglages du mod, ouverts depuis le menu des mods (Mod Menu) : la langue des textes du mod, la voix
+ * des citoyens et son volume.
  * Rien n'est écrit avant « Terminé » ; la langue ne se recharge que si elle a changé.
  */
 public class ConfigScreen extends Screen {
@@ -42,8 +44,32 @@ public class ConfigScreen extends Screen {
 				.withTooltip(code -> Tooltip.create(Component.translatable("config.minecities.language.tooltip")))
 				.create(x, 50, BUTTON_WIDTH, 20, Component.translatable("config.minecities.language"),
 						(button, code) -> client = client.withLanguage(code)));
+		addRenderableWidget(CycleButton.onOffBuilder(client.voices())
+				.withTooltip(on -> Tooltip.create(Component.translatable("config.minecities.voices.tooltip")))
+				.create(x, 75, BUTTON_WIDTH, 20, Component.translatable("config.minecities.voices"),
+						(button, on) -> client = client.withVoices(on)));
+		addRenderableWidget(new AbstractSliderButton(x, 100, BUTTON_WIDTH, 20, volumeLabel(client.voiceVolume()),
+				client.voiceVolume() / 100.0) {
+			@Override
+			protected void updateMessage() {
+				setMessage(volumeLabel(percent()));
+			}
+
+			@Override
+			protected void applyValue() {
+				client = client.withVoiceVolume(percent());
+			}
+
+			private int percent() {
+				return (int) Math.round(value * 100);
+			}
+		});
 		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
 				.bounds((width - 200) / 2, height - 28, 200, 20).build());
+	}
+
+	private static Component volumeLabel(int percent) {
+		return Component.translatable("config.minecities.voice_volume", percent);
 	}
 
 	/** Écrit les réglages et revient au menu des mods. */
