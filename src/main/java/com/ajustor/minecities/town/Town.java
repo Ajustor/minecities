@@ -638,6 +638,11 @@ public final class Town {
 		return Optional.ofNullable(residents.get(citizen));
 	}
 
+	/** Change ce que la ville sait d'un citoyen (son souhait…). */
+	public void updateResident(UUID citizen, java.util.function.UnaryOperator<Resident> change) {
+		residents.computeIfPresent(citizen, (id, r) -> change.apply(r));
+	}
+
 	/** Les villageois vanilla du territoire, au dernier recensement. */
 	public int villagers() {
 		return villagers;

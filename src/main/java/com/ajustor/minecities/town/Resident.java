@@ -11,10 +11,11 @@ import java.util.UUID;
 /**
  * Ce que la ville sait d'un de ses citoyens, même quand il est loin et que son entité n'est pas
  * chargée : son nom, sa maison (la plaque) et son lit, son emploi, et sa famille : son conjoint, et
- * pour un enfant, le moment où il deviendra adulte ; pour un parent, sa dernière naissance.
+ * pour un enfant, le moment où il deviendra adulte ; pour un parent, sa dernière naissance ; son
+ * souhait en cours, et jusqu'à quand il est content d'en avoir vu un exaucé.
  */
 public record Resident(String name, Optional<BlockPos> home, Optional<BlockPos> bed, Optional<Employment> job,
-		Optional<UUID> spouse, Optional<Long> grownUpAt, long lastBirth) {
+		Optional<UUID> spouse, Optional<Long> grownUpAt, long lastBirth, Optional<Wish> wish, long wishGranted) {
 	public static final Codec<Resident> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.STRING.fieldOf("name").forGetter(Resident::name),
 			BlockPos.CODEC.optionalFieldOf("home").forGetter(Resident::home),
@@ -22,7 +23,9 @@ public record Resident(String name, Optional<BlockPos> home, Optional<BlockPos> 
 			Employment.CODEC.optionalFieldOf("job").forGetter(Resident::job),
 			UUIDUtil.CODEC.optionalFieldOf("spouse").forGetter(Resident::spouse),
 			Codec.LONG.optionalFieldOf("grown_up_at").forGetter(Resident::grownUpAt),
-			Codec.LONG.optionalFieldOf("last_birth", 0L).forGetter(Resident::lastBirth)
+			Codec.LONG.optionalFieldOf("last_birth", 0L).forGetter(Resident::lastBirth),
+			Wish.CODEC.optionalFieldOf("wish").forGetter(Resident::wish),
+			Codec.LONG.optionalFieldOf("wish_granted", 0L).forGetter(Resident::wishGranted)
 	).apply(i, Resident::new));
 
 	/**
@@ -49,45 +52,55 @@ public record Resident(String name, Optional<BlockPos> home, Optional<BlockPos> 
 
 	public static Resident homeless(String name) {
 		return new Resident(name, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
-				Optional.empty(), 0L);
+				Optional.empty(), 0L, Optional.empty(), 0L);
 	}
 
 	/** Un enfant qui vient de naître, adulte à {@code grownUpAt}. */
 	public static Resident child(String name, long grownUpAt) {
 		return new Resident(name, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
-				Optional.of(grownUpAt), 0L);
+				Optional.of(grownUpAt), 0L, Optional.empty(), 0L);
 	}
 
 	public Resident housed(BlockPos home, BlockPos bed) {
-		return new Resident(name, Optional.of(home), Optional.of(bed), job, spouse, grownUpAt, lastBirth);
+		return new Resident(name, Optional.of(home), Optional.of(bed), job, spouse, grownUpAt, lastBirth, wish, wishGranted);
 	}
 
 	public Resident evicted() {
-		return new Resident(name, Optional.empty(), Optional.empty(), job, spouse, grownUpAt, lastBirth);
+		return new Resident(name, Optional.empty(), Optional.empty(), job, spouse, grownUpAt, lastBirth, wish, wishGranted);
 	}
 
 	public Resident employed(Employment employment) {
-		return new Resident(name, home, bed, Optional.of(employment), spouse, grownUpAt, lastBirth);
+		return new Resident(name, home, bed, Optional.of(employment), spouse, grownUpAt, lastBirth, wish, wishGranted);
 	}
 
 	public Resident unemployed() {
-		return new Resident(name, home, bed, Optional.empty(), spouse, grownUpAt, lastBirth);
+		return new Resident(name, home, bed, Optional.empty(), spouse, grownUpAt, lastBirth, wish, wishGranted);
 	}
 
 	public Resident married(UUID spouse) {
-		return new Resident(name, home, bed, job, Optional.of(spouse), grownUpAt, lastBirth);
+		return new Resident(name, home, bed, job, Optional.of(spouse), grownUpAt, lastBirth, wish, wishGranted);
 	}
 
 	public Resident widowed() {
-		return new Resident(name, home, bed, job, Optional.empty(), grownUpAt, lastBirth);
+		return new Resident(name, home, bed, job, Optional.empty(), grownUpAt, lastBirth, wish, wishGranted);
 	}
 
 	public Resident grownUp() {
-		return new Resident(name, home, bed, job, spouse, Optional.empty(), lastBirth);
+		return new Resident(name, home, bed, job, spouse, Optional.empty(), lastBirth, wish, wishGranted);
 	}
 
 	public Resident gaveBirth(long now) {
-		return new Resident(name, home, bed, job, spouse, grownUpAt, now);
+		return new Resident(name, home, bed, job, spouse, grownUpAt, now, wish, wishGranted);
+	}
+
+	/** Un souhait (ou plus de souhait). */
+	public Resident wishing(Optional<Wish> wish) {
+		return new Resident(name, home, bed, job, spouse, grownUpAt, lastBirth, wish, wishGranted);
+	}
+
+	/** Son souhait est exaucé : il en est content jusqu'à {@code until}. */
+	public Resident granted(long until) {
+		return new Resident(name, home, bed, job, spouse, grownUpAt, lastBirth, Optional.empty(), until);
 	}
 
 	public boolean hasHome() {

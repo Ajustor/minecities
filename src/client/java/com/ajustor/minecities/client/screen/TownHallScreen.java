@@ -586,6 +586,11 @@ public class TownHallScreen extends Screen {
 							: Component.translatable("screen.minecities.spouse", row.spouse()));
 			graphics.text(font, second, left + 22, y + 10, row.need().isPresent() || !row.housed() ? BAD : ACCENT,
 					false);
+			// Son souhait : ce qu'un joueur peut lui apporter (s'il reste la place après la seconde ligne).
+			if (!row.wish().isEmpty() && font.width(second) < 200) {
+				graphics.text(font, Component.translatable("screen.minecities.wish", Component.translatable(row.wish())),
+						left + 230, y + 10, GOOD, false);
+			}
 			y += ROW;
 		}
 	}

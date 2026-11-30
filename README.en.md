@@ -76,6 +76,11 @@ your other mods and your playtime.
      mood and slows work; fever keeps citizens in bed. Nobody dies of it; they recover with time, much
      faster once treated, and are immune for two days. The **coat** (leather and wool, or made by the
      weaver) is taken from the granary, or given with a right click.
+   - **Wishes**: now and then, by day, an adult wishes for an item (a flower, apple or fish in a
+     village; cake, a book, honey or dye in a town; a jewel, a music disc or a golden carrot later),
+     three open wishes per town at most. They say it, and the citizens tab and a right click show it.
+     Hand it over with a right click: they take it, are happy for a day and give you one to three
+     emeralds from the granary if there are any. A forgotten wish fades after three days.
    - **Lectern → merchant** (from Town on): buys the tools workers ask for, arrows, or bread with
      the granary's emeralds; otherwise sells the granary's surplus at villager rates (32 emeralds a
      day at most).

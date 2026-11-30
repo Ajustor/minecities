@@ -114,6 +114,11 @@ version du mod, les autres mods et le temps de jeu.
      on guérit seul avec le temps, bien plus vite une fois soigné, et l'on en est protégé deux jours.
      Le **manteau** (cuir et laine, ou fait par le tisserand) se prend au grenier, ou se donne d'un
      clic droit.
+   - **Les souhaits** : de temps en temps, de jour, un adulte souhaite un objet (fleur, pomme ou
+     poisson au village ; gâteau, livre, miel ou teinture en ville ; bijou, disque ou carotte dorée
+     plus tard), trois souhaits ouverts au plus par ville. Il le dit, l'écran des citoyens et son
+     clic droit le montrent. Tendez-le-lui d'un clic droit : il le prend, s'en réjouit un jour et
+     vous donne une à trois émeraudes du grenier s'il y en a. Un souhait oublié s'éteint en trois jours.
    - **Pupitre → marchand** (dès la ville) : il achète, avec les émeraudes du grenier, l'outil qu'un
      travailleur réclame (houe, hache, pioche, pelle, canne, épée, arc), des flèches, du pain si le
      grenier est vide ; sinon il vend au cours des villageois ce que le grenier a en trop (au-delà de
