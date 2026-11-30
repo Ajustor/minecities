@@ -321,6 +321,10 @@ class BuilderGoal extends WorkGoal {
 		if (current.getBlock() != target.getBlock()) {
 			return false;
 		}
+		if (target.is(Blocks.WATER)) {
+			// L'eau qui coule d'une source voisine n'en est pas une : le bassin d'une fontaine resterait en pente.
+			return current.getFluidState().isSource();
+		}
 		for (Property<?> property : PLACEMENT) {
 			if (target.hasProperty(property) && !current.getValue(property).equals(target.getValue(property))) {
 				return false;

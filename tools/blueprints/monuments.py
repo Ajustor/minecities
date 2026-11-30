@@ -1,0 +1,298 @@
+"""
+Les monuments (MC-11) : la statue, la fontaine et le beffroi. Chacun se reconnaît de loin : une
+silhouette blanche qui lève une flamme d'or sur son socle, une vasque qui ruisselle au milieu de son
+bassin, une tour de pierre à la cloche pendue sous ses arcs et coiffée d'une flèche.
+
+Pierre taillée, quartz et or ; le toit du beffroi et les bancs de la fontaine suivent le style de la
+ville. Le repère : x d'ouest en est, y de bas en haut (y = 0 le pavage, posé sur le terrain), z du
+nord au sud ; la façade regarde le nord. « espace » exige de l'air.
+
+Les escaliers : « facing » est le côté de leur dossier (la marche monte vers lui). Les marches du
+socle, les corniches et les pans de toit regardent donc le centre ; les bancs, le dehors.
+"""
+
+KEY = {
+    " ": "minecraft:air",
+    # La pierre.
+    "a": "minecraft:polished_andesite",
+    "b": "minecraft:stone_bricks",
+    "c": "minecraft:chiseled_stone_bricks",
+    "w": "minecraft:stone_brick_wall",
+    # Le quartz et l'or.
+    "q": "minecraft:smooth_quartz",
+    "Q": "minecraft:quartz_bricks",
+    "C": "minecraft:chiseled_quartz_block",
+    "V": "minecraft:quartz_pillar[axis=y]",
+    "_": "minecraft:smooth_quartz_slab[type=bottom]",
+    "$": "minecraft:gold_block",
+    # La lumière, l'eau, les fleurs, la cloche.
+    "L": "minecraft:lantern[hanging=false]",
+    "'": "minecraft:sea_lantern",
+    "t": "minecraft:torch",
+    "~": "minecraft:water",
+    "1": "minecraft:potted_red_tulip",
+    "2": "minecraft:potted_cornflower",
+    "3": "minecraft:potted_allium",
+    "4": "minecraft:potted_oxeye_daisy",
+    "@": "minecraft:bell[attachment=ceiling,facing=north]",
+    "E": "{fence}",
+    "R": "{fine_roof}",
+    "!": "minecraft:waxed_lightning_rod[facing=up]",
+}
+
+# Les escaliers, par côté : (le caractère, le bloc).
+STAIRS = {
+    "stone_brick": "minecraft:stone_brick_stairs",
+    "quartz": "minecraft:smooth_quartz_stairs",
+    "roof": "{fine_roof_stairs}",
+    "bench": "{roof_stairs}",
+}
+FACINGS = ("north", "south", "west", "east")
+
+
+def _stairs_key():
+    """Un caractère par (matériau, côté du dossier, moitié) : « sN », « sn » (renversé)…"""
+    key = {}
+    glyphs = iter("ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþ")
+    table = {}
+    for name, block in STAIRS.items():
+        for facing in FACINGS:
+            for half in ("bottom", "top"):
+                ch = next(glyphs)
+                key[ch] = f"{block}[facing={facing},half={half},shape=straight]"
+                table[(name, facing, half)] = ch
+    return key, table
+
+
+STAIRS_KEY, STAIR = _stairs_key()
+KEY.update(STAIRS_KEY)
+
+
+def stair(material, facing, half="bottom"):
+    return STAIR[(material, facing, half)]
+
+
+class Grid:
+    def __init__(self, w, h):
+        self.w = w
+        self.layers = [[[" "] * w for _ in range(w)] for _ in range(h)]
+
+    def set(self, x, y, z, ch):
+        self.layers[y][z][x] = ch
+
+    def fill(self, x0, y0, z0, x1, y1, z1, ch):
+        for y in range(y0, y1 + 1):
+            for z in range(z0, z1 + 1):
+                for x in range(x0, x1 + 1):
+                    self.layers[y][z][x] = ch
+
+    def ring(self, y, k, ch, corner=None):
+        """L'anneau k (0 : le bord) de la couche y."""
+        n = self.w - 1 - k
+        for i in range(k, n + 1):
+            for x, z in ((i, k), (i, n), (k, i), (n, i)):
+                self.layers[y][z][x] = ch
+        if corner:
+            for x, z in ((k, k), (n, k), (k, n), (n, n)):
+                self.layers[y][z][x] = corner
+
+    def stair_ring(self, y, k, material, inward=True, half="bottom", corner=None):
+        """
+        Un anneau d'escaliers, dossier vers le centre (inward) ou vers le dehors. Sans corner, les angles
+        sont des escaliers aussi, que le jeu tourne en angle sortant d'après leurs voisins.
+        """
+        if corner is None:
+            corner_n = stair(material, "south" if inward else "north", half)
+            corner_s = stair(material, "north" if inward else "south", half)
+            n = self.w - 1 - k
+            for x in (k, n):
+                self.layers[y][k][x] = corner_n
+                self.layers[y][n][x] = corner_s
+        n = self.w - 1 - k
+        sides = {"north": lambda i: (i, k), "south": lambda i: (i, n), "west": lambda i: (k, i), "east": lambda i: (n, i)}
+        opposite = {"north": "south", "south": "north", "west": "east", "east": "west"}
+        for side, at in sides.items():
+            facing = opposite[side] if inward else side
+            for i in range(k + 1, n):
+                x, z = at(i)
+                self.layers[y][z][x] = stair(material, facing, half)
+        for x, z in ((k, k), (n, k), (k, n), (n, n)):
+            if corner is not None:
+                self.layers[y][z][x] = corner
+
+    def corners(self, y, k, ch):
+        n = self.w - 1 - k
+        for x, z in ((k, k), (n, k), (k, n), (n, n)):
+            self.layers[y][z][x] = ch
+
+    def mids(self, y, k, ch):
+        """Le milieu de chaque côté de l'anneau k."""
+        n, m = self.w - 1 - k, self.w // 2
+        for x, z in ((m, k), (m, n), (k, m), (n, m)):
+            self.layers[y][z][x] = ch
+
+    def rows(self):
+        return [["".join(r) for r in layer] for layer in self.layers]
+
+
+def lamp_posts(g, k=0):
+    """Des réverbères aux quatre coins de l'anneau k : un muret, une lanterne."""
+    g.corners(1, k, "w")
+    g.corners(2, k, "L")
+
+
+def statue():
+    """
+    La statue : sur une placette de 9 x 9 (andésite polie, réverbères aux coins, fleurs en pots), un
+    perron de pierre à trois degrés, un piédestal de quartz à plaque d'or, et dessus une figure de
+    quartz debout, face au nord, qui lève au bout de son bras droit une flamme d'or.
+    """
+    g = Grid(9, 13)
+    # La placette, pavée en étoile de pierre ciselée.
+    g.fill(0, 0, 0, 8, 0, 8, "a")
+    for i in range(9):
+        g.set(i, 0, i, "c")
+        g.set(8 - i, 0, i, "c")
+    g.mids(0, 0, "c")
+    lamp_posts(g)
+    for x, z, ch in ((2, 0, "1"), (6, 0, "2"), (0, 2, "3"), (0, 6, "1"), (8, 2, "2"), (8, 6, "3"),
+                     (2, 8, "4"), (6, 8, "4")):
+        g.set(x, 1, z, ch)
+    # Le perron : un degré de pierre, un degré de quartz, puis le piédestal.
+    g.fill(1, 1, 1, 7, 1, 7, "b")
+    g.stair_ring(1, 1, "stone_brick", corner="c")
+    g.fill(2, 2, 2, 6, 2, 6, "q")
+    g.stair_ring(2, 2, "quartz", corner="C")
+    # Le piédestal : 3 x 3, colonnes de quartz aux angles, plaque d'or devant, corniche de quartz.
+    g.fill(3, 3, 3, 5, 4, 5, "Q")
+    for y in (3, 4):
+        g.corners(y, 3, "V")
+    g.mids(4, 3, "C")
+    g.set(4, 4, 3, "$")
+    g.fill(3, 5, 3, 5, 5, 5, "q")
+    # La figure (x = 2..6, z = 4), face au nord : deux jambes, un torse sur deux rangs (le dos en
+    # z = 5), le bras gauche le long du corps, le droit levé qui tient une flamme d'or.
+    for y in (6, 7):
+        g.set(3, y, 4, "V")
+        g.set(5, y, 4, "V")
+    g.fill(3, 8, 4, 5, 9, 4, "q")
+    g.fill(3, 8, 5, 5, 9, 5, "Q")
+    g.fill(4, 6, 5, 4, 7, 5, "Q")   # le pan du manteau, derrière les jambes
+    g.set(2, 9, 4, "q")             # l'épaule et le bras gauche, le long du corps
+    g.set(2, 8, 4, "q")
+    g.set(6, 9, 4, "q")             # le bras droit, levé
+    g.set(6, 10, 4, "q")
+    g.set(6, 11, 4, "$")            # la flamme d'or…
+    g.set(6, 12, 4, "t")            # …qui brûle
+    g.set(4, 10, 4, "C")            # la tête
+    return g.rows()
+
+
+def fountain():
+    """
+    La fontaine : un parvis de 9 x 9, un bassin carré à margelle de quartz, éclairé du fond, et au
+    milieu une colonne de quartz qui porte une vasque ; en haut, sur un bloc d'or, une source jaillit
+    et retombe en quatre filets sur la vasque, qui déborde dans le bassin. Des bancs de bois au milieu
+    de chaque côté, des réverbères aux coins, des fleurs.
+    """
+    g = Grid(9, 7)
+    g.fill(0, 0, 0, 8, 0, 8, "a")
+    g.ring(0, 1, "c")
+    # Le fond du bassin : de la pierre, des lanternes de mer aux coins.
+    g.fill(2, 0, 2, 6, 0, 6, "b")
+    g.corners(0, 2, "'")
+    # Le bassin : un muret de pierre taillée, une margelle de dalles de quartz, l'eau dedans.
+    g.ring(1, 1, "b", corner="c")
+    g.ring(2, 1, "_", corner="q")
+    g.fill(2, 1, 2, 6, 1, 6, "~")
+    # La colonne et la vasque en quatre-feuilles : quatre godets d'eau autour de la colonne, entre
+    # quatre blocs d'or et quatre becs de quartz, qui retiennent l'eau (elle ne déborde pas).
+    g.set(4, 0, 4, "c")
+    for y in (1, 2, 3, 4):
+        g.set(4, y, 4, "V")
+    g.fill(3, 3, 3, 5, 3, 5, "q")
+    g.set(4, 3, 4, "V")
+    g.corners(4, 3, "$")
+    for x, z, facing in ((4, 2, "south"), (4, 6, "north"), (2, 4, "east"), (6, 4, "west")):
+        g.set(x, 3, z, stair("quartz", facing, "top"))
+        g.set(x, 4, z, stair("quartz", facing))
+    for x, z in ((4, 3), (4, 5), (3, 4), (5, 4)):
+        g.set(x, 4, z, "~")
+    # En haut, sur un bloc d'or, la source : elle retombe en quatre filets dans les godets.
+    g.set(4, 5, 4, "$")
+    g.set(4, 6, 4, "~")
+    # Le parvis : un banc de trois au milieu de chaque côté, des fleurs, des réverbères aux coins.
+    for i in (3, 4, 5):
+        g.set(i, 1, 0, stair("bench", "north"))
+        g.set(i, 1, 8, stair("bench", "south"))
+        g.set(0, 1, i, stair("bench", "west"))
+        g.set(8, 1, i, stair("bench", "east"))
+    lamp_posts(g)
+    for x, z, ch in ((2, 0, "1"), (6, 0, "2"), (0, 2, "3"), (0, 6, "4"), (8, 2, "4"), (8, 6, "3"),
+                     (2, 8, "2"), (6, 8, "1")):
+        g.set(x, 1, z, ch)
+    return g.rows()
+
+
+def belfry():
+    """
+    Le beffroi : une tour carrée de 7 x 7 sur un socle de 9 x 9, chaînée de quartz, une entrée au
+    nord, des meurtrières et un cadran d'or sur chaque face ; au-dessus d'une corniche, la chambre des
+    cloches s'ouvre en grands arcs sur les quatre côtés, la cloche pendue au milieu ; puis une
+    flèche aiguë (le toit noble du style) qu'une pointe d'or et un paratonnerre
+    terminent.
+    """
+    g = Grid(9, 21)
+    # Le socle : un empattement de marches autour de la tour.
+    g.fill(0, 0, 0, 8, 0, 8, "a")
+    g.ring(0, 0, "b", corner="c")
+    g.stair_ring(1, 0, "stone_brick", corner="c")
+    # Le fût (y = 1..6) : des murs de pierre taillée, des chaînes d'angle de quartz.
+    for y in range(1, 7):
+        g.ring(y, 1, "b", corner="V")
+    g.fill(2, 0, 2, 6, 0, 6, "b")
+    # L'entrée, au nord, sous un linteau de pierre ciselée.
+    g.set(4, 1, 1, " ")
+    g.set(4, 2, 1, " ")
+    g.set(4, 3, 1, "c")
+    # Des meurtrières (sauf au nord, au-dessus de la porte), un cadran d'or plus haut.
+    for x, z in ((4, 7), (1, 4), (7, 4)):
+        g.set(x, 3, z, " ")
+        g.set(x, 4, z, " ")
+    g.mids(5, 1, "$")
+    # La corniche et le plancher de la chambre des cloches.
+    g.fill(1, 7, 1, 7, 7, 7, "b")
+    g.ring(7, 1, "c", corner="V")
+    g.stair_ring(7, 0, "stone_brick", half="top", corner="c")
+    # La chambre (y = 8..11) : des piliers d'angle, un grand arc par face, ouvert de 2 à 6 jusqu'en
+    # y = 10, de 3 à 5 en y = 11, chanfreiné aux reins ; des lanternes dedans.
+    for y in range(8, 12):
+        g.corners(y, 1, "V")
+    for side in ("north", "south", "west", "east"):
+        for i, facing in ((2, "west" if side in ("north", "south") else "north"),
+                          (6, "east" if side in ("north", "south") else "south")):
+            x, z = {"north": (i, 1), "south": (i, 7), "west": (1, i), "east": (7, i)}[side]
+            g.set(x, 11, z, stair("stone_brick", facing, "top"))
+    g.corners(8, 2, "L")
+    # La cloche, pendue au plafond par un poteau.
+    g.set(4, 11, 4, "E")
+    g.set(4, 10, 4, "@")
+    # Le bandeau et le plafond.
+    g.fill(1, 12, 1, 7, 12, 7, "b")
+    g.corners(12, 1, "V")
+    g.mids(12, 1, "c")
+    # La flèche, creuse : des pans d'escaliers, deux fois plus raides que larges,
+    # une pointe d'or et un paratonnerre.
+    g.stair_ring(13, 0, "roof")
+    g.ring(13, 1, "R")
+    g.stair_ring(14, 1, "roof")
+    g.ring(14, 2, "R")
+    g.ring(15, 2, "R")
+    g.stair_ring(16, 2, "roof")
+    g.ring(16, 3, "R")
+    g.fill(3, 17, 3, 5, 17, 5, "R")
+    g.stair_ring(18, 3, "roof")
+    g.set(4, 18, 4, "R")
+    g.set(4, 19, 4, "$")
+    g.set(4, 20, 4, "!")
+    return g.rows()
