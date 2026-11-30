@@ -2,6 +2,7 @@ package com.ajustor.minecities.client.screen;
 
 import com.ajustor.minecities.network.TownActionPayload;
 import com.ajustor.minecities.network.TownSnapshot;
+import com.ajustor.minecities.town.Specialty;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
@@ -58,6 +59,8 @@ public class TownHallScreen extends Screen {
 	private int page;
 	/** Le style des plans qu'on prend (dans {@link #STYLES}). */
 	private int style;
+	/** La spécialité qu'on s'apprête à choisir, dans l'onglet Mairie. */
+	private Specialty specialtyPick;
 	private int left;
 	private int top;
 
@@ -184,6 +187,7 @@ public class TownHallScreen extends Screen {
 								.bounds(left + WIDTH - 90, y, 80, 16).build());
 						y += DECREE_ROW;
 					}
+					specialtyWidgets(council);
 					// Le taux de l'impôt, sous les décrets (MC-57).
 					if (council.budget()) {
 						addRenderableWidget(Button.builder(Component.translatable("screen.minecities.council.tax.change"),
@@ -226,6 +230,31 @@ public class TownHallScreen extends Screen {
 				pager(town.requests().size(), REQUEST_ROWS);
 			}
 		}
+	}
+
+	/**
+	 * La spécialité, en bas de l'onglet Mairie : un bouton fait défiler les choix (l'effet au survol),
+	 * l'autre la prend ; une fois par semaine.
+	 */
+	private void specialtyWidgets(TownSnapshot.Council council) {
+		Specialty current = Specialty.fromSerializedName(council.specialty()).orElse(Specialty.NONE);
+		Specialty[] all = Specialty.values();
+		if (specialtyPick == null || specialtyPick == current) {
+			specialtyPick = all[(current.ordinal() + 1) % all.length];
+		}
+		Specialty pick = specialtyPick;
+		addRenderableWidget(Button.builder(Component.translatable(pick.translationKey()), b -> {
+			specialtyPick = all[(pick.ordinal() + 1) % all.length];
+			rebuildWidgets();
+		}).tooltip(Tooltip.create(Component.translatable(pick.translationKey() + ".effect")))
+				.bounds(left + WIDTH - 164, top + HEIGHT - 26, 76, 18).build());
+		Button choose = addRenderableWidget(Button.builder(council.specialtyDays() > 0
+						? Component.translatable("screen.minecities.specialty.wait", council.specialtyDays())
+						: Component.translatable("screen.minecities.specialty.choose"),
+				b -> send("specialty." + pick.serializedName(), TownActionPayload.NONE))
+				.tooltip(Tooltip.create(Component.translatable("screen.minecities.specialty.tooltip")))
+				.bounds(left + WIDTH - 84, top + HEIGHT - 26, 74, 18).build());
+		choose.active = council.specialtyDays() == 0;
 	}
 
 	/** Les joueurs de la ville et les demandes, dans une seule liste. */
@@ -468,6 +497,12 @@ public class TownHallScreen extends Screen {
 		line(graphics, Component.translatable("screen.minecities.treasury", life.treasury(), life.earnedToday()), y,
 				ACCENT);
 		y += SUMMARY_LINE;
+		if (!town.council().specialty().equals(Specialty.NONE.serializedName())) {
+			String key = "specialty.minecities." + town.council().specialty();
+			line(graphics, Component.translatable("screen.minecities.summary.specialty", Component.translatable(key),
+					Component.translatable(key + ".effect")), y, ACCENT);
+			y += SUMMARY_LINE;
+		}
 		if (town.council().budget()) {
 			int box = town.council().taxBox();
 			line(graphics, box >= 0 ? Component.translatable("screen.minecities.tax_box", box)
@@ -669,6 +704,15 @@ public class TownHallScreen extends Screen {
 					false);
 			graphics.text(font, Component.translatable("screen.minecities.council.budget", council.taxes(),
 					council.wages(), council.works()), left + 34, y + 10, FADED, false);
+		}
+		// La spécialité, en bas à côté du grenier et de la carte ; son effet au survol.
+		Component specialty = Component.translatable("screen.minecities.specialty",
+				Component.translatable("specialty.minecities." + council.specialty()));
+		int sy = top + HEIGHT - 21;
+		graphics.text(font, specialty, left + 132, sy, ACCENT, false);
+		if (mouseX >= left + 132 && mouseX < left + 132 + font.width(specialty) && mouseY >= sy && mouseY < sy + 9) {
+			graphics.setComponentTooltipForNextFrame(font, List.of(Component.translatable("specialty.minecities."
+					+ council.specialty() + ".effect")), screenX, screenY);
 		}
 		// Le commerce, en haut à droite (à côté du maire et de ses adjoints).
 		int x = left + WIDTH / 2 + 10;

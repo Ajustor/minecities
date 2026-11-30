@@ -835,6 +835,38 @@ public final class TownService {
 		return Optional.empty();
 	}
 
+	/**
+	 * Change la spécialité de la ville ; renvoie le refus, s'il y en a un : il faut le palier Ville (sauf
+	 * pour y renoncer), et une semaine depuis le dernier changement.
+	 */
+	public static Optional<Component> specialize(ServerLevel level, Town town, Specialty specialty) {
+		if (specialty == town.specialty()) {
+			return Optional.of(Component.translatable("message.minecities.specialty.same",
+					Component.translatable(specialty.translationKey())));
+		}
+		if (specialty != Specialty.NONE && town.tier().ordinal() < Specialty.TIER.ordinal()) {
+			return Optional.of(Component.translatable("message.minecities.specialty.tier",
+					Component.translatable(Specialty.TIER.translationKey())));
+		}
+		long now = level.getGameTime();
+		if (!Specialty.ready(town.specialtyChanged(), now)) {
+			return Optional.of(Component.translatable("message.minecities.specialty.wait",
+					Specialty.daysLeft(town.specialtyChanged(), now)));
+		}
+		town.specialize(specialty, now);
+		Component message = Component.translatable("message.minecities.specialty.changed", town.name(),
+				Component.translatable(specialty.translationKey()),
+				Component.translatable(specialty.translationKey() + ".effect"));
+		for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
+			if (town.canManage(player.getUUID()) || town.contains(player.level().dimension(), player.blockPosition())) {
+				player.sendSystemMessage(message.copy().withStyle(ChatFormatting.GOLD));
+			}
+		}
+		level.playSound(null, town.hall(), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 1.0f, 0.8f);
+		Towns.get(level.getServer()).changed();
+		return Optional.empty();
+	}
+
 	/** Peut-il ouvrir le grenier de la ville (l'hôtel de ville ou une annexe) ? Sinon, il le lui dit. */
 	public static boolean mayOpenGranary(ServerPlayer player, Town town) {
 		if (town.may(player.getUUID(), Membership.Permission.GRANARY)) {

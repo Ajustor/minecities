@@ -139,8 +139,10 @@ abstract class WorkGoal extends Goal {
 		double sick = citizen.illness().map(Disease::pace).orElse(1.0);
 		float experience = citizen.job().map(j -> com.ajustor.minecities.town.Experience.of(j, citizen.level()
 				.getGameTime()).pace()).orElse(1f);
+		// La spécialité de la ville presse ses métiers et ralentit les autres.
+		float specialty = citizen.job().map(j -> town().specialty().pace(j.job())).orElse(1f);
 		idleUntil = citizen.level().getGameTime() + Math.round(ticks * Happiness.workPace(citizen.mood()) * workshop
-				* sick * experience);
+				* sick * experience * specialty);
 	}
 
 	protected ServerLevel level() {

@@ -73,6 +73,8 @@ public final class TownCommands {
 			Component.translatable("command.minecities.no_blueprint"));
 	private static final SimpleCommandExceptionType NO_DECREE = new SimpleCommandExceptionType(
 			Component.translatable("command.minecities.no_decree"));
+	private static final SimpleCommandExceptionType NO_SPECIALTY = new SimpleCommandExceptionType(
+			Component.translatable("command.minecities.no_specialty"));
 
 	private TownCommands() {
 	}
@@ -181,6 +183,15 @@ public final class TownCommands {
 									return b.buildFuture();
 								})
 								.executes(TownCommands::decree)))
+				.then(Commands.literal("specialty")
+						.then(Commands.argument("specialty", StringArgumentType.word())
+								.suggests((c, b) -> {
+									for (com.ajustor.minecities.town.Specialty s : com.ajustor.minecities.town.Specialty.values()) {
+										b.suggest(s.serializedName());
+									}
+									return b.buildFuture();
+								})
+								.executes(TownCommands::specialty)))
 				.then(Commands.literal("trade")
 						.executes(TownCommands::tradeList)
 						.then(Commands.argument("town", StringArgumentType.greedyString())
@@ -300,6 +311,16 @@ public final class TownCommands {
 		ServerLevel level = context.getSource().getServer().getLevel(town.dimension());
 		return refused(context, TownService.decree(level != null ? level : context.getSource().getLevel(), town,
 				decree));
+	}
+
+	/** Le maire (ou un adjoint) choisit la spécialité de la ville. */
+	private static int specialty(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+		Town town = managedHere(context);
+		com.ajustor.minecities.town.Specialty specialty = com.ajustor.minecities.town.Specialty.fromSerializedName(
+				StringArgumentType.getString(context, "specialty")).orElseThrow(NO_SPECIALTY::create);
+		ServerLevel level = context.getSource().getServer().getLevel(town.dimension());
+		return refused(context, TownService.specialize(level != null ? level : context.getSource().getLevel(), town,
+				specialty));
 	}
 
 	/** Le maire signe (ou dénonce) un accord de commerce avec une autre ville. */
