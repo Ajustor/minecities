@@ -71,12 +71,12 @@ public final class CitizenVoices {
 	}
 
 	/**
-	 * La voix d'un citoyen : hauteur et débit tirés de son identifiant, plus aiguë pour un enfant. Le genre
-	 * du citoyen, une fois connu du client, se donne ici à la place de {@code Gender.ANY} : une voix de
-	 * femme ou d'homme est alors choisie quand le système en a une de chaque.
+	 * La voix d'un citoyen : hauteur et débit tirés de son identifiant, plus aiguë pour un enfant ; une voix
+	 * de femme ou d'homme selon son genre, quand le système en a une de chaque.
 	 */
 	public static VoiceProfile voiceFor(CitizenEntity citizen) {
-		return VoiceProfile.of(citizen.getUUID(), citizen.isBaby(), VoiceProfile.Gender.ANY);
+		return VoiceProfile.of(citizen.getUUID(), citizen.isBaby(),
+				citizen.isFemale() ? VoiceProfile.Gender.FEMALE : VoiceProfile.Gender.MALE);
 	}
 
 	private static boolean enabled() {
