@@ -29,12 +29,23 @@ import java.util.UUID;
  * @param menu   ce que celui qui regarde peut commander à ce métier (vide s'il n'est pas de la ville)
  * @param orders ses commandes en cours dans cette ville
  * @param pickups ce qui l'attend, fait, à retirer
+ * @param specialty la spécialité de la ville ({@code Specialty.serializedName}), vide hors d'une ville
  */
 public record StationSnapshot(BlockPos pos, String block, String job, String town, String status, String detail,
 		List<Worker> workers, List<Site> sites, boolean manager, String mine, List<Ore> ores, String mastery,
 		List<Shortage> missing, List<net.minecraft.world.item.ItemStack> menu, List<Ordered> orders,
-		List<net.minecraft.world.item.ItemStack> pickups)
+		List<net.minecraft.world.item.ItemStack> pickups, String specialty)
 		implements CustomPacketPayload {
+
+	/**
+	 * Ce que la spécialité de la ville fait au rythme de ce métier : {@code faster}, {@code slower}, ou vide
+	 * (pas de spécialité, ou un métier qu'elle ne touche pas).
+	 */
+	public String pace() {
+		float pace = com.ajustor.minecities.town.Specialty.fromSerializedName(specialty)
+				.flatMap(s -> com.ajustor.minecities.town.Job.fromSerializedName(job).map(s::pace)).orElse(1f);
+		return pace < 1f ? "faster" : pace > 1f ? "slower" : "";
+	}
 	public static final Type<StationSnapshot> TYPE = new Type<>(MineCities.id("open_station"));
 
 	/** Un travailleur du poste : son nom, ce qu'il fait ({@code working}, {@code sleeping}…), ce qui lui manque. */
@@ -109,6 +120,7 @@ public record StationSnapshot(BlockPos pos, String block, String job, String tow
 			writeShortages(buf, order.missing());
 		}
 		STACKS.encode(buf, s.pickups);
+		buf.writeUtf(s.specialty);
 	}
 
 	private static void writeShortages(RegistryFriendlyByteBuf buf, List<Shortage> shortages) {
@@ -165,7 +177,7 @@ public record StationSnapshot(BlockPos pos, String block, String job, String tow
 					net.minecraft.world.item.ItemStack.STREAM_CODEC.decode(buf), readShortages(buf)));
 		}
 		return new StationSnapshot(pos, block, job, town, status, detail, workers, sites, manager, mine, ores,
-				mastery, missing, menu, orders, STACKS.decode(buf));
+				mastery, missing, menu, orders, STACKS.decode(buf), buf.readUtf());
 	}
 
 	@Override

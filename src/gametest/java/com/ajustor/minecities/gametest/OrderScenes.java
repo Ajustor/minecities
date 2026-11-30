@@ -63,6 +63,8 @@ public class OrderScenes implements Scene {
 			Town town = town(server);
 			town.forceTier(Optional.of(TownTier.TOWN));
 			TownService.retier(level, town);
+			// Une ville minière : le poste du maçon dit qu'il travaille plus vite.
+			town.specialize(com.ajustor.minecities.town.Specialty.MINING, level.getGameTime());
 			TownService.declareHouse(level, PLAQUE, mayor);
 			House house = town.house(PLAQUE).orElseThrow();
 			BlockPos spot = null;
@@ -90,6 +92,9 @@ public class OrderScenes implements Scene {
 			ServerLevel level = server.overworld();
 			ServerPlayer mayor = mayor(server);
 			StationSnapshot before = StationNetwork.snapshot(level, station, mayor).orElseThrow();
+			if (!before.pace().equals("faster")) {
+				return "la spécialité minière ne presse pas le maçon : " + before.specialty() + ", " + before.pace();
+			}
 			if (before.menu().size() != 3 || !before.menu().get(2).is(Items.STONE_BRICKS)) {
 				return "le menu du maçon : " + before.menu();
 			}
