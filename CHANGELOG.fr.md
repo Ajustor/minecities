@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 1.18.0 — 2026-11-30
+
+### Nouveautés
+
+- Les citoyens font des souhaits : apportez-leur l'objet voulu pour les réjouir et gagner quelques émeraudes
+- L'hôtel de ville montre la prochaine étape : les conditions du palier suivant, cochées ou non, et quoi faire pour la première qui manque (aussi dans /ville info).
+- Le maire choisit la spécialité de sa ville (agricole, minière, artisanale ou marchande) : ses métiers vont plus vite, les autres ralentissent
+- Les joueurs de la ville passent commande aux artisans depuis leur poste, et retirent ce qu'ils ont commandé
 ## 1.17.0 — 2026-11-17
 
 ### Nouveautés

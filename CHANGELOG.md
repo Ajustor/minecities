@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.18.0 — 2026-11-30
+
+### New features
+
+- Citizens make wishes: bring them the item they want to cheer them up and earn a few emeralds
+- The town hall shows the next step: the next tier's conditions, ticked or not, and what to do about the first missing one (also in /town info).
+- The mayor picks the town's specialty (farming, mining, crafts or trade): its jobs work faster, the others slow down
+- Town players order goods from craftsmen at their workstation, and pick up what they ordered
 ## 1.17.0 — 2026-11-17
 
 ### New features
