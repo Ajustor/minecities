@@ -10,43 +10,84 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Windows : un PowerShell lancé une fois, qui garde System.Speech chargé. On lui donne, ligne par ligne,
- * le chemin d'un fichier SSML (le texte échappé, la voix, la hauteur et le débit) et celui du WAV à
- * écrire ; il répond {@code OK} ou {@code ERR}. Le script passe en {@code -EncodedCommand} : pas de
- * fichier à exécuter, pas de stratégie d'exécution à contourner.
+ * Windows : un PowerShell lancé une fois, qui garde ses moteurs chargés. D'abord les voix de Windows 10
+ * et suivants (WinRT, {@code Windows.Media.SpeechSynthesis} : Julie, Paul, Mark…), puis celles de
+ * System.Speech (les voix « Desktop ») qui ne font pas doublon ; si WinRT manque, System.Speech seul.
+ * On lui donne, ligne par ligne, le moteur, le chemin d'un fichier SSML (le texte échappé, la voix, la
+ * hauteur et le débit), celui du WAV à écrire et le nom de la voix ; il répond {@code OK} ou {@code ERR}.
+ * Le script passe en {@code -EncodedCommand} : pas de fichier à exécuter, pas de stratégie d'exécution à
+ * contourner.
  */
 final class WindowsSpeech implements SpeechEngine, AutoCloseable {
-	/** Le script : la liste des voix, puis une synthèse par ligne lue. */
-	private static final String SCRIPT = String.join("\n",
-			"$ErrorActionPreference = 'Stop'",
-			"try { [Console]::InputEncoding = New-Object System.Text.UTF8Encoding $false } catch {}",
-			"try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch {}",
-			"Add-Type -AssemblyName System.Speech",
-			"$s = New-Object System.Speech.Synthesis.SpeechSynthesizer",
-			"foreach ($i in $s.GetInstalledVoices()) { if ($i.Enabled) { $v = $i.VoiceInfo;"
-					+ " [Console]::Out.WriteLine('VOICE|' + $v.Name + '|' + $v.Culture.Name + '|' + $v.Gender) } }",
-			"[Console]::Out.WriteLine('READY'); [Console]::Out.Flush()",
-			"$f = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(22050,"
-					+ " [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)",
-			"while ($null -ne ($line = [Console]::In.ReadLine())) {",
-			"  $p = $line.Split('|')",
-			"  try {",
-			"    $s.SetOutputToWaveFile($p[1], $f)",
-			"    $s.SpeakSsml([IO.File]::ReadAllText($p[0], [Text.Encoding]::UTF8))",
-			"    $s.SetOutputToNull()",
-			"    [Console]::Out.WriteLine('OK')",
-			"  } catch {",
-			"    try { $s.SetOutputToNull() } catch {}",
-			"    [Console]::Out.WriteLine('ERR|' + ($_.Exception.Message -replace '[\\r\\n]+', ' '))",
-			"  }",
-			"  [Console]::Out.Flush()",
-			"}");
+	/** Le script : la liste des voix ({@code VOICE|rt|…} puis {@code VOICE|sapi|…}), puis une synthèse par ligne lue. */
+	private static final String SCRIPT = """
+			$ErrorActionPreference = 'Stop'
+			try { [Console]::InputEncoding = New-Object System.Text.UTF8Encoding $false } catch {}
+			try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch {}
+			function Await($op, [Type]$type) {
+			  $task = $asTask.MakeGenericMethod($type).Invoke($null, @($op))
+			  if (-not $task.Wait(15000)) { throw 'WinRT ne répond pas' }
+			  $task.Result
+			}
+			$rt = $null
+			$rtVoices = @{}
+			try {
+			  Add-Type -AssemblyName System.Runtime.WindowsRuntime
+			  $null = [Windows.Storage.Streams.DataReader, Windows.Storage.Streams, ContentType = WindowsRuntime]
+			  $rtType = [Windows.Media.SpeechSynthesis.SpeechSynthesizer, Windows.Media.SpeechSynthesis, ContentType = WindowsRuntime]
+			  $asTask = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1
+			  $rt = New-Object Windows.Media.SpeechSynthesis.SpeechSynthesizer
+			  foreach ($v in $rtType::AllVoices) {
+			    $rtVoices[$v.DisplayName] = $v
+			    [Console]::Out.WriteLine('VOICE|rt|' + $v.DisplayName + '|' + $v.Language + '|' + $v.Gender)
+			  }
+			} catch { $rt = $null }
+			$s = $null
+			try {
+			  Add-Type -AssemblyName System.Speech
+			  $s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+			  $f = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(22050, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)
+			  foreach ($i in $s.GetInstalledVoices()) { if ($i.Enabled) { $v = $i.VoiceInfo; [Console]::Out.WriteLine('VOICE|sapi|' + $v.Name + '|' + $v.Culture.Name + '|' + $v.Gender) } }
+			} catch { $s = $null }
+			[Console]::Out.WriteLine('READY'); [Console]::Out.Flush()
+			while ($null -ne ($line = [Console]::In.ReadLine())) {
+			  $p = $line.Split('|')
+			  try {
+			    $ssml = [IO.File]::ReadAllText($p[1], [Text.Encoding]::UTF8)
+			    if ($p[0] -eq 'rt') {
+			      if ($rtVoices.ContainsKey($p[3])) { $rt.Voice = $rtVoices[$p[3]] }
+			      $stream = Await ($rt.SynthesizeSsmlToStreamAsync($ssml)) ([Windows.Media.SpeechSynthesis.SpeechSynthesisStream])
+			      $size = [uint32]$stream.Size
+			      $reader = New-Object Windows.Storage.Streams.DataReader($stream.GetInputStreamAt(0))
+			      $null = Await ($reader.LoadAsync($size)) ([uint32])
+			      $bytes = New-Object byte[] $size
+			      $reader.ReadBytes($bytes)
+			      [IO.File]::WriteAllBytes($p[2], $bytes)
+			      $reader.Dispose(); $stream.Dispose()
+			    } else {
+			      $s.SetOutputToWaveFile($p[2], $f)
+			      $s.SpeakSsml($ssml)
+			      $s.SetOutputToNull()
+			    }
+			    [Console]::Out.WriteLine('OK')
+			  } catch {
+			    try { if ($s) { $s.SetOutputToNull() } } catch {}
+			    [Console]::Out.WriteLine('ERR|' + ($_.Exception.Message -replace '[\\r\\n]+', ' '))
+			  }
+			  [Console]::Out.Flush()
+			}
+			""";
 	private static final long START_SECONDS = 30;
 	private static final long SPEAK_SECONDS = 20;
 
@@ -54,6 +95,8 @@ final class WindowsSpeech implements SpeechEngine, AutoCloseable {
 	private Writer input;
 	private final BlockingQueue<String> output = new LinkedBlockingQueue<>();
 	private List<OsVoice> voices = List.of();
+	/** Les voix qui passent par WinRT ; les autres, par System.Speech. */
+	private Set<String> winrt = Set.of();
 	private int counter;
 
 	private WindowsSpeech() {
@@ -65,18 +108,28 @@ final class WindowsSpeech implements SpeechEngine, AutoCloseable {
 		return speech;
 	}
 
-	/** Les lignes {@code VOICE|nom|culture|genre} du script. */
-	static List<OsVoice> parseVoices(List<String> lines) {
-		List<OsVoice> out = new ArrayList<>();
+	/**
+	 * Les lignes {@code VOICE|moteur|nom|culture|genre} du script : chaque voix, et vrai si elle passe par
+	 * WinRT. Une même voix des deux moteurs (« Microsoft Hortense » et « Microsoft Hortense Desktop »)
+	 * ne compte qu'une fois : la première, celle de WinRT.
+	 */
+	static Map<OsVoice, Boolean> parseVoices(List<String> lines) {
+		Map<OsVoice, Boolean> out = new LinkedHashMap<>();
+		Set<String> seen = new HashSet<>();
 		for (String line : lines) {
 			String[] parts = line.split("\\|");
-			if (parts.length >= 4 && parts[0].equals("VOICE") && !parts[1].isBlank()) {
-				out.add(new OsVoice(parts[1].strip(), parts[2].strip(), switch (parts[3].strip()) {
-					case "Female" -> VoiceProfile.Gender.FEMALE;
-					case "Male" -> VoiceProfile.Gender.MALE;
-					default -> VoiceProfile.Gender.ANY;
-				}));
+			if (parts.length < 5 || !parts[0].equals("VOICE") || parts[2].isBlank()) {
+				continue;
 			}
+			String name = parts[2].strip();
+			if (!seen.add(name.replaceFirst("(?i)\\s+Desktop$", "").toLowerCase(Locale.ROOT))) {
+				continue;
+			}
+			out.put(new OsVoice(name, parts[3].strip(), switch (parts[4].strip()) {
+				case "Female" -> VoiceProfile.Gender.FEMALE;
+				case "Male" -> VoiceProfile.Gender.MALE;
+				default -> VoiceProfile.Gender.ANY;
+			}), parts[1].equals("rt"));
 		}
 		return out;
 	}
@@ -108,7 +161,14 @@ final class WindowsSpeech implements SpeechEngine, AutoCloseable {
 			}
 			lines.add(line);
 		}
-		voices = parseVoices(lines);
+		Map<OsVoice, Boolean> found = parseVoices(lines);
+		voices = List.copyOf(found.keySet());
+		winrt = new HashSet<>();
+		found.forEach((voice, modern) -> {
+			if (modern) {
+				winrt.add(voice.name());
+			}
+		});
 	}
 
 	private String next(long seconds) throws IOException {
@@ -128,7 +188,7 @@ final class WindowsSpeech implements SpeechEngine, AutoCloseable {
 
 	@Override
 	public String name() {
-		return "Windows (System.Speech)";
+		return winrt.isEmpty() ? "Windows (System.Speech)" : "Windows (WinRT, System.Speech)";
 	}
 
 	@Override
@@ -148,11 +208,12 @@ final class WindowsSpeech implements SpeechEngine, AutoCloseable {
 		Path wav = dir.resolve("line-" + n + ".wav");
 		try {
 			Files.writeString(ssml, SpeechText.ssml(text, voice, profile), StandardCharsets.UTF_8);
-			input.write(ssml.toAbsolutePath() + "|" + wav.toAbsolutePath() + "\n");
+			input.write((winrt.contains(voice.name()) ? "rt" : "sapi") + "|" + ssml.toAbsolutePath() + "|"
+					+ wav.toAbsolutePath() + "|" + voice.name() + "\n");
 			input.flush();
 			String answer = next(SPEAK_SECONDS);
 			if (!answer.equals("OK")) {
-				throw new IOException("System.Speech : " + answer);
+				throw new IOException("synthèse de Windows : " + answer);
 			}
 			return SpeechEngine.consume(wav);
 		} finally {

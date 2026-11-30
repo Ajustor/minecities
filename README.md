@@ -310,8 +310,9 @@ fichier écrit par une version d'avant l'équilibrage garde ses anciennes valeur
 
 Les citoyens à moins de 16 blocs disent tout haut ce qu'affiche leur bulle, chacun avec sa voix (plus
 aiguë chez les enfants), un seul à la fois. C'est le jeu du joueur qui parle, pas le serveur : il se sert
-des voix de synthèse du système (Windows, `say` sous macOS ; sous Linux, il faut `espeak-ng`), dans la
-langue du mod quand le système en a une, sinon il se tait. Le volume suit celui de « Voix » dans les
+des voix de synthèse du système (sous Windows, celles des réglages « Voix » de Windows, Julie et Paul
+en français par exemple, et les anciennes voix « Desktop » ; `say` sous macOS ; sous Linux, il faut
+`espeak-ng`), dans la langue du mod quand le système en a une, sinon il se tait. Le volume suit celui de « Voix » dans les
 réglages du son ; « Voix des citoyens » et son volume se règlent dans l'écran du mod (Mod Menu).
 
 ### Jade

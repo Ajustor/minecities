@@ -88,10 +88,15 @@ class VoiceTest {
 
 	@Test
 	void voiceListsAreParsed() {
-		assertEquals(List.of(new OsVoice("Microsoft Hortense Desktop", "fr-FR", VoiceProfile.Gender.FEMALE),
+		// WinRT d'abord ; la même voix de System.Speech (« … Desktop ») ne compte pas deux fois.
+		java.util.Map<OsVoice, Boolean> windows = WindowsSpeech.parseVoices(List.of(
+				"VOICE|rt|Microsoft Hortense|fr-FR|Female", "VOICE|rt|Microsoft Paul|fr-FR|Male", "bruit",
+				"VOICE|sapi|Microsoft Hortense Desktop|fr-FR|Female", "VOICE|sapi|Microsoft David Desktop|en-US|Male"));
+		assertEquals(List.of(new OsVoice("Microsoft Hortense", "fr-FR", VoiceProfile.Gender.FEMALE),
+						new OsVoice("Microsoft Paul", "fr-FR", VoiceProfile.Gender.MALE),
 						new OsVoice("Microsoft David Desktop", "en-US", VoiceProfile.Gender.MALE)),
-				WindowsSpeech.parseVoices(List.of("VOICE|Microsoft Hortense Desktop|fr-FR|Female", "bruit",
-						"VOICE|Microsoft David Desktop|en-US|Male")));
+				List.copyOf(windows.keySet()));
+		assertEquals(List.of(true, true, false), List.copyOf(windows.values()));
 		assertEquals(List.of(new OsVoice("Thomas", "fr_FR", VoiceProfile.Gender.ANY),
 						new OsVoice("Eddy (French (France))", "fr_FR", VoiceProfile.Gender.ANY)),
 				MacSpeech.parseVoices("Thomas              fr_FR    # Bonjour, je m’appelle Thomas.\n"
@@ -152,16 +157,26 @@ class VoiceTest {
 		try {
 			System.out.println("Voix de Windows : " + speech.voices());
 			assumeTrue(!speech.voices().isEmpty(), "aucune voix installée");
-			for (String language : List.of("fr_fr", "en_us")) {
-				OsVoice voice = VoicePicker.pick(speech.voices(), language, ADULT);
-				if (voice == null) {
-					continue;
-				}
+			// Chaque voix installée (WinRT comme System.Speech) lit un texte piégé, hauteur et débit réglés.
+			for (OsVoice voice : speech.voices()) {
 				WavFile.Pcm pcm = WavFile.read(speech.synthesize("Bonjour & bienvenue <chez> \"nous\" ; $(calc)", voice,
 						VoiceProfile.of(new UUID(3, 4), true, VoiceProfile.Gender.ANY)));
-				assertEquals(22050, pcm.sampleRate());
+				System.out.println(voice.name() + " : " + pcm.sampleRate() + " Hz, " + pcm.millis() + " ms");
+				assertTrue(pcm.sampleRate() >= 8000, voice + " : " + pcm.sampleRate() + " Hz");
 				assertTrue(pcm.millis() > 500, voice + " : " + pcm.millis() + " ms");
 				assertNotEquals(0, java.util.Arrays.stream(boxed(pcm.samples()).toArray(Short[]::new)).filter(s -> s != 0).count());
+			}
+			// Le débit du SSML est bien suivi : plus vite, plus court.
+			OsVoice first = speech.voices().getFirst();
+			long slow = WavFile.read(speech.synthesize("Une phrase assez longue pour bien mesurer le débit de la voix.",
+					first, new VoiceProfile(0, 0, -20, VoiceProfile.Gender.ANY))).millis();
+			long fast = WavFile.read(speech.synthesize("Une phrase assez longue pour bien mesurer le débit de la voix.",
+					first, new VoiceProfile(0, 0, 40, VoiceProfile.Gender.ANY))).millis();
+			assertTrue(fast < slow, first + " : " + fast + " ms vite, " + slow + " ms lentement");
+			// Un homme pour le français, quand Windows en a un (Paul, voix WinRT).
+			if (speech.voices().stream().anyMatch(v -> v.name().equals("Microsoft Paul"))) {
+				assertEquals("Microsoft Paul", VoicePicker.pick(speech.voices(), "fr_fr",
+						new VoiceProfile(0, 0, 0, VoiceProfile.Gender.MALE)).name());
 			}
 		} finally {
 			speech.close();

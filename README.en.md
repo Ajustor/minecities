@@ -229,8 +229,9 @@ unopposed, the mayor is re-elected automatically.
 
 Citizens within 16 blocks speak their speech bubbles aloud, each with their own voice (higher for
 children), one at a time. It happens on the player's client, not the server, using the system's
-text-to-speech voices (Windows, `say` on macOS; Linux needs `espeak-ng`), in the mod's language when
-the system has a voice for it, otherwise they stay silent. The volume follows the "Voice" slider of the
+text-to-speech voices (on Windows, those of Windows' "Speech" settings, such as Mark or Zira in
+English, plus the older "Desktop" voices; `say` on macOS; Linux needs `espeak-ng`), in the mod's
+language when the system has a voice for it, otherwise they stay silent. The volume follows the "Voice" slider of the
 sound settings; "Citizen voices" and their volume are set in the mod's screen (Mod Menu).
 
 ## Jade
