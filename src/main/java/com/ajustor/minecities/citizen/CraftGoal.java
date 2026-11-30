@@ -160,13 +160,17 @@ class CraftGoal extends WorkGoal {
 			return;
 		}
 		source = null;
-		serving = null;
+		if (serving != null) {
+			town().orders().release(serving, citizen.getUUID());
+			serving = null;
+		}
 		List<Container> pool = pool(supplies());
 		// D'abord les commandes des joueurs, une fournée chacune, dans l'ordre où elles ont été passées.
 		for (Commission order : orders()) {
 			if (possible(pool, order.craft, 0) > 0) {
 				fetch(pool, order.craft, 1);
 				serving = order.id;
+				town().orders().claim(serving, citizen.getUUID());
 				return;
 			}
 		}
@@ -185,9 +189,12 @@ class CraftGoal extends WorkGoal {
 	private record Commission(java.util.UUID id, Craft craft) {
 	}
 
-	/** Les commandes en cours pour son métier, qu'il sait faire. */
+	/** Les commandes en cours pour son métier, qu'il sait faire, et qu'un autre artisan (vivant) ne fait pas déjà. */
 	private List<Commission> orders() {
-		return town().orders().pending(job).stream().flatMap(o -> Crafts.ordered(job, o.item())
+		com.ajustor.minecities.town.Orders orders = town().orders();
+		return orders.pending(job).stream().filter(o -> orders.maker(o.id()).filter(m -> !m.equals(citizen.getUUID())
+						&& level().getEntity(m) instanceof CitizenEntity other && other.isAlive()).isEmpty())
+				.flatMap(o -> Crafts.ordered(job, o.item())
 				.map(c -> new Commission(o.id(), new Craft(c.inputs(), c.result(), 0))).stream()).toList();
 	}
 
@@ -214,14 +221,18 @@ class CraftGoal extends WorkGoal {
 				.mapToInt(ItemStack::getCount).sum() >= input.count());
 	}
 
+	/** Le temps d'un ouvrage : un maître (MC-63) va deux fois plus vite, et la spécialité de la ville presse ou ralentit. */
+	private int duration() {
+		return Math.round((master() ? workTime / 2 : workTime) * town().specialty().pace(job));
+	}
+
 	private void work() {
 		BlockPos station = employment().station();
 		if (!goTo(station)) {
 			return;
 		}
 		citizen.act(gesture, 10);
-		// Un maître (MC-63) travaille deux fois plus vite.
-		if (++timer < (master() ? workTime / 2 : workTime)) {
+		if (++timer < duration()) {
 			if (timer % 10 == 0) {
 				level().sendParticles(particle, station.getX() + 0.5, station.getY() + 1.1, station.getZ() + 0.5, 3,
 						0.2, 0.1, 0.2, 0.02);

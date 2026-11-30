@@ -948,11 +948,27 @@ public final class TownService {
 		}
 		town.removeDeputy(id);
 		town.membership().removeResident(id);
+		dropOrders(server, town, id);
 		Towns.get(server).changed();
 		player.sendSystemMessage(Component.translatable("message.minecities.leave.done", town.name())
 				.withStyle(ChatFormatting.GOLD));
 		notify(server, town, Component.translatable("message.minecities.resident.left", player.getGameProfile().name()));
 		return true;
+	}
+
+	/**
+	 * Un joueur n'est plus de la ville : ses commandes tombent, et ce qui l'attendait va au grenier (ce qui
+	 * n'y tient pas, ou si le grenier n'est pas chargé, lui reste s'il revient).
+	 */
+	private static void dropOrders(MinecraftServer server, Town town, UUID player) {
+		ServerLevel level = server.getLevel(town.dimension());
+		Optional<TownHallBlockEntity> granary = level == null ? Optional.empty() : granary(level, town);
+		for (ItemStack stack : Orders.stacks(town.orders().forget(player))) {
+			ItemStack rest = granary.map(g -> Stock.insert(g, stack)).orElse(stack);
+			if (!rest.isEmpty()) {
+				town.orders().hold(player, rest.getItem(), rest.getCount());
+			}
+		}
 	}
 
 	/** Le maire ou un adjoint renvoie un habitant (un adjoint, c'est au maire de le démettre d'abord). */
@@ -962,6 +978,7 @@ public final class TownService {
 		if (name.isEmpty() || !town.membership().removeResident(player)) {
 			return false;
 		}
+		dropOrders(server, town, player);
 		Towns.get(server).changed();
 		ServerPlayer online = server.getPlayerList().getPlayer(player);
 		if (online != null) {

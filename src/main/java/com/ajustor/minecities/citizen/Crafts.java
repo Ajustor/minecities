@@ -45,24 +45,46 @@ public final class Crafts {
 	}
 
 	/**
-	 * Ce qui manque aux réserves de la ville (ateliers de ce métier, entrepôt, grenier) pour faire cette
-	 * commande : pour chaque ingrédient, de quoi le montrer et combien il en manque.
+	 * Ce qui manque pour faire cette commande : pour chaque ingrédient, de quoi le montrer et combien il en
+	 * manque. Un artisan prend dans son atelier et dans les réserves communes (entrepôt, grenier), comme
+	 * {@code WorkGoal.supplies} : on compte atelier par atelier de ce métier, et l'on garde celui à qui il
+	 * manque le moins (les réserves communes seules s'il n'y en a aucun).
 	 */
 	public static java.util.Map<net.minecraft.world.item.Item, Integer> missing(net.minecraft.server.level.ServerLevel level,
 			com.ajustor.minecities.town.Town town, com.ajustor.minecities.town.Orders.Order order) {
-		java.util.Map<net.minecraft.world.item.Item, Integer> missing = new java.util.LinkedHashMap<>();
 		java.util.Optional<com.ajustor.minecities.town.Job> job = com.ajustor.minecities.town.Job.fromSerializedName(order.job());
 		java.util.Optional<Craft> craft = job.flatMap(j -> ordered(j, order.item()));
 		if (craft.isEmpty()) {
-			return missing;
+			return new java.util.LinkedHashMap<>();
 		}
-		java.util.Set<net.minecraft.core.BlockPos> stores = new java.util.LinkedHashSet<>();
+		List<net.minecraft.core.BlockPos> shared = com.ajustor.minecities.town.Storage.stores(town);
+		List<List<net.minecraft.core.BlockPos>> options = new java.util.ArrayList<>();
 		town.houses().stream().filter(h -> h.workstations().stream().anyMatch(w -> w.job() == job.get()))
-				.forEach(h -> stores.addAll(h.containers()));
-		stores.addAll(com.ajustor.minecities.town.Storage.stores(town));
-		for (Input input : craft.get().inputs()) {
+				.forEach(h -> {
+					List<net.minecraft.core.BlockPos> stores = new java.util.ArrayList<>(h.containers());
+					stores.addAll(shared);
+					options.add(stores);
+				});
+		if (options.isEmpty()) {
+			options.add(shared);
+		}
+		java.util.Map<net.minecraft.world.item.Item, Integer> best = null;
+		for (List<net.minecraft.core.BlockPos> stores : options) {
+			java.util.Map<net.minecraft.world.item.Item, Integer> missing = missing(level, craft.get(), stores);
+			if (best == null || total(missing) < total(best)) {
+				best = missing;
+			}
+		}
+		return best;
+	}
+
+	/** Ce qui manque à ces contenants pour une fournée de cet ouvrage. */
+	private static java.util.Map<net.minecraft.world.item.Item, Integer> missing(net.minecraft.server.level.ServerLevel level,
+			Craft craft, List<net.minecraft.core.BlockPos> stores) {
+		java.util.Map<net.minecraft.world.item.Item, Integer> missing = new java.util.LinkedHashMap<>();
+		for (Input input : craft.inputs()) {
 			int have = 0;
-			for (net.minecraft.core.BlockPos pos : stores) {
+			for (net.minecraft.core.BlockPos pos : new java.util.LinkedHashSet<>(stores)) {
 				if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof net.minecraft.world.Container c) {
 					have += com.ajustor.minecities.town.Stock.count(c, input.accepts());
 				}
@@ -75,6 +97,10 @@ public final class Crafts {
 			}
 		}
 		return missing;
+	}
+
+	private static int total(java.util.Map<net.minecraft.world.item.Item, Integer> missing) {
+		return missing.values().stream().mapToInt(Integer::intValue).sum();
 	}
 
 	/** Le joaillier : des bijoux, du plus précieux au plus simple ; le marchand les vend cher. */

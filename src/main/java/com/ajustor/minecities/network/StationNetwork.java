@@ -214,9 +214,23 @@ public final class StationNetwork {
 					.withStyle(net.minecraft.ChatFormatting.RED));
 			return true;
 		}
+		// Commander et retirer, c'est puiser dans les réserves de la ville : il faut le droit d'ouvrir le grenier.
+		if (!action.equals("cancel") && !town.get().may(player.getUUID(), Membership.Permission.GRANARY)) {
+			player.sendSystemMessage(Component.translatable("message.minecities.order.granary")
+					.withStyle(net.minecraft.ChatFormatting.RED));
+			return true;
+		}
 		Orders orders = town.get().orders();
 		switch (action) {
 			case "order" -> {
+				// Un poste dont le métier n'est pas ouvert au palier, ou qui ne sert pas (non déclaré, loin de
+				// l'eau…) : personne n'y ferait la commande.
+				String status = snapshot(level, pos).map(StationSnapshot::status).orElse("");
+				if (!status.equals("ok") && !status.startsWith("vacant")) {
+					player.sendSystemMessage(Component.translatable("message.minecities.order.unavailable")
+							.withStyle(net.minecraft.ChatFormatting.RED));
+					return true;
+				}
 				List<net.minecraft.world.item.ItemStack> menu = job(level, pos, level.getBlockState(pos))
 						.map(com.ajustor.minecities.citizen.Crafts::menu).orElse(List.of());
 				int index = (int) target.getLeastSignificantBits();
@@ -241,10 +255,7 @@ public final class StationNetwork {
 			default -> {
 				// Ce qui ne tient pas dans son inventaire tombe à ses pieds.
 				for (net.minecraft.world.item.ItemStack stack : Orders.stacks(orders.withdraw(player.getUUID()))) {
-					player.getInventory().add(stack);
-					if (!stack.isEmpty()) {
-						com.ajustor.minecities.compat.EntityCompat.drop(player, stack);
-					}
+					com.ajustor.minecities.compat.EntityCompat.placeBack(player, stack);
 				}
 			}
 		}

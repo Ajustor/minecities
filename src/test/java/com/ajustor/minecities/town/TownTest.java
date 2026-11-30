@@ -180,6 +180,21 @@ class TownTest {
 	}
 
 	@Test
+	void moodIsComparedInTenthsAsShown() {
+		Town town = town();
+		List<UUID> ids = new java.util.ArrayList<>();
+		for (int i = 0; i < 25; i++) {
+			UUID id = UUID.randomUUID();
+			town.welcome(id, "C" + i, 0);
+			ids.add(id);
+		}
+		ids.forEach(id -> town.setMood(id, 3));
+		town.setMood(ids.getFirst(), 2);
+		// 2,96 s'affiche 3,0 : c'est rempli, pas « ✘ 3.0 / 3.0 ».
+		assertEquals(new TownTier.Condition("mood", 30, 30, true), TownTier.TOWN.conditions(town).get(2));
+	}
+
+	@Test
 	void theNextTierListsItsConditions() {
 		Town town = town();
 		for (int h = 0; h < 3; h++) {

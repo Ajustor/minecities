@@ -81,7 +81,8 @@ public final class Wishes {
 
 	/**
 	 * Le joueur tend {@code stack} au citoyen : si c'est ce qu'il souhaitait, il en prend un, remercie,
-	 * et donne une à trois émeraudes du grenier s'il y en a. Renvoie vrai si le souhait est exaucé.
+	 * et donne une à trois émeraudes du grenier s'il y en a (et si le joueur a le droit d'ouvrir le
+	 * grenier). Renvoie vrai si le souhait est exaucé.
 	 */
 	public static boolean grant(ServerLevel level, CitizenEntity citizen, Player player, ItemStack stack) {
 		Optional<Town> town = citizen.town();
@@ -92,10 +93,14 @@ public final class Wishes {
 		}
 		stack.consume(1, player);
 		town.get().updateResident(citizen.getUUID(), r -> r.granted(now + Wish.JOY));
-		ItemStack reward = TownService.granary(level, town.get())
+		// Les émeraudes sortent du grenier : seulement pour qui a le droit de l'ouvrir (pas un visiteur de passage).
+		boolean paid = town.get().may(player.getUUID(), Membership.Permission.GRANARY);
+		ItemStack reward = paid ? TownService.granary(level, town.get())
 				.map(g -> Stock.take(g, s -> s.is(Items.EMERALD), 1 + level.getRandom().nextInt(3)))
-				.orElse(ItemStack.EMPTY);
-		if (reward.isEmpty()) {
+				.orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
+		if (!paid) {
+			citizen.say("wish_granted", Component.translatable("speech.minecities.wish_granted.thanks"));
+		} else if (reward.isEmpty()) {
 			citizen.say("wish_granted", Component.translatable("speech.minecities.wish_granted.poor"));
 		} else {
 			citizen.say("wish_granted", Component.translatable("speech.minecities.wish_granted", reward.getCount()));
