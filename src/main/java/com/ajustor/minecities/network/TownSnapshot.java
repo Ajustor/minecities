@@ -19,8 +19,7 @@ import java.util.UUID;
  * traduction, traduites côté client.
  */
 public record TownSnapshot(BlockPos hall, String name, String tier, int population, int citizens, int villagers,
-		int capacity, int homes, int workstations, int employed, int meals, String nextTier, int nextPopulation,
-		int nextHouses, boolean manager, Life life, Council council, List<CitizenRow> rows, List<BuildingRow> buildings,
+		int capacity, int homes, int workstations, int employed, int meals, boolean manager, Life life, Council council, List<CitizenRow> rows, List<BuildingRow> buildings,
 		List<RequestRow> requests, List<PlanRow> plans, Members members, Ballot ballot, TownMap map, NextStep next) {
 	/**
 	 * La mairie : le maire, ses adjoints, les décrets (clé de chaque décret, et s'il est en vigueur), les
@@ -48,8 +47,7 @@ public record TownSnapshot(BlockPos hall, String name, String tier, int populati
 	 */
 	public record Life(int mood, boolean partying, boolean canCelebrate, long untilFestival, int festivalCost,
 			boolean alarmed, int treasury, int earnedToday, int annexes, int maxAnnexes, int appeal, String disaster,
-			String growth, int growthDays, int tavernLevel, List<String> worries, int jobs, int nextJobs,
-			int nextMood, String nextBuilding, boolean hasBuilding) {
+			String growth, int growthDays, int tavernLevel, List<String> worries) {
 	}
 
 	/**
@@ -138,9 +136,6 @@ public record TownSnapshot(BlockPos hall, String name, String tier, int populati
 		buf.writeVarInt(s.workstations);
 		buf.writeVarInt(s.employed);
 		buf.writeVarInt(s.meals);
-		buf.writeUtf(s.nextTier);
-		buf.writeVarInt(s.nextPopulation);
-		buf.writeVarInt(s.nextHouses);
 		buf.writeBoolean(s.manager);
 		buf.writeInt(s.life.mood());
 		buf.writeBoolean(s.life.partying());
@@ -158,11 +153,6 @@ public record TownSnapshot(BlockPos hall, String name, String tier, int populati
 		buf.writeVarInt(s.life.growthDays());
 		buf.writeVarInt(s.life.tavernLevel());
 		writeStrings(buf, s.life.worries());
-		buf.writeVarInt(s.life.jobs());
-		buf.writeVarInt(s.life.nextJobs());
-		buf.writeVarInt(s.life.nextMood());
-		buf.writeUtf(s.life.nextBuilding());
-		buf.writeBoolean(s.life.hasBuilding());
 		buf.writeUtf(s.council.mayor());
 		writeStrings(buf, s.council.deputies());
 		writeStrings(buf, s.council.decrees());
@@ -317,14 +307,10 @@ public record TownSnapshot(BlockPos hall, String name, String tier, int populati
 		int workstations = buf.readVarInt();
 		int employed = buf.readVarInt();
 		int meals = buf.readVarInt();
-		String nextTier = buf.readUtf();
-		int nextPopulation = buf.readVarInt();
-		int nextHouses = buf.readVarInt();
 		boolean manager = buf.readBoolean();
 		Life life = new Life(buf.readInt(), buf.readBoolean(), buf.readBoolean(), buf.readVarLong(), buf.readVarInt(),
 				buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
-				buf.readUtf(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(), readStrings(buf), buf.readVarInt(),
-				buf.readVarInt(), buf.readVarInt(), buf.readUtf(), buf.readBoolean());
+				buf.readUtf(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(), readStrings(buf));
 		Council council = new Council(buf.readUtf(), readStrings(buf), readStrings(buf), readFlags(buf),
 				readStrings(buf), readFlags(buf), buf.readBoolean(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(),
 				buf.readVarInt(), buf.readVarInt(), buf.readInt(), readStrings(buf), readFlags(buf), buf.readBoolean(),
@@ -378,7 +364,7 @@ public record TownSnapshot(BlockPos hall, String name, String tier, int populati
 			plots.add(new Plot(buf.readBlockPos(), buf.readInt(), buf.readInt(), buf.readInt(), buf.readInt(), buf.readUtf()));
 		}
 		return new TownSnapshot(hall, name, tier, population, citizens, villagers, capacity, homes, workstations,
-				employed, meals, nextTier, nextPopulation, nextHouses, manager, life, council, rows, buildings, requests,
+				employed, meals, manager, life, council, rows, buildings, requests,
 				plans, members, ballot, new TownMap(radius, annexes, annexRadius, plots), NextStep.CODEC.decode(buf));
 	}
 }
