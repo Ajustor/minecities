@@ -80,5 +80,24 @@ public class SpecialtyScenes implements Scene {
 			}
 			return null;
 		}));
+
+		// Le Résumé (spécialité, prochaine étape) et l'onglet Mairie, dans le vrai jeu.
+		TownSnapshot snapshot = stage.compute(server -> TownNetwork.snapshot(server.overworld(),
+				Towns.get(server).byHall(server.overworld().dimension(), HALL).orElseThrow(),
+				server.getPlayerList().getPlayers().getFirst()));
+		stage.client(mc -> {
+			CityScenes.hideGui(mc, false);
+			mc.gui.setScreen(new com.ajustor.minecities.client.screen.TownHallScreen(snapshot));
+		});
+		stage.waitTicks(3);
+		stage.shot("specialties_1_summary");
+		stage.client(mc -> ((com.ajustor.minecities.client.screen.TownHallScreen) mc.gui.screen())
+				.select(com.ajustor.minecities.client.screen.TownHallScreen.Tab.COUNCIL));
+		stage.waitTicks(3);
+		stage.shot("specialties_2_council");
+		stage.client(mc -> {
+			mc.gui.setScreen(null);
+			CityScenes.hideGui(mc, true);
+		});
 	}
 }

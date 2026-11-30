@@ -499,8 +499,8 @@ public class TownHallScreen extends Screen {
 		y += SUMMARY_LINE;
 		if (!town.council().specialty().equals(Specialty.NONE.serializedName())) {
 			String key = "specialty.minecities." + town.council().specialty();
-			line(graphics, Component.translatable("screen.minecities.summary.specialty", Component.translatable(key),
-					Component.translatable(key + ".effect")), y, ACCENT);
+			// L'effet ne tient pas sur la ligne : il est au survol, dans l'onglet Mairie.
+			line(graphics, Component.translatable("screen.minecities.specialty", Component.translatable(key)), y, ACCENT);
 			y += SUMMARY_LINE;
 		}
 		if (town.council().budget()) {

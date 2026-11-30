@@ -75,7 +75,10 @@ public enum TownTier {
 		}
 		double needed = minMood - (town.tier().ordinal() >= ordinal() ? MOOD_MARGIN : 0);
 		double mood = town.averageMood().orElse(0.0);
-		list.add(new Condition("mood", (int) Math.round(mood * 10), (int) Math.round(needed * 10), mood >= needed));
+		// Comparé en dixièmes, comme on l'affiche : pas de « ✘ 6.0 / 6.0 ».
+		int moodTenths = (int) Math.round(mood * 10);
+		int neededTenths = (int) Math.round(needed * 10);
+		list.add(new Condition("mood", moodTenths, neededTenths, moodTenths >= neededTenths));
 		int jobs = town.distinctJobs();
 		list.add(new Condition("jobs", jobs, minJobs, jobs >= minJobs));
 		boolean built = town.hasPublicBuilding(building);

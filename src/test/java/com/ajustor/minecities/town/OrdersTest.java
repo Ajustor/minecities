@@ -91,4 +91,41 @@ class OrdersTest {
 		saved.getAsJsonObject().remove("pickups");
 		assertTrue(Town.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow().orders().of(alice).isEmpty());
 	}
+
+	@Test
+	void anOrderInHandIsNotMadeTwice() {
+		Orders orders = new Orders();
+		UUID alice = UUID.randomUUID();
+		UUID jeweler = UUID.randomUUID();
+		Orders.Order ring = orders.place(alice, Items.BRICKS, 1, Job.MASON).orElseThrow();
+		assertTrue(orders.maker(ring.id()).isEmpty());
+		orders.claim(ring.id(), jeweler);
+		assertEquals(java.util.Optional.of(jeweler), orders.maker(ring.id()));
+		// Un autre artisan ne la lâche pas à sa place.
+		orders.release(ring.id(), UUID.randomUUID());
+		assertEquals(java.util.Optional.of(jeweler), orders.maker(ring.id()));
+		// Faite, elle n'est plus à personne ; une commande qui n'est plus en cours ne se prend pas.
+		orders.fulfil(ring.id());
+		assertTrue(orders.maker(ring.id()).isEmpty());
+		orders.claim(ring.id(), jeweler);
+		assertTrue(orders.maker(ring.id()).isEmpty());
+	}
+
+	@Test
+	void aPlayerWhoLeavesLosesOrdersAndHandsBackPickups() {
+		Orders orders = new Orders();
+		UUID alice = UUID.randomUUID();
+		UUID bob = UUID.randomUUID();
+		Orders.Order done = orders.place(alice, Items.BOOK, 1, Job.LIBRARIAN).orElseThrow();
+		orders.fulfil(done.id());
+		Orders.Order waiting = orders.place(alice, Items.BRICKS, 1, Job.MASON).orElseThrow();
+		orders.claim(waiting.id(), UUID.randomUUID());
+		orders.place(bob, Items.BRICKS, 1, Job.MASON);
+		assertEquals(java.util.Map.of(Items.BOOK, 1), orders.forget(alice));
+		assertTrue(orders.of(alice).isEmpty());
+		assertTrue(orders.ready(alice).isEmpty());
+		assertTrue(orders.maker(waiting.id()).isEmpty());
+		// Les commandes des autres restent.
+		assertEquals(1, orders.of(bob).size());
+	}
 }

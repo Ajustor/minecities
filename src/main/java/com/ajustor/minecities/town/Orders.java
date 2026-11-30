@@ -52,6 +52,11 @@ public final class Orders {
 	private final List<Order> pending = new ArrayList<>();
 	/** Ce qui attend chaque joueur : combien de chaque objet. */
 	private final Map<UUID, Map<Item, Integer>> pickups = new LinkedHashMap<>();
+	/**
+	 * L'artisan qui fait chaque commande en ce moment, pour qu'un autre du même métier ne la fasse pas en
+	 * double (non sauvegardé : après un redémarrage, l'artisan la reprend).
+	 */
+	private final Map<UUID, UUID> makers = new java.util.HashMap<>();
 
 	public Orders() {
 	}
@@ -73,7 +78,28 @@ public final class Orders {
 
 	/** Le joueur annule sa commande ; faux si elle n'est plus en cours (ou n'est pas à lui). */
 	public boolean cancel(UUID player, UUID id) {
-		return pending.removeIf(o -> o.id().equals(id) && o.player().equals(player));
+		boolean cancelled = pending.removeIf(o -> o.id().equals(id) && o.player().equals(player));
+		if (cancelled) {
+			makers.remove(id);
+		}
+		return cancelled;
+	}
+
+	/** Qui fait cette commande en ce moment, s'il y a quelqu'un. */
+	public Optional<UUID> maker(UUID id) {
+		return Optional.ofNullable(makers.get(id));
+	}
+
+	/** Cet artisan se met à cette commande (si elle est encore en cours). */
+	public void claim(UUID id, UUID maker) {
+		if (pending.stream().anyMatch(o -> o.id().equals(id))) {
+			makers.put(id, maker);
+		}
+	}
+
+	/** Cet artisan laisse cette commande (s'il la faisait). */
+	public void release(UUID id, UUID maker) {
+		makers.remove(id, maker);
 	}
 
 	/** Les commandes en cours de ce joueur, de la plus ancienne à la plus récente. */
@@ -94,9 +120,25 @@ public final class Orders {
 		Optional<Order> order = pending.stream().filter(o -> o.id().equals(id)).findFirst();
 		order.ifPresent(o -> {
 			pending.remove(o);
-			pickups.computeIfAbsent(o.player(), p -> new LinkedHashMap<>()).merge(o.item(), o.count(), Integer::sum);
+			makers.remove(id);
+			hold(o.player(), o.item(), o.count());
 		});
 		return order;
+	}
+
+	/** Ces objets attendent ce joueur. */
+	public void hold(UUID player, Item item, int count) {
+		pickups.computeIfAbsent(player, p -> new LinkedHashMap<>()).merge(item, count, Integer::sum);
+	}
+
+	/**
+	 * Le joueur n'est plus de la ville : ses commandes en cours tombent, et l'on rend ce qui l'attendait
+	 * (à verser au grenier).
+	 */
+	public Map<Item, Integer> forget(UUID player) {
+		pending.stream().filter(o -> o.player().equals(player)).forEach(o -> makers.remove(o.id()));
+		pending.removeIf(o -> o.player().equals(player));
+		return withdraw(player);
 	}
 
 	/** Ce qui attend ce joueur : combien de chaque objet. */

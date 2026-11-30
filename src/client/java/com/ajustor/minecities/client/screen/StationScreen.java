@@ -240,16 +240,19 @@ public class StationScreen extends Screen {
 		y = workersTop();
 		for (StationSnapshot.Worker worker : station.workers().stream().limit(MAX_WORKERS).toList()) {
 			graphics.text(font, Component.literal(worker.name()), left + 12, y, INK, false);
-			// Son rang (MC-83), après ce qu'il fait.
-			if (!worker.rank().isEmpty()) {
-				graphics.text(font, Component.translatable("experience.minecities." + worker.rank()), left + 196, y,
-						FADED, false);
-			}
 			graphics.text(font, Component.translatable("screen.minecities.station.worker." + worker.state()),
 					left + 120, y, worker.state().equals("working") ? GOOD : ACCENT, false);
+			// En dessous : son rang (MC-83), puis ce qui lui manque ; la ligne du haut s'arrête aux boutons.
 			int needY = y + 10;
+			int needX = left + 20;
+			if (!worker.rank().isEmpty()) {
+				Component rank = Component.translatable("experience.minecities." + worker.rank());
+				graphics.text(font, rank, needX, needY, FADED, false);
+				needX += font.width(rank) + 6;
+			}
+			int x = needX;
 			worker.need().ifPresent(need -> graphics.text(font, Component.literal("« ").append(need).append(" »"),
-					left + 20, needY, BAD, false));
+					x, needY, BAD, false));
 			y += ROW;
 		}
 		if (!station.mine().isEmpty()) {

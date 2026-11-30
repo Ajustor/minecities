@@ -19,7 +19,6 @@ import com.ajustor.minecities.town.Membership;
 import com.ajustor.minecities.town.Resident;
 import com.ajustor.minecities.town.Town;
 import com.ajustor.minecities.town.TownService;
-import com.ajustor.minecities.town.TownTier;
 import com.ajustor.minecities.town.Towns;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -137,7 +136,6 @@ public final class TownNetwork {
 		}
 		long employed = residents.values().stream().filter(r -> r.job().isPresent()).count();
 		int meals = TownService.granary(level, town).map(TownService::countMeals).orElse(0);
-		TownTier next = town.tier().next();
 		long now = level.getGameTime();
 		Chronicle chronicle = town.chronicle();
 		com.ajustor.minecities.town.Families.Growth growth = com.ajustor.minecities.town.Families.growth(town, now);
@@ -146,14 +144,10 @@ public final class TownNetwork {
 				chronicle.alarmed(now) || Raids.underAttack(town.id()),
 				TownService.granary(level, town).map(g -> Stock.count(g, s -> s.is(Items.EMERALD))).orElse(0),
 				chronicle.earnedToday(now), town.activeAnnexes().size(), town.tier().annexes(), town.appeal(),
-				chronicle.disaster(now).orElse(""), growth.key(), growth.days(), growth.level(), worries(level, town),
-				town.distinctJobs(), next == null ? 0 : next.minJobs(), next == null ? 0 : (int) Math.round(next.minMood() * 10),
-				next == null ? "" : next.building(), next != null && town.hasPublicBuilding(next.building()));
+				chronicle.disaster(now).orElse(""), growth.key(), growth.days(), growth.level(), worries(level, town));
 		return new TownSnapshot(town.hall(), town.name(), town.tier().translationKey(), town.population(),
 				town.citizens(), town.villagers(), town.capacity(), town.homes().size(), town.workstations(),
-				(int) employed, meals, next == null ? "" : next.translationKey(),
-				next == null ? 0 : next.minCitizens(), next == null ? 0 : next.minHouses(),
-				town.canManage(player.getUUID()), life, council(level, town, player), rows, buildings, requests,
+				(int) employed, meals, town.canManage(player.getUUID()), life, council(level, town, player), rows, buildings, requests,
 				plans(level, town), members(town, player), ballot(level, town, player), map(town), NextStep.of(level, town));
 	}
 

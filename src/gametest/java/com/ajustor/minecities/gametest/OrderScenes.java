@@ -104,6 +104,8 @@ public class OrderScenes implements Scene {
 					: "ce qui manque à la commande : " + missing;
 		}));
 
+		showStation(stage, station, "orders_1_pending");
+
 		// La pierre arrive au grenier : le maçon sert la commande, malgré les 64 du grenier.
 		stage.run(server -> {
 			if (server.overworld().getBlockEntity(HALL) instanceof TownHallBlockEntity hall) {
@@ -129,6 +131,8 @@ public class OrderScenes implements Scene {
 					: "la pierre taillée est allée au grenier";
 		}));
 
+		showStation(stage, station, "orders_2_ready");
+
 		// Le maire la retire au poste.
 		check(stage.compute(server -> {
 			ServerPlayer mayor = mayor(server);
@@ -139,6 +143,22 @@ public class OrderScenes implements Scene {
 			return mayor.getInventory().countItem(Items.STONE_BRICKS) == 1 ? null
 					: "le maire n'a pas sa pierre taillée";
 		}));
+	}
+
+	/** L'écran du poste, tel que le maire le voit (capture dans le vrai jeu seulement). */
+	private static void showStation(Stage stage, BlockPos station, String shot) {
+		StationSnapshot snapshot = stage.compute(server -> StationNetwork.snapshot(server.overworld(), station,
+				mayor(server)).orElseThrow());
+		stage.client(mc -> {
+			CityScenes.hideGui(mc, false);
+			mc.gui.setScreen(new com.ajustor.minecities.client.screen.StationScreen(snapshot));
+		});
+		stage.waitTicks(3);
+		stage.shot(shot);
+		stage.client(mc -> {
+			mc.gui.setScreen(null);
+			CityScenes.hideGui(mc, true);
+		});
 	}
 
 	private static ServerPlayer mayor(MinecraftServer server) {
