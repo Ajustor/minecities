@@ -308,7 +308,7 @@ public final class Raids {
 	}
 
 	private static void victory(ServerLevel level, Town town, Raid raid) {
-		int emeralds = raid.waves * 2;
+		int emeralds = raid.waves * 4;
 		TownService.granary(level, town).ifPresent(granary -> Stock.insert(granary, new ItemStack(Items.EMERALD, emeralds)));
 		level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.minecities.raid.victory",
 				town.name(), raid.waves, emeralds).withStyle(ChatFormatting.GREEN), false);

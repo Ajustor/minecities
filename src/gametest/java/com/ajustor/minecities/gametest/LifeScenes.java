@@ -344,7 +344,7 @@ public class LifeScenes implements Scene {
 			hall.setItem(0, new ItemStack(Items.BREAD, 32));
 			hall.setItem(1, new ItemStack(Items.COOKED_BEEF, 16));
 			hall.setItem(2, new ItemStack(Items.BAKED_POTATO, 16));
-			hall.setItem(3, new ItemStack(Items.EMERALD, 8));
+			hall.setItem(3, new ItemStack(Items.EMERALD, 12));
 		}
 		command(server, "gamemode spectator @p");
 	}

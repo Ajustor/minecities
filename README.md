@@ -66,7 +66,7 @@ version du mod, les autres mods et le temps de jeu.
      sans outil, blessé, en deuil ou en danger, il l'est moins. Il retient ses **5 derniers repas** :
      manger toujours la même chose nourrit moins et lasse, un régime varié (et un bon plat : soupe,
      ragoût, tarte, biscuits) rend heureux ; plus la ville grandit, plus on attend de variété.
-     Heureux, il travaille plus vite et peut avoir des enfants ; malheureux, il traîne ; au plus mal
+     Heureux, il travaille plus vite et peut avoir des enfants ; malheureux, il traîne ; à 2 ou moins
      pendant un jour, il quitte la ville. Une ville heureuse attire plus vite les villageois.
 6. **Des métiers** : un bâtiment déclaré qui contient un poste de travail vanilla est un atelier,
    et chaque poste emploie un citoyen. Chaque métier a aussi son **poste du mod** (établi du fermier,
@@ -125,7 +125,7 @@ version du mod, les autres mods et le temps de jeu.
    - **Pupitre → marchand** (dès la ville) : il achète, avec les émeraudes du grenier, l'outil qu'un
      travailleur réclame (houe, hache, pioche, pelle, canne, épée, arc), des flèches, du pain si le
      grenier est vide ; sinon il vend au cours des villageois ce que le grenier a en trop (au-delà de
-     32 de chaque), 32 émeraudes par jour au plus.
+     32 de chaque), 12 émeraudes par jour au plus.
    - **Four → boulanger** : pain, biscuits et tartes ; le cuisinier lui laisse alors la boulangerie et
      garde viandes, poissons, soupes et ragoûts.
    - **Haut fourneau → forgeron** (dès la ville) : il forge l'outil qu'un travailleur réclame (en fer
@@ -153,9 +153,11 @@ version du mod, les autres mods et le temps de jeu.
    - **Séchoir à peaux → tanneur** : du cuir (peaux de lapin), et des tuniques de cuir pour les gardes.
    - **Comptoir de taverne → tavernier** : il sert à boire (miel, baies, pommes, pris aux
      réserves) ; le jour où la taverne a servi, toute la ville est plus gaie. Surtout, la taverne fait
-     **grandir la ville** au-delà de cinq habitants : avec un lit libre et une ville assez heureuse, un
-     nouveau venu tous les 6 jours moins le niveau de la taverne (et moins l'attrait des monuments), au
-     moins un. Le Résumé dit quand arrive le prochain, ou ce qui l'en empêche.
+     **grandir la ville** au-delà de cinq habitants : avec un lit libre et une ville assez heureuse
+     (bonheur moyen de 5), le premier nouveau venu arrive le matin qui suit le premier service de la
+     taverne, puis un tous les 4 jours moins le niveau de la taverne, moins un jour par point d'attrait
+     des monuments (et deux de moins frontières ouvertes), au moins un : 3 jours avec une taverne de
+     niveau 1. Le Résumé dit quand arrive le prochain, ou ce qui l'en empêche.
    - **Table de forge → inventeur** : quand la ville est attaquée, il assemble devant l'hôtel de ville
      un **golem de fer** (4 blocs de fer et une citrouille sculptée, pris au grenier) ou, à défaut, un
      **golem de neige** (2 blocs de neige et une citrouille).
@@ -218,14 +220,15 @@ version du mod, les autres mods et le temps de jeu.
    un grenier où mangent les citoyens du quartier. Le **trésor** est l'émeraude du grenier. La
    **ville** ouvre aussi les **monuments** : la statue, la fontaine et le beffroi, un de chaque par
    ville, en pierre polie, quartz et or. Bâtis, ils rendent les citoyens plus heureux (+1, +2 à partir
-   de deux) et donnent de l'**attrait** à la ville (montré dans le résumé).
+   de deux) et donnent de l'**attrait** à la ville (montré dans le résumé ; statue 1, fontaine 1,
+   beffroi 2) : chaque point ôte un jour à l'attente entre deux nouveaux venus de la taverne.
 9. **Les raids** : une ville d'au moins 8 habitants attire les pillards. Au crépuscule, une fois tous
    les trois jours au plus, un raid peut partir du bord du territoire, comme un raid vanilla : une
    barre de boss, plusieurs vagues de pillards et de vindicateurs qui marchent sur l'hôtel de ville.
    Plus la ville a d'habitants et de maisons, plus il y a de vagues (jusqu'à 7) et de pillards par
    vague. Les civils se mettent à l'abri, les gardes accourent à l'hôtel de ville, les archers
    tirent de leurs tours et l'inventeur fait des golems. Les pillards qui atteignent l'hôtel de ville
-   pillent le grenier ; une victoire y dépose des émeraudes, et la ville fait la fête.
+   pillent le grenier ; une victoire y dépose 4 émeraudes par vague, et la ville fait la fête.
 10. **La cloche d'alarme** : sonner une cloche sur le territoire donne l'alerte pour deux minutes :
    les civils rentrent chez eux, les gardes accourent, l'inventeur fait ses golems, et les monstres
    alentour luisent. Sonnée à nouveau, elle lève l'alerte.
@@ -236,16 +239,22 @@ version du mod, les autres mods et le temps de jeu.
    secousses qui font tomber des blocs et blessent. Le feu et les secousses peuvent tuer. Chaque
    catastrophe est annoncée et se voit dans le résumé ; au plus une par ville tous les dix jours.
 11. **Les fêtes** : le maire offre une fête (`/ville festival` ou le bouton de l'écran) contre
-   4 émeraudes du grenier, une tous les trois jours au plus. Les citoyens dansent devant l'hôtel de
+   8 émeraudes du grenier, une tous les trois jours au plus. Les citoyens dansent devant l'hôtel de
    ville sous les feux d'artifice, et sont plus heureux pendant un jour.
-12. **Les décrets** (onglet Mairie, ou `/ville decree <décret>`) : le **rationnement** (on mange moins,
-   le moral baisse), les **heures supplémentaires** (on travaille de l'aube à la nuit, le moral baisse),
-   le **jour férié** (personne ne travaille, le moral monte).
-   **L'impôt**, juste en dessous : un taux (aucun, bas, normal, élevé) que chaque adulte verse chaque
-   matin dans la **boîte à impôts** ; plus il est haut, plus la ville grogne. Les gardes et les archers
-   sont payés chaque matin sur le grenier (une émeraude chacun) : au maire d'y porter l'argent de la
-   boîte, sinon ils traînent. Les chantiers coûtent aussi des émeraudes à partir du niveau 2 (4, 12,
-   32). Le bilan du jour s'affiche dans l'onglet Mairie (réglage `budget` dans `config/minecities.json`).
+12. **Les décrets** (dès la ville, onglet Mairie, ou `/ville decree <décret>`) : le **rationnement** (on
+   mange moins, le moral baisse), les **heures supplémentaires** (on travaille de l'aube à la nuit, le
+   moral baisse), le **jour férié** (personne ne travaille, le moral monte), le **couvre-feu** (tout le
+   monde rentre dès la fin d'après-midi, sauf les défenseurs : moins de pertes la nuit, le moral
+   baisse), les **frontières ouvertes** (la taverne attire un nouveau venu deux jours plus tôt, au moins
+   un jour d'écart, mais il faut un bonheur moyen de 7 au lieu de 5).
+   **L'impôt**, juste en dessous : un taux que chaque adulte verse chaque matin dans la **boîte à
+   impôts** : aucun (0), bas (1 émeraude, −1 au moral), normal (2, −2), élevé (3, −3). Tout impôt pèse :
+   une ville qui vit de son marché peut s'en passer. Les gardes et les archers sont payés chaque matin
+   (une émeraude chacun), pris dans la boîte puis, si elle est vide, au grenier ; impayés, ils traînent.
+   Les chantiers coûtent aussi des émeraudes à partir du niveau 2 (8, 32, 96), pris au grenier : au
+   maire d'y porter ce qui reste dans la boîte. Le bilan du jour s'affiche dans l'onglet Mairie
+   (réglage `budget` dans `config/minecities.json`). Pour une ville d'une quinzaine d'habitants à
+   l'impôt bas avec un marchand, comptez 15 à 25 émeraudes par jour, salaires payés.
    **La spécialité** (dès la ville, en bas de l'onglet Mairie, ou `/ville specialty <spécialité>`) : ce
    en quoi la ville excelle. **Agricole** (fermier, éleveur, pêcheur, cuisinier, boulanger, apiculteur),
    **minière** (mineur, forgeron, maçon, joaillier, verrier) ou **artisanale** (bûcheron, charpentier,
@@ -262,9 +271,9 @@ version du mod, les autres mods et le temps de jeu.
 | Palier | Population (citoyens + villageois) | Maisons | Bonheur moyen | Métiers différents | Bâtiment public | Rayon du territoire |
 |---|---|---|---|---|---|---|
 | Village | 0 | 0 | — | — | — | 48 |
-| Ville | 10 | 4 | 3 | 5 | une taverne | 80 |
-| Grande ville | 30 | 12 | 5 | 10 | un monument | 128 |
-| Mégalopole | 75 | 30 | 6 | 16 | une bibliothèque | 224 |
+| Ville | 10 | 4 | 5 | 5 | une taverne | 80 |
+| Grande ville | 30 | 12 | 6 | 10 | un monument | 128 |
+| Mégalopole | 75 | 30 | 7 | 16 | une bibliothèque | 224 |
 
 Une ville qui ne remplit plus les conditions de son palier redescend (un point de bonheur de marge) ;
 tant qu'elle n'a pas monté, elle n'accueille plus de nouveaux venus au-delà de la population du palier
@@ -272,16 +281,18 @@ suivant.
 
 ### Configuration
 
-`config/minecities.json`, créé au premier lancement (une clé absente reprend sa valeur par défaut) :
+`config/minecities.json`, créé au premier lancement (une clé absente reprend sa valeur par défaut ; un
+fichier écrit par une version d'avant l'équilibrage garde ses anciennes valeurs, `festival_cost` 4 et
+`market_daily_earnings` 32 : retirez ces clés pour prendre les nouvelles) :
 
 | Réglage | Défaut | Effet |
 |---|---|---|
 | `newcomer_minimum`, `newcomer_delay` | 5, 400 | sous ce nombre d'habitants, un nouveau venu tous les tant de ticks |
 | `hunger_day_ticks` | 24000 | la faim se vide en tant de ticks |
-| `miserable_citizens_leave` | vrai | les citoyens au plus mal pendant un jour s'en vont |
+| `miserable_citizens_leave` | vrai | les citoyens à 2 de bonheur ou moins pendant un jour s'en vont |
 | `raids`, `raid_min_population`, `raid_odds`, `raid_spacing_days` | vrai, 8, 3, 3 | les raids de pillards |
-| `festival_cost` | 4 | le prix d'une fête, en émeraudes |
-| `market_reserve`, `market_daily_earnings` | 32, 32 | ce que le grenier garde, ce qu'un marchand gagne par jour |
+| `festival_cost` | 8 | le prix d'une fête, en émeraudes |
+| `market_reserve`, `market_daily_earnings` | 32, 12 | ce que le grenier garde, ce qu'un marchand gagne par jour |
 | `protect_buildings` | faux | dans les villes fondées avant les rangs, seuls le maire et ses adjoints (et les opérateurs) cassent les blocs des bâtiments déclarés ; les villes nouvelles règlent ce droit par rang |
 | `term_days`, `candidacy_days`, `voting_days`, `election_spacing_days` | 7, 1, 1, 3 | le mandat du maire (0 : pas d'élection d'office), les candidatures, le vote, l'écart entre deux élections |
 | `disasters`, `disaster_spacing_days` | vrai, 10 | les catastrophes (incendie, disette, séisme), et le délai minimal entre deux dans une ville (le double pour le séisme) |
@@ -359,8 +370,8 @@ entre les ex æquo. Seul joueur de sa ville, ou sans adversaire, le maire est r�
 | `build confirm` | maire, adjoints | commande le chantier proposé |
 | `build cancel` | maire, adjoints | abandonne le chantier proposé, sinon annule le chantier en cours |
 | `upgrade` | maire, adjoints | agrandit le bâtiment où l'on se trouve |
-| `festival` | maire, adjoints | offre une fête (4 émeraudes du grenier) |
-| `decree <décret>` | maire, adjoints | prend ou lève un décret (`rationing`, `overtime`, `holiday`) |
+| `festival` | maire, adjoints | offre une fête (8 émeraudes du grenier) |
+| `decree <décret>` | maire, adjoints | prend ou lève un décret (`rationing`, `overtime`, `holiday`, `curfew`, `open_borders`) |
 | `specialty <spécialité>` | maire, adjoints | choisit la spécialité de la ville (`none`, `farming`, `mining`, `crafts`, `trade`), une fois par semaine |
 | `trade [ville]` | maire, adjoints | les accords de commerce ; signe ou rompt celui avec cette ville |
 | `guide` | tous | donne le guide de la ville |

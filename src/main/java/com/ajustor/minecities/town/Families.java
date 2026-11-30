@@ -97,7 +97,27 @@ public final class Families {
 	public record Growth(String key, int days, int level) {
 	}
 
+	/** Sans l'heure du jour (le matin pris au temps de jeu) : pour ce qui ne lit que la clé. */
 	public static Growth growth(Town town, long now) {
+		return growth(town, now, now);
+	}
+
+	/** Le délai de base entre deux arrivants de la taverne, en jours, avant son niveau et l'attrait. */
+	public static final int TAVERN_SPACING = 4;
+
+	/**
+	 * Les jours entre deux arrivants de la taverne : 4, moins son niveau, moins un par point d'attrait des
+	 * monuments, moins deux frontières ouvertes ; au moins un.
+	 */
+	public static int spacingDays(int tavernLevel, int appeal, boolean open) {
+		return Math.max(1, TAVERN_SPACING - tavernLevel - appeal - (open ? 2 : 0));
+	}
+
+	/**
+	 * @param clock l'heure du monde ({@code getOverworldClockTime}) au même instant que {@code now} : le
+	 *              premier arrivant de la taverne vient au matin.
+	 */
+	public static Growth growth(Town town, long now, long clock) {
 		int min = minimum();
 		if (town.citizens() < min) {
 			return new Growth("newcomers", min, 0);
@@ -124,17 +144,26 @@ public final class Families {
 		if (town.averageMood().filter(m -> m < wanted).isPresent()) {
 			return new Growth("unhappy", 0, level);
 		}
-		long spacing = Math.max(1, 6 - level - town.appeal() / 10 - (open ? 2 : 0)) * 24000L;
-		long left = Math.max(0, town.lastArrival() + spacing - now);
+		long spacing = spacingDays(level, town.appeal(), open) * 24000L;
+		long due = town.lastArrival() + spacing;
+		// Le premier arrivant de la taverne (la ville n'a encore que ses premiers habitants) vient le matin
+		// qui suit son premier service, sans attendre tout le délai.
+		long served = town.chronicle().servedAt();
+		if (served >= 0 && town.residents().size() <= min) {
+			long morning = now - Math.floorMod(clock, 24000L);
+			due = Math.min(due, served < morning ? now : morning + 24000L);
+		}
+		long left = Math.max(0, due - now);
 		return new Growth("tavern", (int) ((left + 23999) / 24000), level);
 	}
 
 	/**
 	 * La taverne attire un nouveau venu : avec un tavernier, un lit libre et une ville assez heureuse,
-	 * un tous les {@code 6 - niveau de la taverne - attrait / 10} jours (au moins un). Vrai s'il en est venu un.
+	 * un tous les {@code 4 - niveau de la taverne - attrait} jours (au moins un), le premier dès le matin
+	 * qui suit son premier service. Vrai s'il en est venu un.
 	 */
 	public static boolean attract(ServerLevel level, Town town, long now) {
-		Growth growth = growth(town, now);
+		Growth growth = growth(town, now, level.getOverworldClockTime() + now - level.getGameTime());
 		if (!growth.key().equals("tavern") || growth.days() > 0) {
 			return false;
 		}

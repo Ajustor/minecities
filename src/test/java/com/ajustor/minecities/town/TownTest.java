@@ -171,10 +171,10 @@ class TownTest {
 		assertEquals(TownTier.VILLAGE, town.updateTier().orElseThrow());
 		assertEquals(TownTier.TOWN, town.tier());
 		assertEquals(TownTier.TOWN.radius(), town.radius());
-		// Un peu moins heureuse, elle garde son palier ; vraiment malheureuse, elle redescend.
-		town.residents().keySet().forEach(id -> town.setMood(id, 2));
+		// Un peu moins heureuse, elle garde son palier ; malheureuse, elle redescend.
+		town.residents().keySet().forEach(id -> town.setMood(id, 4));
 		assertTrue(town.updateTier().isEmpty());
-		town.residents().keySet().forEach(id -> town.setMood(id, 1));
+		town.residents().keySet().forEach(id -> town.setMood(id, 3));
 		assertEquals(TownTier.TOWN, town.updateTier().orElseThrow());
 		assertEquals(TownTier.VILLAGE, town.tier());
 	}
@@ -188,10 +188,10 @@ class TownTest {
 			town.welcome(id, "C" + i, 0);
 			ids.add(id);
 		}
-		ids.forEach(id -> town.setMood(id, 3));
-		town.setMood(ids.getFirst(), 2);
-		// 2,96 s'affiche 3,0 : c'est rempli, pas « ✘ 3.0 / 3.0 ».
-		assertEquals(new TownTier.Condition("mood", 30, 30, true), TownTier.TOWN.conditions(town).get(2));
+		ids.forEach(id -> town.setMood(id, 5));
+		town.setMood(ids.getFirst(), 4);
+		// 4,96 s'affiche 5,0 : c'est rempli, pas « ✘ 5.0 / 5.0 ».
+		assertEquals(new TownTier.Condition("mood", 50, 50, true), TownTier.TOWN.conditions(town).get(2));
 	}
 
 	@Test
@@ -208,7 +208,7 @@ class TownTest {
 		assertEquals(2, TownTier.VILLAGE.conditions(town).size());
 		// Pour la ville : assez d'habitants, mais pas le reste ; le bonheur est en dixièmes.
 		assertEquals(List.of(new TownTier.Condition("population", 10, 10, true),
-				new TownTier.Condition("houses", 3, 4, false), new TownTier.Condition("mood", 0, 30, false),
+				new TownTier.Condition("houses", 3, 4, false), new TownTier.Condition("mood", 0, 50, false),
 				new TownTier.Condition("jobs", 0, 5, false), new TownTier.Condition("building", 0, 1, false)),
 				TownTier.TOWN.conditions(town));
 		assertFalse(TownTier.TOWN.reachedBy(town));
@@ -221,7 +221,7 @@ class TownTest {
 		}
 		town.putHouse(new House(workshop, List.of(workshop.south()), List.of(), stations, 30));
 		town.assignJobs();
-		town.residents().keySet().forEach(id -> town.setMood(id, 3));
+		town.residents().keySet().forEach(id -> town.setMood(id, 5));
 		// Tout y est, juste au seuil : les conditions et reachedBy disent la même chose.
 		assertTrue(TownTier.TOWN.conditions(town).stream().allMatch(TownTier.Condition::met));
 		assertTrue(TownTier.TOWN.reachedBy(town));
@@ -229,7 +229,62 @@ class TownTest {
 		// Une fois ville, elle garde son palier avec un point de bonheur de marge.
 		town.updateTier();
 		assertEquals(TownTier.TOWN, town.tier());
-		assertEquals(new TownTier.Condition("mood", 30, 20, true), TownTier.TOWN.conditions(town).get(2));
+		assertEquals(new TownTier.Condition("mood", 50, 40, true), TownTier.TOWN.conditions(town).get(2));
+	}
+
+	@Test
+	void tiersAskForMoreAndMoreHappiness() {
+		assertEquals(5, TownTier.TOWN.minMood());
+		assertEquals(6, TownTier.CITY.minMood());
+		assertEquals(7, TownTier.MEGALOPOLIS.minMood());
+	}
+
+	@Test
+	void theTavernSpacingShrinksWithLevelAppealAndOpenBorders() {
+		assertEquals(3, Families.spacingDays(1, 0, false));
+		// Chaque point d'attrait des monuments ôte un jour : la statue (1), puis les trois (4).
+		assertEquals(2, Families.spacingDays(1, 1, false));
+		assertEquals(1, Families.spacingDays(1, 4, false));
+		assertEquals(2, Families.spacingDays(2, 0, false));
+		assertEquals(1, Families.spacingDays(5, 0, false));
+		assertEquals(1, Families.spacingDays(1, 0, true));
+		assertEquals(2, Families.spacingDays(0, 0, true));
+	}
+
+	@Test
+	void theTavernsFirstNewcomerComesTheNextMorning() {
+		Families.setMinimum(2);
+		try {
+			Town town = town();
+			BlockPos home = new BlockPos(0, 64, 20);
+			town.putHouse(new House(home, List.of(home.east(), home.east(2), home.east(3), home.east(4)), List.of(),
+					30));
+			BlockPos tavern = new BlockPos(0, 64, 40);
+			town.putHouse(new House(tavern, List.of(), List.of(), List.of(new House.Workstation(tavern.east(),
+					Job.TAVERNER)), 30));
+			town.welcome(UUID.randomUUID(), "A", 0);
+			town.welcome(UUID.randomUUID(), "B", 0);
+			town.assignJobs();
+			town.residents().keySet().forEach(id -> town.setMood(id, 7));
+			// La taverne n'a pas encore servi : le délai ordinaire, 4 jours moins son niveau (1).
+			assertEquals(new Families.Growth("tavern", 3, 1), Families.growth(town, 1000, 1000));
+			// Elle sert : le premier arrivant vient au matin suivant…
+			town.chronicle().served(1000);
+			assertEquals(1, Families.growth(town, 2000, 2000).days());
+			assertEquals(0, Families.growth(town, 24000, 24000).days());
+			// … même si l'heure du monde n'est pas le temps de jeu (une nuit dormie).
+			assertEquals(0, Families.growth(town, 13000, 24000).days());
+			// Les suivants attendent le délai ordinaire.
+			town.welcome(UUID.randomUUID(), "C", 24000);
+			town.residents().keySet().forEach(id -> town.setMood(id, 7));
+			assertEquals(new Families.Growth("tavern", 3, 1), Families.growth(town, 24000, 24000));
+			// Frontières ouvertes : deux jours de moins, au moins un.
+			town.toggle(Decree.OPEN_BORDERS);
+			town.residents().keySet().forEach(id -> town.setMood(id, 8));
+			assertEquals(1, Families.growth(town, 24000, 24000).days());
+		} finally {
+			Families.setMinimum(-1);
+		}
 	}
 
 	@Test

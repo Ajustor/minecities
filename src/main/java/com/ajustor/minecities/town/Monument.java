@@ -8,7 +8,7 @@ import java.util.Optional;
 /**
  * Les monuments (MC-11) : la statue, la fontaine et le beffroi, ouverts à la mégalopole, un de chaque
  * par ville. Bâtis, ils rendent les citoyens plus heureux ({@link #MOOD_CAP} au plus) et donnent de
- * l'attrait à la ville : de quoi faire venir du monde, quand une taverne (ou autre chose) s'en servira.
+ * l'attrait à la ville : chaque point ôte un jour entre deux arrivants de la taverne.
  */
 public enum Monument {
 	STATUE(1), FOUNTAIN(1), BELFRY(2);

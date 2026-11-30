@@ -11,9 +11,9 @@ import java.util.List;
  */
 public enum TownTier {
 	VILLAGE("village", 0, 0, 48, 0, 0, ""),
-	TOWN("town", 10, 4, 80, 3, 5, "tavern"),
-	CITY("city", 30, 12, 128, 5, 10, "monument"),
-	MEGALOPOLIS("megalopolis", 75, 30, 224, 6, 16, "library");
+	TOWN("town", 10, 4, 80, 5, 5, "tavern"),
+	CITY("city", 30, 12, 128, 6, 10, "monument"),
+	MEGALOPOLIS("megalopolis", 75, 30, 224, 7, 16, "library");
 
 	/** Une ville qui a déjà son palier le garde avec un point de bonheur de moins : pas de va-et-vient. */
 	public static final double MOOD_MARGIN = 1;

@@ -50,13 +50,13 @@ public final class McConfig {
 	public boolean budget = true;
 	/** Ce que coûte une fête, en émeraudes. */
 	@SerializedName("festival_cost")
-	public int festivalCost = 4;
+	public int festivalCost = 8;
 	/** Ce que le grenier garde de chaque marchandise avant que le marchand ne vende. */
 	@SerializedName("market_reserve")
 	public int marketReserve = 32;
 	/** Ce qu'un marchand gagne au plus par jour, en émeraudes. */
 	@SerializedName("market_daily_earnings")
-	public int marketDailyEarnings = 32;
+	public int marketDailyEarnings = 12;
 	/**
 	 * Pour les villes fondées avant les rangs d'habitants : leurs bâtiments déclarés sont-ils protégés
 	 * (seuls le maire et ses adjoints y cassent des blocs et les plaques) ? Désactivé par défaut, comme

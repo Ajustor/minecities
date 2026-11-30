@@ -45,7 +45,7 @@ your other mods and your playtime.
    **Happiness** (0–10) depends on food, housing, work, family, health and safety. Citizens remember
    their **last 5 meals**: the same food over and over feeds less and bores them, a varied diet (and
    fine dishes) makes them happy, and bigger towns expect more variety. Happy citizens work faster and
-   can have children; miserable ones leave after a day.
+   can have children; those at 2 or less for a whole day leave.
 5. **Jobs**: a vanilla workstation in a declared building creates a job. Every job also has its
    **mod station** (farmer's bench, builder's bench, merchant's counter…) that works like the
    vanilla block: craft it from a crafting table and an item of the trade, and right-click it for
@@ -85,7 +85,7 @@ your other mods and your playtime.
      Hand it over with a right click: they take it, are happy for a day and give you one to three
      emeralds from the granary if there are any. A forgotten wish fades after three days.
    - **Lectern → merchant** (from Town on): buys the tools workers ask for, arrows, or bread with
-     the granary's emeralds; otherwise sells the granary's surplus at villager rates (32 emeralds a
+     the granary's emeralds; otherwise sells the granary's surplus at villager rates (12 emeralds a
      day at most).
    - **Furnace → baker**: bread, cookies and pies (the cook then keeps meat, fish, soups, stews).
    - **Blast furnace → smith** (from Town on): forges the tools workers ask for (iron, or stone), iron
@@ -107,9 +107,11 @@ your other mods and your playtime.
    - **Tanning rack → tanner**: leather from rabbit hides, leather tunics for guards.
    - **Tavern counter → innkeeper**: serves drinks (honey, berries, apples from the
      stores); on days the tavern served, the whole town is merrier. Above all, the tavern makes the town
-     **grow** past five residents: with a free bed and a happy enough town, one newcomer every 6 days
-     minus the tavern's level (and minus the monuments' appeal), at least one. The Summary tells when the
-     next one arrives, or what stops them.
+     **grow** past five residents: with a free bed and a happy enough town (average happiness 5), the
+     first newcomer arrives the morning after the tavern first serves, then one every 4 days minus the
+     tavern's level, minus a day per point of monument appeal (and two less with open borders), at
+     least one: 3 days with a level-1 tavern. The Summary tells when the next one arrives, or what
+     stops them.
    - **Smithing table → inventor**: when the town is attacked, builds an **iron golem** (4 iron
      blocks, a carved pumpkin) or a **snow golem** (2 snow blocks, a pumpkin) in front of the hall.
    **Orders**: at a craftsman's workstation (jeweler, mason, glassblower, weaver, librarian, tanner,
@@ -141,8 +143,8 @@ your other mods and your playtime.
    emeralds go to the granary, everything else to the warehouse. Without couriers everyone walks there;
    with couriers, workers leave their output in their workshop and couriers do the trips. The smith
    also makes shears and iron blocks, the glassblower bottles, the archer fletches arrows.
-7. **Grow**: village → town (10 inhabitants, 4 houses, happiness 3, 5 different jobs, a tavern) →
-   city (30, 12, 5, 10, a monument) → megalopolis (75, 30, 6, 16, a library). A town that no longer
+7. **Grow**: village → town (10 inhabitants, 4 houses, happiness 5, 5 different jobs, a tavern) →
+   city (30, 12, 6, 10, a monument) → megalopolis (75, 30, 7, 16, a library). A town that no longer
    meets its tier's conditions goes back down, and takes no more newcomers past the next tier's
    population until it climbs.
    Each tier unlocks things (the market at Town); a City can place 2 **town hall annexes** (4 for a
@@ -150,12 +152,13 @@ your other mods and your playtime.
    **treasury** is the emeralds in the granary. The **town** also unlocks **monuments**: the
    statue, the fountain and the belfry, one of each per town, in polished stone, quartz and gold.
    Once built they make citizens happier (+1, +2 from two on) and give the town **appeal** (shown in
-   the summary).
+   the summary; statue 1, fountain 1, belfry 2): each point takes a day off the wait between two tavern
+   newcomers.
 8. **Raids**: towns of 8 inhabitants or more attract pillagers. At dusk, at most every three days,
    a raid may come from the edge of the territory, vanilla style: boss bar, waves of pillagers and
    vindicators marching on the town hall, more waves (up to 7) for bigger towns. Civilians take
    shelter, guards rally at the hall, archers shoot from their towers, the inventor builds golems.
-   Raiders reaching the hall loot the granary; a victory leaves emeralds in it and starts a festival.
+   Raiders reaching the hall loot the granary; a victory leaves 4 emeralds per wave in it and starts a festival.
 9. **Alarm bell**: ringing a bell in the territory raises the alarm for two minutes (civilians take
    shelter, guards rally, nearby monsters glow); ringing it again ends it. **Disasters**, rare and
    optional (`disasters`): in a thunderstorm, from Town tier, lightning can set a building's roof on
@@ -163,14 +166,19 @@ your other mods and your playtime.
    harvest for a day. An **earthquake** hits every town at once: ten seconds of tremors that knock
    blocks down and hurt. Fire and tremors can kill. Each disaster is announced and shown in the
    summary; at most one per town every ten days (`disaster_spacing_days`).
-10. **Festivals**: the mayor holds one (`/town festival` or the screen button) for 4 emeralds, at
+10. **Festivals**: the mayor holds one (`/town festival` or the screen button) for 8 emeralds, at
    most every three days: citizens dance under fireworks and stay happier for a day.
-11. **Decrees** (Council tab or `/town decree`): rationing, overtime, holiday, each with its effect on
-   food, work and mood. **Taxes**, right below: a rate (none, low, normal, high) every adult pays each
-   morning into the **tax box**; the higher, the grumpier the town. Guards and archers are paid every
-   morning from the granary (one emerald each): the mayor carries the money there from the box, or they
-   drag their feet. Construction also costs emeralds from level 2 (4, 12, 32). The day's budget shows in
-   the Council tab (`budget` setting in `config/minecities.json`).
+11. **Decrees** (from Town tier, Council tab or `/town decree`): **rationing** (eat less, mood drops),
+   **overtime** (work from dawn to dusk, mood drops), **holiday** (nobody works, mood rises), **curfew**
+   (everyone but defenders goes home in late afternoon: fewer losses at night, mood drops), **open
+   borders** (the tavern draws a newcomer two days sooner, at least a day apart, but needs average
+   happiness 7 instead of 5). **Taxes**, right below: a rate every adult pays each morning into the
+   **tax box**: none (0), low (1 emerald, −1 mood), normal (2, −2), high (3, −3). Every tax weighs, so a
+   town living off its market can do without. Guards and archers are paid every morning (one emerald
+   each), from the box first, then from the granary; unpaid, they drag their feet. Construction also
+   costs emeralds from level 2 (8, 32, 96), taken from the granary: the mayor carries what the box has
+   left there. The day's budget shows in the Council tab (`budget` setting in `config/minecities.json`).
+   A town of about fifteen with low taxes and a merchant makes 15 to 25 emeralds a day, wages paid.
    **Specialty** (from the town tier, at the bottom of the Council tab, or `/town specialty <specialty>`):
    what the town is good at. **Farming** (farmer, breeder, fisherman, cook, baker, beekeeper), **mining**
    (miner, smith, mason, jeweler, glassblower) or **crafts** (lumberjack, carpenter, weaver, tanner,
@@ -184,7 +192,8 @@ your other mods and your playtime.
 
 ## Configuration
 
-`config/minecities.json` is created on first launch: newcomers (`newcomer_minimum`, `newcomer_delay`),
+`config/minecities.json` is created on first launch (a file written before the rebalance keeps its old
+`festival_cost` 4 and `market_daily_earnings` 32: remove those keys to get the new 8 and 12): newcomers (`newcomer_minimum`, `newcomer_delay`),
 hunger (`hunger_day_ticks`), departures (`miserable_citizens_leave`), raids (`raids`,
 `raid_min_population`, `raid_odds`, `raid_spacing_days`), `festival_cost`, the market
 (`market_reserve`, `market_daily_earnings`), `protect_buildings` (off by default; for towns founded
