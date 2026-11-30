@@ -48,6 +48,9 @@ public class TownHallScreen extends Screen {
 	private static final int GOOD = 0xFF2E7D32;
 	private static final int BAD = 0xFFB0201A;
 	private static final int ACCENT = 0xFF8A5A1E;
+	/** Le signe ♀ ou ♂ après le nom d'un citoyen. */
+	private static final int FEMALE = 0xFFB0407A;
+	private static final int MALE = 0xFF3A62A8;
 	private static final int FESTIVE = 0xFF9C27B0;
 
 	public enum Tab { SUMMARY, CITIZENS, BUILDINGS, REGISTRY, COUNCIL, RESIDENTS, ELECTION, PLANS }
@@ -605,6 +608,9 @@ public class TownHallScreen extends Screen {
 			Component name = row.child() ? Component.translatable("screen.minecities.child", row.name())
 					: Component.literal(row.name());
 			graphics.text(font, name, left + 14, y, INK, false);
+			// Femme ou homme, discrètement, après le nom.
+			graphics.text(font, Component.literal(row.female() ? "♀" : "♂"), left + 17 + font.width(name), y,
+					row.female() ? FEMALE : MALE, false);
 			Component job = row.job().isEmpty() ? Component.translatable(row.child() ? "screen.minecities.too_young"
 					: "citizen.minecities.jobless") : Component.translatable(row.job());
 			graphics.text(font, job, left + 140, y, FADED, false);

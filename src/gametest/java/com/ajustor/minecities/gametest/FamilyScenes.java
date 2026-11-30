@@ -8,6 +8,9 @@ import com.ajustor.minecities.network.TownNetwork;
 import com.ajustor.minecities.network.TownSnapshot;
 import com.ajustor.minecities.registry.McItems;
 import com.ajustor.minecities.town.Families;
+import com.ajustor.minecities.town.Gender;
+import com.ajustor.minecities.town.Job;
+import com.ajustor.minecities.town.Names;
 import com.ajustor.minecities.town.MarriageRequest;
 import com.ajustor.minecities.town.Resident;
 import com.ajustor.minecities.town.Town;
@@ -81,9 +84,18 @@ public class FamilyScenes implements Scene {
 			List<UUID> ids = town.residents().entrySet().stream()
 					.filter(e -> e.getValue().home().filter(BIG_PLAQUE::equals).isPresent())
 					.map(java.util.Map.Entry::getKey).sorted().toList();
-			town.addAffinity(ids.get(0), ids.get(1), 100);
-			town.askToMarry(ids.get(0), ids.get(1), server.overworld().getGameTime()).orElseThrow();
-			return new UUID[]{ids.get(0), ids.get(1)};
+			// Une femme et un homme (seuls ils ont des enfants) : la première est la future mère. Le
+			// tirage n'en a pas forcément logé un de chaque ici : la scène le décide alors.
+			UUID mother = ids.stream().filter(id -> town.resident(id).orElseThrow().gender().isFemale())
+					.findFirst().orElse(ids.get(0));
+			UUID father = ids.stream().filter(id -> !id.equals(mother)
+					&& !town.resident(id).orElseThrow().gender().isFemale()).findFirst()
+					.orElse(ids.stream().filter(id -> !id.equals(mother)).findFirst().orElseThrow());
+			gender(server, town, mother, Gender.FEMALE);
+			gender(server, town, father, Gender.MALE);
+			town.addAffinity(mother, father, 100);
+			town.askToMarry(mother, father, server.overworld().getGameTime()).orElseThrow();
+			return new UUID[]{mother, father};
 		});
 
 		// L'écran de l'hôtel de ville, onglet par onglet.
@@ -173,6 +185,8 @@ public class FamilyScenes implements Scene {
 
 		// La future mère (à gauche) et son époux (à droite, pour comparer), figés, de près : de profil
 		// (tournés vers la gauche de l'image), puis de trois quarts face.
+		// En grand, pour juger la silhouette et le ventre.
+		stage.resize(1600, 900);
 		for (float yaw : new float[]{90, 45}) {
 			stage.run(server -> {
 				pose(server, couple[0], 0, -4.5, yaw);
@@ -182,6 +196,8 @@ public class FamilyScenes implements Scene {
 			stage.waitTicks(30);
 			stage.shot(yaw == 90 ? "family_3_pregnant_side" : "family_3_pregnant_front");
 		}
+		lineup(stage, couple);
+		stage.resize(854, 480);
 		stage.run(server -> {
 			for (UUID id : couple) {
 				if (server.overworld().getEntity(id) instanceof CitizenEntity c) {
@@ -233,6 +249,71 @@ public class FamilyScenes implements Scene {
 			return grown && !town(server).resident(child).orElseThrow().isChild() ? null : "l'enfant n'a pas grandi";
 		}));
 		Families.setMinimum(0);
+	}
+
+	/**
+	 * Fait de ce citoyen une femme ou un homme, si le tirage en a décidé autrement, avec un prénom qui va
+	 * avec (la ville et son entité).
+	 */
+	private static void gender(MinecraftServer server, Town town, UUID id, Gender gender) {
+		Resident r = town.resident(id).orElseThrow();
+		if (r.gender() == gender) {
+			return;
+		}
+		String name = Names.firstName(gender, new java.util.Random(id.hashCode())::nextInt) + " " + r.surname();
+		town.updateResident(id, x -> new Resident(name, x.home(), x.bed(), x.job(), x.spouse(), x.grownUpAt(),
+				x.lastBirth(), x.wish(), x.wishGranted(), x.pregnancy(), gender));
+		if (server.overworld().getEntity(id) instanceof CitizenEntity c) {
+			c.setGender(gender);
+			c.setCustomName(net.minecraft.network.chat.Component.literal(name));
+		}
+	}
+
+	/**
+	 * Trois femmes et trois hommes, figés côte à côte devant l'objectif (les femmes à gauche), un par
+	 * tenue, de face puis de trois quarts ; et la future mère, de profil, à côté. Pour vérifier que les
+	 * femmes se reconnaissent (bras fins, cheveux longs, robe) et que rien ne dépasse (chapeaux, ventre).
+	 */
+	private static void lineup(Stage stage, UUID[] couple) {
+		List<UUID> people = stage.compute(server -> {
+			ServerLevel level = server.overworld();
+			List<UUID> ids = new java.util.ArrayList<>();
+			// Des métiers à chapeau, pour voir le couvre-chef sur les deux silhouettes.
+			Job[] jobs = {Job.FARMER, null, Job.BAKER, Job.FARMER, null, Job.SMITH};
+			for (int i = 0; i < 6; i++) {
+				CitizenEntity c = com.ajustor.minecities.registry.McEntities.CITIZEN.create(level,
+						net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				Gender gender = i < 3 ? Gender.FEMALE : Gender.MALE;
+				// Comme une caravane : sans ville, ni besoins, ni IA ; le métier ne sert qu'au chapeau.
+				c.travel(net.minecraft.network.chat.Component.literal(
+						Names.firstName(gender, new java.util.Random(i)::nextInt)), jobs[i]);
+				c.setGender(gender);
+				// Une tenue sur deux de chaque genre (assez pour en voir trois différentes).
+				c.setVariant(i < 3 ? i * 2 : (i - 3) * 2 + 1);
+				c.snapTo(-2.5 + i * 1.2, Y, -5.5, 180, 0);
+				level.addFreshEntity(c);
+				ids.add(c.getUUID());
+			}
+			return ids;
+		});
+		for (float yaw : new float[]{0, 35}) {
+			stage.run(server -> {
+				for (int i = 0; i < people.size(); i++) {
+					pose(server, people.get(i), -3 + i * 1.2, -5.5, yaw);
+				}
+				pose(server, couple[0], 4.6, -5.5, 90);
+				// Le futur père, hors du cadre.
+				pose(server, couple[1], 9, -9, 0);
+			});
+			stage.look(1.1, Y + 1.3, -0.6, 1.1, Y + 0.95, -5.5);
+			stage.waitTicks(30);
+			stage.shot(yaw == 0 ? "family_5_genders_front" : "family_5_genders_three_quarter");
+		}
+		stage.run(server -> people.forEach(id -> {
+			if (server.overworld().getEntity(id) instanceof CitizenEntity c) {
+				c.discard();
+			}
+		}));
 	}
 
 	/** Le place, figé (sans IA), tourné vers {@code yaw}, pour la photo. */

@@ -22,8 +22,8 @@ import java.util.UUID;
  * La vie des familles (brief 10) : une ville ne descend pas sous {@link #MINIMUM} habitants (des
  * nouveaux venus arrivent) mais ne grandit, au-delà, que par les naissances. Les citoyens qui
  * vivent et travaillent côte à côte s'apprécient ; ceux qui s'entendent demandent au maire de les
- * marier ; un couple marié, logé ensemble, bien nourri, content de son sort, avec un lit libre chez
- * lui, peut concevoir un enfant (à midi, une chance sur trois par jour), qui naît neuf jours plus
+ * marier (deux femmes ou deux hommes aussi) ; un couple marié d'une femme et d'un homme, logé
+ * ensemble, bien nourri, content de son sort, avec un lit libre chez lui, peut concevoir un enfant (à midi, une chance sur trois par jour), qui naît neuf jours plus
  * tard et grandit en trois jours.
  */
 public final class Families {
@@ -309,15 +309,34 @@ public final class Families {
 	private enum Readiness { NOT_READY, NO_BED, READY }
 
 	/**
-	 * À midi, chaque couple qui en a les moyens tente sa chance ; celui à qui ne manque qu'un lit le dit
-	 * (le jour). La future mère est le premier des deux : le mod ne distingue pas hommes et femmes.
-	 * Les enfants attendus naissent à midi, le jour venu.
+	 * La mère et le père qu'auraient les enfants de ces deux époux : une femme et un homme. Deux femmes
+	 * ou deux hommes peuvent se marier, mais n'ont pas d'enfant (vide).
+	 */
+	public static Optional<UUID[]> parents(Town town, UUID a, UUID b) {
+		Optional<Resident> ra = town.resident(a);
+		Optional<Resident> rb = town.resident(b);
+		if (ra.isEmpty() || rb.isEmpty() || ra.get().gender() == rb.get().gender()) {
+			return Optional.empty();
+		}
+		return Optional.of(ra.get().gender().isFemale() ? new UUID[]{a, b} : new UUID[]{b, a});
+	}
+
+	/**
+	 * À midi, chaque couple d'une femme et d'un homme qui en a les moyens tente sa chance ; celui à qui
+	 * ne manque qu'un lit le dit (le jour). La femme porte l'enfant. Les enfants attendus naissent à
+	 * midi, le jour venu (une grossesse d'avant les genres garde la mère qu'elle avait).
 	 */
 	private static void births(ServerLevel level, Town town, long now) {
 		long clock = level.getOverworldClockTime();
 		boolean night = SleepInBedGoal.isNight(level);
 		for (UUID[] couple : town.couples()) {
-			Readiness ready = readiness(level, town, couple[0], couple[1], now);
+			Optional<UUID[]> parents = parents(town, couple[0], couple[1]);
+			if (parents.isEmpty()) {
+				continue;
+			}
+			UUID mother = parents.get()[0];
+			UUID father = parents.get()[1];
+			Readiness ready = readiness(level, town, mother, father, now);
 			if (ready == Readiness.NO_BED && !night) {
 				Component line = Component.translatable("speech.minecities.child_bed");
 				for (UUID id : couple) {
@@ -325,10 +344,10 @@ public final class Families {
 						parent.need("child_bed", line);
 					}
 				}
-			} else if (ready == Readiness.READY && noonRoll(clock, rolled.getOrDefault(couple[0], Long.MIN_VALUE))) {
-				rolled.put(couple[0], day(clock));
+			} else if (ready == Readiness.READY && noonRoll(clock, rolled.getOrDefault(mother, Long.MIN_VALUE))) {
+				rolled.put(mother, day(clock));
 				if (level.getRandom().nextInt(conceptionOdds) == 0) {
-					conceive(level, town, couple[0], couple[1], now);
+					conceive(level, town, mother, father, now);
 				}
 			}
 		}
@@ -372,7 +391,7 @@ public final class Families {
 		for (UUID[] couple : town.couples()) {
 			Optional<Resident> a = town.resident(couple[0]);
 			Optional<Resident> b = town.resident(couple[1]);
-			if (a.isPresent() && b.isPresent() && a.get().home().isPresent() && a.get().home().equals(b.get().home())
+			if (parents(town, couple[0], couple[1]).isPresent() && a.get().home().isPresent() && a.get().home().equals(b.get().home())
 					&& a.get().pregnancy().isEmpty() && b.get().pregnancy().isEmpty()
 					&& (a.get().lastBirth() <= 0 || now - a.get().lastBirth() >= BIRTH_SPACING)
 					&& town.mood(couple[0]).orElse(Happiness.CONTENT) >= Happiness.CONTENT
@@ -385,10 +404,17 @@ public final class Families {
 	}
 
 	/**
-	 * Ce couple attend un enfant, s'il en a les moyens (voir {@link #readiness}) : la future mère
-	 * ({@code first}) est enceinte pour {@link #PREGNANCY_DAYS} jours. Vrai si c'est fait.
+	 * Ce couple attend un enfant, s'il en a les moyens (voir {@link #readiness}) : la future mère (la
+	 * femme du couple, quel que soit l'ordre) est enceinte pour {@link #PREGNANCY_DAYS} jours. Vrai si
+	 * c'est fait ; jamais pour deux femmes ou deux hommes.
 	 */
-	public static boolean conceive(ServerLevel level, Town town, UUID first, UUID second, long now) {
+	public static boolean conceive(ServerLevel level, Town town, UUID a, UUID b, long now) {
+		Optional<UUID[]> parents = parents(town, a, b);
+		if (parents.isEmpty()) {
+			return false;
+		}
+		UUID first = parents.get()[0];
+		UUID second = parents.get()[1];
 		if (readiness(level, town, first, second, now) != Readiness.READY) {
 			return false;
 		}
@@ -422,12 +448,14 @@ public final class Families {
 		UUID second = pregnancy.father();
 		Optional<Resident> b = town.resident(second);
 		String surname = b.isPresent() && level.getRandom().nextBoolean() ? b.get().surname() : a.get().surname();
-		String name = Names.firstName(level.getRandom()::nextInt) + " " + surname;
+		// Une fille ou un garçon, une chance sur deux.
+		Gender gender = Gender.random(level.getRandom()::nextInt);
+		String name = Names.firstName(gender, level.getRandom()::nextInt) + " " + surname;
 		child.snapTo(mother.getX(), mother.getY(), mother.getZ(), mother.getYRot(), 0);
-		child.joinTown(town, name);
+		child.joinTown(town, name, gender);
 		child.setChild(true);
 		level.addFreshEntity(child);
-		town.born(child.getUUID(), name, first, second, now, now + childhood(town));
+		town.born(child.getUUID(), name, gender, first, second, now, now + childhood(town));
 		level.sendParticles(ParticleTypes.HEART, child.getX(), child.getY() + 1, child.getZ(), 8, 0.4, 0.4, 0.4, 0);
 		mother.act(com.ajustor.minecities.citizen.Action.CHEER, 60);
 		Component fatherName = Component.literal(b.map(Resident::name).orElse("?"));

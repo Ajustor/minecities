@@ -686,7 +686,12 @@ public final class Town {
 
 	/** Accueille un nouveau citoyen, et lui donne un lit s'il en reste un. */
 	public Resident welcome(UUID citizen, String name, long now) {
-		Resident resident = Resident.homeless(name);
+		return welcome(citizen, name, Names.genderOf(name), now);
+	}
+
+	/** Accueille une nouvelle citoyenne ou un nouveau citoyen. */
+	public Resident welcome(UUID citizen, String name, Gender gender, long now) {
+		Resident resident = Resident.homeless(name, gender);
 		residents.put(citizen, resident);
 		lastArrival = now;
 		return house(citizen).orElse(resident);
@@ -878,11 +883,17 @@ public final class Town {
 
 	/** Un enfant naît d'un couple : il habite la maison de ses parents, et grandit. */
 	public Resident born(UUID child, String name, UUID parentA, UUID parentB, long now, long grownUpAt) {
+		return born(child, name, Names.genderOf(name), parentA, parentB, now, grownUpAt);
+	}
+
+	/** Un enfant naît d'un couple : une fille ou un garçon. */
+	public Resident born(UUID child, String name, Gender gender, UUID parentA, UUID parentB, long now,
+			long grownUpAt) {
 		Resident a = residents.get(parentA);
-		Resident baby = Resident.child(name, grownUpAt);
+		Resident baby = Resident.child(name, gender, grownUpAt);
 		if (a != null && a.home().isPresent()) {
 			BlockPos home = a.home().get();
-			baby = freeBedIn(home).map(bed -> Resident.child(name, grownUpAt).housed(home, bed)).orElse(baby);
+			baby = freeBedIn(home).map(bed -> Resident.child(name, gender, grownUpAt).housed(home, bed)).orElse(baby);
 		}
 		residents.put(child, baby);
 		residents.computeIfPresent(parentA, (id, r) -> r.gaveBirth(now));

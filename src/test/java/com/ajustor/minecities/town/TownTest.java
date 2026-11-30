@@ -447,7 +447,7 @@ class TownTest {
 	void namesAreDrawnFromTheLists() {
 		java.util.Random random = new java.util.Random(42);
 		String town = Names.town(random::nextInt);
-		String citizen = Names.citizen(random::nextInt);
+		String citizen = Names.citizen(Gender.random(random::nextInt), random::nextInt);
 		assertFalse(town.isBlank());
 		assertEquals(2, citizen.split(" ").length);
 	}

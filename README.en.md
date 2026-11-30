@@ -34,7 +34,9 @@ your other mods and your playtime.
    green once its building is registered, red if it was refused.
    **Population**: the town gets its **five first inhabitants**; below five, newcomers arrive. Beyond,
    it only grows through **births**: citizens who live and work together grow fond of each other,
-   those who get along ask the mayor to **marry** them; married couples move in together and, well
+   those who get along ask the mayor to **marry** them. Citizens are **women** (slim arms, long hair,
+   dress) **and men** (♀/♂ in the Citizens tab); two women or two men may marry, but only a couple of
+   a woman and a man has children, and she carries them. Married couples move in together and, well
    fed, content and with a free bed at home, may conceive a **child** at noon (one chance in three a
    day). The mother-to-be is pregnant for nine days (right-click her to see how many are left); the
    child is born at noon and grows up in three days. A level-1 house only has two beds: the child

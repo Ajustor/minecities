@@ -710,11 +710,12 @@ public final class TownService {
 		if (citizen == null) {
 			return;
 		}
-		String name = Names.citizen(level.getRandom()::nextInt);
+		Gender gender = Gender.random(level.getRandom()::nextInt);
+		String name = Names.citizen(gender, level.getRandom()::nextInt);
 		citizen.snapTo(villager.getX(), villager.getY(), villager.getZ(), villager.getYRot(), villager.getXRot());
-		citizen.joinTown(town, name);
+		citizen.joinTown(town, name, gender);
 		level.addFreshEntity(citizen);
-		town.welcome(citizen.getUUID(), name, level.getGameTime());
+		town.welcome(citizen.getUUID(), name, gender, level.getGameTime());
 		villager.discard();
 		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, citizen.getX(), citizen.getY() + 1, citizen.getZ(), 12,
 				0.4, 0.6, 0.4, 0);
@@ -734,11 +735,12 @@ public final class TownService {
 		if (citizen == null) {
 			return Optional.empty();
 		}
-		String name = Names.citizen(level.getRandom()::nextInt);
+		Gender gender = Gender.random(level.getRandom()::nextInt);
+		String name = Names.citizen(gender, level.getRandom()::nextInt);
 		citizen.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, level.getRandom().nextFloat() * 360, 0);
-		citizen.joinTown(town, name);
+		citizen.joinTown(town, name, gender);
 		level.addFreshEntity(citizen);
-		town.welcome(citizen.getUUID(), name, level.getGameTime());
+		town.welcome(citizen.getUUID(), name, gender, level.getGameTime());
 		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, spot.getX() + 0.5, spot.getY() + 1, spot.getZ() + 0.5, 12,
 				0.4, 0.6, 0.4, 0);
 		notify(level.getServer(), town, Component.translatable("message.minecities.citizen.arrived", name,

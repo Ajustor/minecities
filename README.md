@@ -49,8 +49,10 @@ version du mod, les autres mods et le temps de jeu.
 4. **La population** : la ville reçoit ses **cinq premiers habitants** ; en dessous de cinq, des
    nouveaux venus arrivent. Au-delà, elle ne grandit que par les **naissances** : les citoyens qui
    vivent et travaillent ensemble s'apprécient, ceux qui s'entendent demandent au maire de les
-   **marier** (onglet Registre, ou `/ville marriages` et `/ville marry accept|refuse <n>`). Mariés, ils
-   emménagent ensemble ; bien nourris, contents, avec un lit libre chez eux, ils peuvent concevoir
+   **marier** (onglet Registre, ou `/ville marriages` et `/ville marry accept|refuse <n>`). Les citoyens
+   sont des **femmes** (bras fins, cheveux longs, robe) **et des hommes** (♀/♂ dans l'onglet Citoyens) ;
+   deux femmes ou deux hommes peuvent se marier, mais seul un couple d'une femme et d'un homme a des
+   enfants, et c'est elle qui les porte. Mariés, ils emménagent ensemble ; bien nourris, contents, avec un lit libre chez eux, ils peuvent concevoir
    un **enfant** à midi (une chance sur trois par jour). La future mère est enceinte neuf jours (un
    clic droit dit dans combien de jours) ; l'enfant naît à midi, et grandit en trois jours. Une maison
    de niveau 1 n'a que deux lits : il en faut un de plus pour l'enfant, et le couple le réclame (« Il

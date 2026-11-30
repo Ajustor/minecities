@@ -66,11 +66,14 @@ Un mod de villes « à la MineColonies », mais **vanilla-friendly** :
 - **Sommeil** : pas de sommeil là où les lits explosent (Nether, End).
 - **Population** : sous 5 habitants, un nouveau venu toutes les 20 secondes ; au-delà, pas
   d'immigration. Deux citoyens à moins de 5 blocs gagnent 3 points d'affinité toutes les
-  5 secondes ; à 70, ils demandent à se marier (une demande à la fois). Marié, un couple emménage
-  dans une maison qui a deux lits pour lui. À midi, un couple logé ensemble, repu (faim ≥ 16),
-  content, avec un lit libre chez lui et pas de naissance depuis un jour, a une chance sur 3 de
-  concevoir un enfant (sans lit libre, il le réclame) ; la mère (le premier des deux) accouche à
-  midi neuf jours plus tard ; l'enfant est adulte en 3 jours, ne travaille pas, mange moitié moins.
+  5 secondes ; à 70, ils demandent à se marier (une demande à la fois). Chaque citoyen est une
+  femme ou un homme (`Gender`, tiré au hasard à l'arrivée et à la naissance, prénom assorti ; d'après
+  le prénom pour les mondes d'avant). Deux adultes quelconques peuvent se marier. Marié, un couple
+  emménage dans une maison qui a deux lits pour lui. À midi, un couple d'une femme et d'un homme logé
+  ensemble, repu (faim ≥ 16), content, avec un lit libre chez lui et pas de naissance depuis un jour,
+  a une chance sur 3 de concevoir un enfant (sans lit libre, il le réclame ; un couple de deux femmes
+  ou de deux hommes n'en réclame pas) ; la mère (la femme) accouche à midi neuf jours plus tard ;
+  l'enfant (fille ou garçon) est adulte en 3 jours, ne travaille pas, mange moitié moins.
 - **Faim** : 0 à 20, la barre se vide en une journée de jeu. Sous 12, le citoyen va manger
   (coffres de sa maison, puis grenier) jusqu'à 18. À 0, il ralentit et perd un cœur toutes les
   30 secondes, jusqu'à en mourir. Repu (≥ 16), il se soigne.

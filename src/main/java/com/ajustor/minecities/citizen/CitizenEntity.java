@@ -1,6 +1,7 @@
 package com.ajustor.minecities.citizen;
 
 import com.ajustor.minecities.compat.EntityCompat;
+import com.ajustor.minecities.town.Gender;
 import com.ajustor.minecities.town.Job;
 import com.ajustor.minecities.town.Names;
 import com.ajustor.minecities.town.Raids;
@@ -71,8 +72,11 @@ import java.util.UUID;
  * lui garde sa faim et son apparence.
  */
 public class CitizenEntity extends PathfinderMob {
-	/** Le nombre de tenues : les peaux textures/entity/citizen/citizen_N.png. */
-	public static final int VARIANTS = 8;
+	/**
+	 * Le nombre de tenues de chaque genre : les peaux textures/entity/citizen/citizen_N.png (les hommes)
+	 * et citizen_female_N.png (les femmes).
+	 */
+	public static final int VARIANTS = 6;
 	private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(CitizenEntity.class,
 			EntityDataSerializers.INT);
 	/** Un enfant : plus petit, il ne travaille pas et mange moins. */
@@ -93,6 +97,9 @@ public class CitizenEntity extends PathfinderMob {
 	/** Ce qui ne va pas (voir {@link Trouble}) : une petite icône au-dessus de sa tête. */
 	private static final EntityDataAccessor<Integer> TROUBLE = SynchedEntityData.defineId(CitizenEntity.class,
 			EntityDataSerializers.INT);
+	/** Une femme : le client lui donne sa silhouette (bras fins, cheveux longs, robe) et ses tenues. */
+	private static final EntityDataAccessor<Boolean> FEMALE = SynchedEntityData.defineId(CitizenEntity.class,
+			EntityDataSerializers.BOOLEAN);
 	/** Où en est sa grossesse, de 1 à 100 (0 : pas enceinte) : le client lui arrondit le ventre. */
 	private static final EntityDataAccessor<Integer> PREGNANCY = SynchedEntityData.defineId(CitizenEntity.class,
 			EntityDataSerializers.INT);
@@ -168,6 +175,7 @@ public class CitizenEntity extends PathfinderMob {
 		builder.define(JOB, -1);
 		builder.define(TROUBLE, 0);
 		builder.define(PREGNANCY, 0);
+		builder.define(FEMALE, false);
 	}
 
 	@Override
@@ -260,16 +268,35 @@ public class CitizenEntity extends PathfinderMob {
 		goalSelector.addGoal(9, new RandomLookAroundGoal(this));
 	}
 
-	/** Prépare un nouveau venu, avant son entrée dans le monde. */
+	/** Prépare un nouveau venu, avant son entrée dans le monde (femme ou homme d'après son prénom). */
 	public void joinTown(Town town, String name) {
+		joinTown(town, name, Names.genderOf(name));
+	}
+
+	/** Prépare une nouvelle venue ou un nouveau venu, avant son entrée dans le monde. */
+	public void joinTown(Town town, String name, Gender gender) {
 		townId = town.id();
 		setCustomName(Component.literal(name));
+		setGender(gender);
 		setVariant(getRandom().nextInt(VARIANTS));
 		setHomeTo(town.hall(), town.radius());
 	}
 
 	public int variant() {
 		return entityData.get(VARIANT);
+	}
+
+	public Gender gender() {
+		return entityData.get(FEMALE) ? Gender.FEMALE : Gender.MALE;
+	}
+
+	public boolean isFemale() {
+		return entityData.get(FEMALE);
+	}
+
+	/** Femme ou homme : la ville le dit (relu toutes les 5 secondes), les scènes aussi. */
+	public void setGender(Gender gender) {
+		entityData.set(FEMALE, gender.isFemale());
 	}
 
 	/** Où en est sa grossesse, de 0 (pas enceinte, ou tout juste) à 1 (la naissance). */
@@ -308,11 +335,11 @@ public class CitizenEntity extends PathfinderMob {
 		travel(name.isEmpty() ? null : Component.literal(name), Job.MERCHANT);
 	}
 
-	/** En fait un membre d'une caravane (le marchand, un garde d'escorte), sous ce nom. */
+	/** En fait un membre d'une caravane (le marchand, un garde d'escorte), sous ce nom ({@code job} : null sans métier). */
 	public void travel(Component name, Job job) {
 		traveler = true;
 		setNoAi(true);
-		entityData.set(JOB, job.ordinal());
+		entityData.set(JOB, job == null ? -1 : job.ordinal());
 		if (name != null) {
 			setCustomName(name);
 		}
@@ -952,10 +979,12 @@ public class CitizenEntity extends PathfinderMob {
 				return true;
 			}
 			Town town = here.get();
+			Gender gender = hasCustomName() ? Names.genderOf(getCustomName().getString())
+					: Gender.random(getRandom()::nextInt);
 			String name = hasCustomName() ? getCustomName().getString()
-					: Names.citizen(getRandom()::nextInt);
-			joinTown(town, name);
-			town.welcome(getUUID(), name, level.getGameTime());
+					: Names.citizen(gender, getRandom()::nextInt);
+			joinTown(town, name, gender);
+			town.welcome(getUUID(), name, gender, level.getGameTime());
 			towns.changed();
 			TownService.notify(level.getServer(), town,
 					Component.translatable("message.minecities.citizen.arrived", name, town.name()));
@@ -974,6 +1003,7 @@ public class CitizenEntity extends PathfinderMob {
 		resident = record;
 		entityData.set(JOB, record.get().job().map(j -> j.job().ordinal()).orElse(-1));
 		syncPregnancy(record.get());
+		setGender(record.get().gender());
 		setHomeTo(town.get().hall(), town.get().radius());
 		return true;
 	}
@@ -1069,7 +1099,8 @@ public class CitizenEntity extends PathfinderMob {
 				.orElse(Component.translatable("citizen.minecities.no_town"));
 		Component job = job().<Component>map(j -> Component.translatable(j.job().translationKey()))
 				.orElse(Component.translatable("citizen.minecities.jobless"));
-		player.sendSystemMessage(Component.translatable("citizen.minecities.status", getName(), town, job,
+		Component who = Component.empty().append(getName()).append(" " + gender().symbol());
+		player.sendSystemMessage(Component.translatable("citizen.minecities.status", who, town, job,
 				Component.translatable(Hunger.state(hunger).translationKey()), home).withStyle(ChatFormatting.AQUA));
 		// Son humeur, et ce qui la fait.
 		MutableComponent why = Component.empty();
@@ -1248,6 +1279,7 @@ public class CitizenEntity extends PathfinderMob {
 		output.putInt("starving", starvingTicks);
 		output.putInt("variant", variant());
 		output.putBoolean("child", isChild());
+		output.putBoolean("female", isFemale());
 		output.store("diet", com.mojang.serialization.Codec.STRING.listOf(), diet.meals());
 		output.putInt("miserable", miserableTicks);
 		output.putInt("mood", mood());
@@ -1263,6 +1295,9 @@ public class CitizenEntity extends PathfinderMob {
 		starvingTicks = input.getIntOr("starving", 0);
 		setVariant(input.getIntOr("variant", 0));
 		setChild(input.getBooleanOr("child", false));
+		// D'avant les genres : la ville le dira au prochain relevé ; d'ici là, le prénom.
+		entityData.set(FEMALE, input.getBooleanOr("female",
+				hasCustomName() && Names.genderOf(getCustomName().getString()).isFemale()));
 		diet = new Diet(input.read("diet", com.mojang.serialization.Codec.STRING.listOf()).orElse(java.util.List.of()));
 		miserableTicks = input.getIntOr("miserable", 0);
 		entityData.set(MOOD, input.getIntOr("mood", Happiness.BASE));

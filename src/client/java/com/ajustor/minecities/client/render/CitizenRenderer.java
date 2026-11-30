@@ -3,15 +3,14 @@ package com.ajustor.minecities.client.render;
 import com.ajustor.minecities.MineCities;
 import com.ajustor.minecities.citizen.Action;
 import com.ajustor.minecities.citizen.CitizenEntity;
-import net.minecraft.client.model.geom.builders.CubeDeformation;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -22,15 +21,24 @@ import net.minecraft.resources.Identifier;
 /**
  * Les citoyens, sur le squelette du joueur (avec sa surcouche), dans l'une de leurs tenues, avec le
  * geste de ce qu'ils font ({@link CitizenModel}) ; les enfants sont plus petits (attribut d'échelle).
+ * Les femmes ont leur modèle (bras fins, cheveux longs, jupe) et leurs tenues.
+ *
+ * <p>Un {@link MobRenderer} plutôt qu'un {@code HumanoidMobRenderer} : celui-ci remet son unique modèle
+ * à chaque image, quand il faut ici choisir entre celui des hommes et celui des femmes.
  */
-public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenRenderer.State, CitizenModel> {
+public class CitizenRenderer extends MobRenderer<CitizenEntity, CitizenRenderer.State, CitizenModel> {
 	private static final Identifier[] TEXTURES = new Identifier[CitizenEntity.VARIANTS];
+	private static final Identifier[] FEMALE_TEXTURES = new Identifier[CitizenEntity.VARIANTS];
 
 	static {
 		for (int i = 0; i < TEXTURES.length; i++) {
 			TEXTURES[i] = MineCities.id("textures/entity/citizen/citizen_" + i + ".png");
+			FEMALE_TEXTURES[i] = MineCities.id("textures/entity/citizen/citizen_female_" + i + ".png");
 		}
 	}
+
+	private final CitizenModel maleModel;
+	private final CitizenModel femaleModel;
 
 	public static class State extends HumanoidRenderState {
 		public int variant;
@@ -40,11 +48,18 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
 		/** Enceinte, et où en est sa grossesse (0 à 1) : son ventre s'arrondit. */
 		public boolean pregnant;
 		public float pregnancy;
+		/** Une femme : son modèle et ses tenues. */
+		public boolean female;
 	}
 
 	public CitizenRenderer(EntityRendererProvider.Context context) {
-		super(context, new CitizenModel(LayerDefinition.create(CitizenModel.withBelly(
-				PlayerModel.createMesh(CubeDeformation.NONE, false)), 64, 64).bakeRoot()), 0.5f);
+		super(context, new CitizenModel(CitizenModel.male().bakeRoot()), 0.5f);
+		maleModel = model;
+		femaleModel = new CitizenModel(CitizenModel.female().bakeRoot(), true);
+		// Ce que fait HumanoidMobRenderer : ce qu'il porte sur la tête (une citrouille), l'outil en main.
+		addLayer(new net.minecraft.client.renderer.entity.layers.CustomHeadLayer<>(this, context.getModelSet(),
+				context.getPlayerSkinRenderCache()));
+		addLayer(new ItemInHandLayer<>(this));
 		// L'armure qu'il porte (les gardes), puis le couvre-chef de son métier.
 		addLayer(new HumanoidArmorLayer<>(this, ArmorModelSet.bake(ModelLayers.PLAYER_ARMOR, context.getModelSet(),
 				part -> new HumanoidModel<State>(part)), context.getEquipmentRenderer()));
@@ -59,11 +74,21 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
 	@Override
 	public void extractRenderState(CitizenEntity entity, State state, float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
+		HumanoidMobRenderer.extractHumanoidRenderState(entity, state, partialTicks, itemModelResolver);
+		state.female = entity.isFemale();
 		state.variant = entity.variant();
 		state.action = entity.action();
 		state.job = entity.jobIndex();
 		state.pregnant = entity.isPregnant();
 		state.pregnancy = entity.pregnancy();
+	}
+
+	@Override
+	public void submit(State state, com.mojang.blaze3d.vertex.PoseStack poseStack,
+			net.minecraft.client.renderer.SubmitNodeCollector collector,
+			net.minecraft.client.renderer.state.level.CameraRenderState camera) {
+		model = state.female ? femaleModel : maleModel;
+		super.submit(state, poseStack, collector, camera);
 	}
 
 	/** À terre (MC-80) : couché sur le flanc, comme un mob qui tombe. */
@@ -113,6 +138,7 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
 
 	@Override
 	public Identifier getTextureLocation(State state) {
-		return TEXTURES[Math.floorMod(state.variant, TEXTURES.length)];
+		Identifier[] textures = state.female ? FEMALE_TEXTURES : TEXTURES;
+		return textures[Math.floorMod(state.variant, textures.length)];
 	}
 }
