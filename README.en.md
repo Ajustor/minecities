@@ -203,7 +203,7 @@ hunger (`hunger_day_ticks`), departures (`miserable_citizens_leave`), raids (`ra
 before ranks: only the mayor, deputies and operators may break blocks of declared buildings), elections (`term_days`, `candidacy_days`, `voting_days`,
 `election_spacing_days`), `hall_grace_minutes` (a destroyed town
 hall can be placed back at the same spot for that long), `missing_citizen_minutes` (citizens never
-seen again are struck off) and `give_guide` (every player gets the town guide on their first visit).
+seen again are struck off), `give_guide` (every player gets the town guide on their first visit) and `town_spacing` (1500: the minimum distance between two town halls, in blocks; 0 only keeps their territories apart).
 
 ## Residents and ranks
 

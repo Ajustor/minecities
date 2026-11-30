@@ -52,6 +52,8 @@ public class HeadlessScenes {
 		// Un joueur factice : les scènes fondent leurs villes et déclarent leurs maisons en son nom.
 		helper.makeMockServerPlayerInLevel();
 		stage = new ServerStage(server);
+		// Les scènes fondent leurs villes côte à côte.
+		com.ajustor.minecities.McConfig.get().townSpacing = 0;
 		Thread thread = new Thread(() -> {
 			try {
 				for (Scene scene : Scene.selected()) {

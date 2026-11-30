@@ -76,7 +76,7 @@ Un mod de villes « à la MineColonies », mais **vanilla-friendly** :
   30 secondes, jusqu'à en mourir. Repu (≥ 16), il se soigne.
 - **Sommeil** : de 12 500 à 23 500 (heure de l'Overworld), chacun rejoint son lit.
 - **Territoire** : un disque autour de l'hôtel de ville ; deux hôtels de ville doivent être à
-  plus de 96 blocs (et hors du territoire l'un de l'autre). Un joueur peut diriger plusieurs
+  plus de 1500 blocs (réglage `town_spacing`) (et hors du territoire l'un de l'autre). Un joueur peut diriger plusieurs
   villes. Les villageois vanilla du territoire comptent dans la population (palier), sans devenir
   citoyens. Villes possibles dans toutes les dimensions.
 - **Grenier** : ouvert à tous.

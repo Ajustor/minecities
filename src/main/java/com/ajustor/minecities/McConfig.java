@@ -18,6 +18,9 @@ public final class McConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static McConfig current = new McConfig();
 
+	/** Entre deux hôtels de ville, au moins tant de blocs (0 : seulement que leurs territoires ne se chevauchent pas). */
+	@SerializedName("town_spacing")
+	public int townSpacing = 1500;
 	/** Sous ce nombre d'habitants, des nouveaux venus arrivent d'eux-mêmes. */
 	@SerializedName("newcomer_minimum")
 	public int newcomerMinimum = 5;

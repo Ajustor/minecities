@@ -22,6 +22,8 @@ public class ClientScenes implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext context) {
 		List<String> failures = new ArrayList<>();
 		language(context, System.getProperty("minecities.lang"));
+		// Les scènes fondent leurs villes côte à côte.
+		com.ajustor.minecities.McConfig.get().townSpacing = 0;
 		for (Scene scene : Scene.selected()) {
 			long start = System.nanoTime();
 			try (TestSingleplayerContext sp = context.worldBuilder()

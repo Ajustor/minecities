@@ -51,7 +51,20 @@ class TownTest {
 	}
 
 	@Test
+	void townsAreFarApart() {
+		com.ajustor.minecities.McConfig.set(new com.ajustor.minecities.McConfig());
+		Towns towns = new Towns();
+		towns.add(town());
+		assertTrue(towns.tooClose(Level.OVERWORLD, new BlockPos(1499, 64, 0)).isPresent());
+		assertFalse(towns.tooClose(Level.OVERWORLD, new BlockPos(1500, 64, 0)).isPresent());
+		assertFalse(towns.tooClose(Level.NETHER, new BlockPos(100, 64, 0)).isPresent());
+	}
+
+	@Test
 	void neighboursShareTheirTerritory() {
+		com.ajustor.minecities.McConfig config = new com.ajustor.minecities.McConfig();
+		config.townSpacing = 0;
+		com.ajustor.minecities.McConfig.set(config);
 		// Un village fondé à 96 blocs, puis la première ville devient mégalopole : son disque déborde sur
 		// le village, mais le terrain du village reste au village (MC-44).
 		Town big = town();

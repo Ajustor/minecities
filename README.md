@@ -301,6 +301,7 @@ fichier écrit par une version d'avant l'équilibrage garde ses anciennes valeur
 | `disasters`, `disaster_spacing_days` | vrai, 10 | les catastrophes (incendie, disette, séisme), et le délai minimal entre deux dans une ville (le double pour le séisme) |
 | `hall_grace_minutes` | 10 | un hôtel de ville détruit (explosion…) : le maire a tant de minutes pour le reposer au même endroit, sinon la ville disparaît |
 | `missing_citizen_minutes` | 60 | un citoyen jamais revu depuis tant de minutes, sa maison chargée, est rayé (0 : jamais) |
+| `town_spacing` | 1500 | la distance minimale entre deux hôtels de ville, en blocs (0 : seulement que leurs territoires ne se chevauchent pas) |
 | `give_guide` | vrai | chaque joueur reçoit le guide de la ville à sa première venue |
 
 ### Jade

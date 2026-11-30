@@ -131,7 +131,8 @@ public final class Towns extends SavedData {
 
 	/** La distance à laisser entre l'hôtel de ville de cette ville et celui d'une nouvelle. */
 	public static int spacing(Town town) {
-		return Math.max(MIN_DISTANCE, town.radius() + TownTier.VILLAGE.radius());
+		return Math.max(Math.max(MIN_DISTANCE, com.ajustor.minecities.McConfig.get().townSpacing),
+				town.radius() + TownTier.VILLAGE.radius());
 	}
 
 	public void add(Town town) {
