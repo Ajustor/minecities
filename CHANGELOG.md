@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.18.1 — 2026-11-30
+
+### New features
+
+- The town hall is now crafted from just a chest and a book, shapeless
+
+### Fixes
+
+- Ordering, withdrawing an order and the emeralds of a wish need the right to open the granary; an order is no longer made twice, and the specialty also speeds up craftsmen
 ## 1.18.0 — 2026-11-30
 
 ### New features

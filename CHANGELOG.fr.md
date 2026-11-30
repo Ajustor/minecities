@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 1.18.1 — 2026-11-30
+
+### Nouveautés
+
+- L'hôtel de ville se fabrique simplement avec un coffre et un livre, sans forme
+
+### Corrections
+
+- Commander, retirer une commande et recevoir les émeraudes d'un souhait demandent le droit d'ouvrir le grenier ; une commande n'est plus faite deux fois, et la spécialité accélère aussi les artisans
 ## 1.18.0 — 2026-11-30
 
 ### Nouveautés
