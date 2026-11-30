@@ -36,7 +36,10 @@ version du mod, les autres mods et le temps de jeu.
 3. **L'hôtel de ville** : un clic ouvre son **écran** : le résumé de la ville (et son bonheur moyen),
    la liste des citoyens (métier, faim, humeur, famille, ce qui leur manque ; « Où ? » les fait luire),
    les **bâtiments**, le **registre** des demandes de mariage, et le **grenier** commun où les citoyens
-   mangent. Le bouton **Carte** montre le territoire à plat, comme une carte : le disque de l'hôtel
+   mangent. Le résumé finit par la **prochaine étape** : chaque condition du palier suivant (habitants,
+   maisons, bonheur, métiers, bâtiment public), cochée ou non avec où en est la ville, et un conseil
+   pour la première qui manque (bâtir une maison, poser tel poste de travail, régler ce qui pèse le
+   plus sur le bonheur…) ; `/ville info` le dit aussi. Le bouton **Carte** montre le territoire à plat, comme une carte : le disque de l'hôtel
    de ville et ceux des annexes, chaque bâtiment de la couleur de son genre, et les chantiers. La
    molette zoome, on fait glisser pour se déplacer, et un clic sur un bâtiment le fait luire en jeu.
    Accroupi, un clic donne l'état de la ville dans le chat. En entrant sur un territoire, un

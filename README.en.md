@@ -24,7 +24,10 @@ your other mods and your playtime.
    registered, or a message tells you what is missing.
 3. **The town hall** opens a **screen**: town summary, citizens (job, hunger, family, needs), the
    **registry** of marriage requests, the **buildings**, and the shared **granary**; the town's
-   average happiness, and a "Find" button that makes a citizen glow. The **Map** button shows the
+   average happiness, and a "Find" button that makes a citizen glow. The summary ends with the **next
+   step**: each condition of the next tier (population, houses, happiness, jobs, public building),
+   ticked or not with where the town stands, and one hint for the first missing one (build a house,
+   place a given workstation, fix what weighs most on happiness…); `/town info` says it too. The **Map** button shows the
    territory flat, like a map: the town hall's and annexes' discs, each building in its kind's colour,
    and building sites; scroll to zoom, drag to move, click a building to make it glow in the world. Entering a territory shows a
    welcome title; holding a town hall or a plaque draws its border in particles. A plaque's door turns

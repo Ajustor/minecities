@@ -2,6 +2,9 @@ package com.ajustor.minecities.gametest;
 
 import com.ajustor.minecities.block.TownHallBlockEntity;
 import com.ajustor.minecities.citizen.Happiness;
+import com.ajustor.minecities.network.NextStep;
+import com.ajustor.minecities.network.TownNetwork;
+import com.ajustor.minecities.network.TownSnapshot;
 import com.ajustor.minecities.registry.McItems;
 import com.ajustor.minecities.town.Families;
 import com.ajustor.minecities.town.Job;
@@ -9,7 +12,9 @@ import com.ajustor.minecities.town.Stock;
 import com.ajustor.minecities.town.Town;
 import com.ajustor.minecities.town.TownService;
 import com.ajustor.minecities.town.Towns;
+import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -94,6 +99,19 @@ public class TavernScenes implements Scene {
 				return "la taverne n'a attiré personne";
 			}
 			return town.citizens() == before + 1 ? null : "pas de nouveau citoyen : " + town.citizens();
+		}));
+
+		// La prochaine étape du résumé : la ville vise le palier « ville », la taverne y est cochée, et
+		// l'étape passe le réseau telle quelle.
+		check(stage.compute(server -> {
+			TownSnapshot snapshot = TownNetwork.snapshot(server.overworld(), town(server),
+					server.getPlayerList().getPlayers().getFirst());
+			RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), server.registryAccess());
+			TownSnapshot.CODEC.encode(buffer, snapshot);
+			NextStep step = TownSnapshot.CODEC.decode(buffer).next();
+			boolean tavern = step.conditions().stream().anyMatch(c -> c.key().equals("building") && c.met());
+			return step.equals(snapshot.next()) && step.tier().equals("town") && tavern
+					&& step.hint().startsWith("next.minecities.hint.") ? null : "prochaine étape : " + step;
 		}));
 	}
 

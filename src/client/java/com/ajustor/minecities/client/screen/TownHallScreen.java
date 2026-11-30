@@ -522,29 +522,41 @@ public class TownHallScreen extends Screen {
 			y += SUMMARY_LINE;
 		}
 		y += 6;
-		if (!town.nextTier().isEmpty()) {
-			line(graphics, Component.translatable("screen.minecities.next", Component.translatable(town.nextTier())),
-					y, ACCENT);
-			y += SUMMARY_LINE;
-			TownSnapshot.Life progress = town.life();
-			line(graphics, Component.translatable("screen.minecities.next.needs", town.population(),
-					town.nextPopulation(), town.homes(), town.nextHouses(),
-					String.format("%.1f", Math.max(0, progress.mood()) / 10.0), String.format("%.0f", progress.nextMood() / 10.0),
-					progress.jobs(), progress.nextJobs()), y, FADED);
-			y += SUMMARY_LINE;
-			// Le bâtiment public du palier (MC-68).
-			if (!progress.nextBuilding().isEmpty()) {
-				line(graphics, Component.translatable(progress.hasBuilding() ? "screen.minecities.next.building.ok"
-								: "screen.minecities.next.building.missing",
-						Component.translatable("requirement.minecities." + progress.nextBuilding())), y,
-						progress.hasBuilding() ? GOOD : BAD);
-				y += SUMMARY_LINE;
-			}
-		}
+		y = nextStep(graphics, y);
 		if (!town.requests().isEmpty()) {
 			y += 6;
 			line(graphics, Component.translatable("screen.minecities.pending", town.requests().size()), y, ACCENT);
 		}
+	}
+
+	/**
+	 * La prochaine étape : le palier suivant, ses conditions cochées ou non (trois, puis deux par ligne),
+	 * et le conseil pour la première qui manque. Rend la hauteur atteinte.
+	 */
+	private int nextStep(GuiGraphicsExtractor graphics, int y) {
+		com.ajustor.minecities.network.NextStep next = town.next();
+		line(graphics, next.title(), y, ACCENT);
+		y += SUMMARY_LINE;
+		List<com.ajustor.minecities.town.TownTier.Condition> conditions = next.conditions();
+		for (int from = 0; from < conditions.size(); from += 3) {
+			MutableComponent row = Component.empty();
+			for (com.ajustor.minecities.town.TownTier.Condition c
+					: conditions.subList(from, Math.min(from + 3, conditions.size()))) {
+				if (!row.getSiblings().isEmpty()) {
+					row.append("   ");
+				}
+				row.append(next.condition(c).withColor((c.met() ? GOOD : BAD) & 0xFFFFFF));
+			}
+			line(graphics, row, y, INK);
+			y += SUMMARY_LINE;
+		}
+		if (next.advice().isPresent()) {
+			for (net.minecraft.util.FormattedCharSequence text : font.split(next.advice().get(), WIDTH - 28)) {
+				graphics.text(font, text, left + 14, y, INK, false);
+				y += SUMMARY_LINE;
+			}
+		}
+		return y;
 	}
 
 	private void citizens(GuiGraphicsExtractor graphics) {

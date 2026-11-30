@@ -1,6 +1,8 @@
 package com.ajustor.minecities.town;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * Les paliers d'une ville, du hameau à la mégalopole. Une ville monte de palier quand elle a assez
@@ -50,17 +52,40 @@ public enum TownTier {
 		return building;
 	}
 
+	/**
+	 * Une condition du palier : sa clé ({@code population}, {@code houses}, {@code mood}, {@code jobs},
+	 * {@code building}), où en est la ville, ce qu'il faut, et si c'est rempli. Le bonheur est en
+	 * dixièmes ; le bâtiment public vaut 1 s'il est là, sur 1.
+	 */
+	public record Condition(String key, int current, int required, boolean met) {
+	}
+
+	/**
+	 * Les conditions de ce palier pour cette ville, dans l'ordre : habitants, maisons, puis (sauf pour le
+	 * village) bonheur, métiers et bâtiment public. Le palier qu'elle a déjà se garde avec un point de
+	 * bonheur de marge. {@link #reachedBy} et la « prochaine étape » de l'écran lisent la même liste.
+	 */
+	public List<Condition> conditions(Town town) {
+		List<Condition> list = new ArrayList<>();
+		list.add(new Condition("population", town.population(), minCitizens, town.population() >= minCitizens));
+		int houses = town.homes().size();
+		list.add(new Condition("houses", houses, minHouses, houses >= minHouses));
+		if (this == VILLAGE) {
+			return list;
+		}
+		double needed = minMood - (town.tier().ordinal() >= ordinal() ? MOOD_MARGIN : 0);
+		double mood = town.averageMood().orElse(0.0);
+		list.add(new Condition("mood", (int) Math.round(mood * 10), (int) Math.round(needed * 10), mood >= needed));
+		int jobs = town.distinctJobs();
+		list.add(new Condition("jobs", jobs, minJobs, jobs >= minJobs));
+		boolean built = town.hasPublicBuilding(building);
+		list.add(new Condition("building", built ? 1 : 0, 1, built));
+		return list;
+	}
+
 	/** La ville remplit-elle les conditions de ce palier ? Celui qu'elle a déjà se garde avec un peu de marge. */
 	public boolean reachedBy(Town town) {
-		if (town.population() < minCitizens || town.homes().size() < minHouses) {
-			return false;
-		}
-		if (this == VILLAGE) {
-			return true;
-		}
-		double margin = town.tier().ordinal() >= ordinal() ? MOOD_MARGIN : 0;
-		return town.averageMood().orElse(0.0) >= minMood - margin && town.distinctJobs() >= minJobs
-				&& town.hasPublicBuilding(building);
+		return conditions(town).stream().allMatch(Condition::met);
 	}
 
 	/** Le plus haut palier que la ville atteint, chacun après le précédent. */
