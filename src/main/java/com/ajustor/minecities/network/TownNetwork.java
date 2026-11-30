@@ -80,7 +80,7 @@ public final class TownNetwork {
 	}
 
 	/** Ce qui pèse le plus sur la ville : les trois raisons négatives les plus partagées (MC-71). */
-	private static List<String> worries(ServerLevel level, Town town) {
+	static List<String> worries(ServerLevel level, Town town) {
 		Map<String, Integer> counts = new java.util.HashMap<>();
 		for (UUID id : town.residents().keySet()) {
 			if (level.getEntity(id) instanceof CitizenEntity c) {
@@ -154,7 +154,7 @@ public final class TownNetwork {
 				(int) employed, meals, next == null ? "" : next.translationKey(),
 				next == null ? 0 : next.minCitizens(), next == null ? 0 : next.minHouses(),
 				town.canManage(player.getUUID()), life, council(level, town, player), rows, buildings, requests,
-				plans(level, town), members(town, player), ballot(level, town, player), map(town));
+				plans(level, town), members(town, player), ballot(level, town, player), map(town), NextStep.of(level, town));
 	}
 
 	/** La carte du territoire : seulement cette ville, dans sa dimension. */

@@ -15,12 +15,13 @@ import java.util.UUID;
 /**
  * Ce que l'écran de l'hôtel de ville montre d'une ville, envoyé au joueur à l'ouverture : le résumé
  * (avec le moral de la ville, ses fêtes et l'alerte), les citoyens, les bâtiments, et le registre
- * des demandes de mariage. Les textes sont des clés de traduction, traduites côté client.
+ * des demandes de mariage, et la prochaine étape ({@link NextStep}). Les textes sont des clés de
+ * traduction, traduites côté client.
  */
 public record TownSnapshot(BlockPos hall, String name, String tier, int population, int citizens, int villagers,
 		int capacity, int homes, int workstations, int employed, int meals, String nextTier, int nextPopulation,
 		int nextHouses, boolean manager, Life life, Council council, List<CitizenRow> rows, List<BuildingRow> buildings,
-		List<RequestRow> requests, List<PlanRow> plans, Members members, Ballot ballot, TownMap map) {
+		List<RequestRow> requests, List<PlanRow> plans, Members members, Ballot ballot, TownMap map, NextStep next) {
 	/**
 	 * La mairie : le maire, ses adjoints, les décrets (clé de chaque décret, et s'il est en vigueur), les
 	 * villes partenaires (nom, et si l'accord est signé des deux côtés).
@@ -252,6 +253,7 @@ public record TownSnapshot(BlockPos hall, String name, String tier, int populati
 			buf.writeInt(p.maxZ());
 			buf.writeUtf(p.kind());
 		}
+		NextStep.CODEC.encode(buf, s.next);
 	}
 
 	private static void writePlayers(RegistryFriendlyByteBuf buf, List<PlayerRow> list) {
@@ -374,6 +376,6 @@ public record TownSnapshot(BlockPos hall, String name, String tier, int populati
 		}
 		return new TownSnapshot(hall, name, tier, population, citizens, villagers, capacity, homes, workstations,
 				employed, meals, nextTier, nextPopulation, nextHouses, manager, life, council, rows, buildings, requests,
-				plans, members, ballot, new TownMap(radius, annexes, annexRadius, plots));
+				plans, members, ballot, new TownMap(radius, annexes, annexRadius, plots), NextStep.CODEC.decode(buf));
 	}
 }

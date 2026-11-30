@@ -1119,12 +1119,18 @@ public final class TownService {
 				String.format("%.1f", mood)).withStyle(mood >= com.ajustor.minecities.citizen.Happiness.HAPPY
 				? ChatFormatting.GREEN : mood > com.ajustor.minecities.citizen.Happiness.UNHAPPY ? ChatFormatting.WHITE
 				: ChatFormatting.RED)));
-		TownTier next = town.tier().next();
-		if (next != null) {
-			player.sendSystemMessage(Component.translatable("info.minecities.next",
-					Component.translatable(next.translationKey()), next.minCitizens(), next.minHouses())
-					.withStyle(ChatFormatting.GRAY));
+		// La prochaine étape, comme dans le résumé : le palier suivant, ses conditions, et quoi faire.
+		com.ajustor.minecities.network.NextStep step = com.ajustor.minecities.network.NextStep.of(level, town);
+		player.sendSystemMessage(step.title().copy().withStyle(ChatFormatting.GOLD));
+		if (!step.conditions().isEmpty()) {
+			net.minecraft.network.chat.MutableComponent row = Component.empty();
+			for (TownTier.Condition c : step.conditions()) {
+				row.append(row.getSiblings().isEmpty() ? "" : "  ")
+						.append(step.condition(c).withStyle(c.met() ? ChatFormatting.GREEN : ChatFormatting.RED));
+			}
+			player.sendSystemMessage(row);
 		}
+		step.advice().ifPresent(a -> player.sendSystemMessage(a.copy().withStyle(ChatFormatting.YELLOW)));
 		if (town.capacity() == 0) {
 			player.sendSystemMessage(Component.translatable("info.minecities.hint.no_house")
 					.withStyle(ChatFormatting.YELLOW));

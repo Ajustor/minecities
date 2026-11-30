@@ -180,6 +180,44 @@ class TownTest {
 	}
 
 	@Test
+	void theNextTierListsItsConditions() {
+		Town town = town();
+		for (int h = 0; h < 3; h++) {
+			BlockPos plaque = new BlockPos(h * 5, 64, 20);
+			town.putHouse(new House(plaque, List.of(plaque.east(), plaque.east(2), plaque.south()), List.of(), 30));
+		}
+		for (int i = 0; i < 10; i++) {
+			town.welcome(UUID.randomUUID(), "C" + i, 0);
+		}
+		// Le village ne demande que des habitants et des maisons.
+		assertEquals(2, TownTier.VILLAGE.conditions(town).size());
+		// Pour la ville : assez d'habitants, mais pas le reste ; le bonheur est en dixièmes.
+		assertEquals(List.of(new TownTier.Condition("population", 10, 10, true),
+				new TownTier.Condition("houses", 3, 4, false), new TownTier.Condition("mood", 0, 30, false),
+				new TownTier.Condition("jobs", 0, 5, false), new TownTier.Condition("building", 0, 1, false)),
+				TownTier.TOWN.conditions(town));
+		assertFalse(TownTier.TOWN.reachedBy(town));
+
+		BlockPos workshop = new BlockPos(0, 64, 40);
+		List<House.Workstation> stations = new java.util.ArrayList<>();
+		Job[] jobs = {Job.TAVERNER, Job.FARMER, Job.COOK, Job.LUMBERJACK, Job.FISHERMAN};
+		for (int i = 0; i < jobs.length; i++) {
+			stations.add(new House.Workstation(workshop.east(i + 1), jobs[i]));
+		}
+		town.putHouse(new House(workshop, List.of(workshop.south()), List.of(), stations, 30));
+		town.assignJobs();
+		town.residents().keySet().forEach(id -> town.setMood(id, 3));
+		// Tout y est, juste au seuil : les conditions et reachedBy disent la même chose.
+		assertTrue(TownTier.TOWN.conditions(town).stream().allMatch(TownTier.Condition::met));
+		assertTrue(TownTier.TOWN.reachedBy(town));
+		assertEquals(new TownTier.Condition("building", 1, 1, true), TownTier.TOWN.conditions(town).get(4));
+		// Une fois ville, elle garde son palier avec un point de bonheur de marge.
+		town.updateTier();
+		assertEquals(TownTier.TOWN, town.tier());
+		assertEquals(new TownTier.Condition("mood", 30, 20, true), TownTier.TOWN.conditions(town).get(2));
+	}
+
+	@Test
 	void workstationsHireTheJobless() {
 		Town town = town();
 		BlockPos workshop = new BlockPos(30, 64, 30);
