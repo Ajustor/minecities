@@ -70,6 +70,9 @@ public class VillageScenes implements Scene {
 
 		// Cinq villageois à métier (qui ne deviennent jamais citoyens) remplissent le village : les
 		// fondateurs viennent quand même, jusqu'au minimum de citoyens.
+		// Avec eux, le village passe le seuil des raids : pas de pillards pendant la scène.
+		boolean raids = com.ajustor.minecities.McConfig.get().raids;
+		com.ajustor.minecities.McConfig.get().raids = false;
 		for (int i = 0; i < 5; i++) {
 			stage.command(("summon minecraft:villager %d %d -8 {NoAI:1b,Xp:10,VillagerData:{profession:"
 					+ "\"minecraft:farmer\",level:2,type:\"minecraft:plains\"}}").formatted(-6 + i * 3, Y));
@@ -79,6 +82,7 @@ public class VillageScenes implements Scene {
 				"les fondateurs ne viennent pas dans un village de villageois à métier",
 				server -> "villageois " + town(server).villagers() + ", citoyens " + town(server).citizens() + ".");
 		stage.run(server -> Families.setMinimum(0));
+		com.ajustor.minecities.McConfig.get().raids = raids;
 	}
 
 	private static Town town(MinecraftServer server) {
