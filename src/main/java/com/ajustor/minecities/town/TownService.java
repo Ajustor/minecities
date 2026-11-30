@@ -556,6 +556,7 @@ public final class TownService {
 			settle(level, town);
 			// Plus d'immigration : sous 5 habitants des nouveaux venus arrivent, au-delà on naît.
 			Families.tick(level, town);
+			Wishes.tick(level, town, now);
 			Raids.consider(level, town);
 			towns.changed();
 		}

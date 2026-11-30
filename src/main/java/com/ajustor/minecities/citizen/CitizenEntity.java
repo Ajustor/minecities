@@ -827,6 +827,10 @@ public class CitizenEntity extends PathfinderMob {
 		if (town.get().chronicle().tavernOpen(now)) {
 			extra.add(new Happiness.Factor("tavern", 1));
 		}
+		// Un souhait exaucé réjouit un jour durant.
+		if (r.wishGranted() > now) {
+			extra.add(new Happiness.Factor("wish_granted", 2));
+		}
 		// Le logis (MC-64) : une belle maison réjouit ; s'y entasser, ou y dormir dans le noir, pèse.
 		r.home().flatMap(town.get()::house).ifPresent(house -> {
 			long occupants = town.get().residents().values().stream()
@@ -1013,6 +1017,11 @@ public class CitizenEntity extends PathfinderMob {
 			}
 			return InteractionResult.SUCCESS;
 		}
+		// Ce qu'il souhaitait passe avant le repas (un gâteau souhaité n'est pas mangé sur-le-champ).
+		if (level() instanceof ServerLevel serverLevel
+				&& com.ajustor.minecities.town.Wishes.grant(serverLevel, this, player, stack)) {
+			return InteractionResult.SUCCESS;
+		}
 		if ((TownService.isFood(stack) || TownService.isTainted(stack)) && hunger < Hunger.MAX) {
 			if (!level().isClientSide()) {
 				eat(stack.copyWithCount(1));
@@ -1047,6 +1056,11 @@ public class CitizenEntity extends PathfinderMob {
 		}
 		player.sendSystemMessage(Component.translatable("citizen.minecities.mood", mood(), why)
 				.withStyle(ChatFormatting.AQUA));
+		// Son souhait du moment.
+		town().flatMap(t -> t.resident(getUUID())).flatMap(Resident::wish)
+				.flatMap(com.ajustor.minecities.town.Wishes::item).ifPresent(item ->
+				player.sendSystemMessage(Component.translatable("citizen.minecities.wish",
+						new ItemStack(item).getHoverName()).withStyle(ChatFormatting.GOLD)));
 		illness().ifPresent(d -> player.sendSystemMessage(Component.translatable(health.treated()
 						? "citizen.minecities.ill.treated" : "citizen.minecities.ill",
 				Component.translatable(d.translationKey()),

@@ -105,7 +105,8 @@ public final class TownNetwork {
 			rows.add(new TownSnapshot.CitizenRow(e.getKey(), r.name(),
 					r.job().map(j -> j.job().translationKey()).orElse(""), hunger, r.hasHome(), spouse, r.isChild(),
 					town.mood(e.getKey()).orElse(-1), citizen == null ? Optional.empty() : citizen.lastNeed(),
-					citizen == null ? List.of() : factors(citizen)));
+					citizen == null ? List.of() : factors(citizen),
+					r.wish().flatMap(com.ajustor.minecities.town.Wishes::item).map(i -> i.getDescriptionId()).orElse("")));
 		}
 		List<TownSnapshot.BuildingRow> buildings = new ArrayList<>();
 		for (House house : town.houses()) {
