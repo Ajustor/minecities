@@ -174,7 +174,7 @@
   "screen.minecities.title": "%s — %s",
   "screen.minecities.population": "Population: %s (%s citizens, %s villagers)",
   "screen.minecities.homes": "Houses: %s, for %s beds",
-  "screen.minecities.growth.newcomers": "Growth: newcomers arrive up to %s residents",
+  "screen.minecities.growth.newcomers": "Growth: newcomers arrive up to %s citizens",
   "screen.minecities.growth.tavern": "Next arrival: in %s day(s) (tavern level %s)",
   "screen.minecities.growth.no_tavern": "Growth: a tavern and its innkeeper are needed to draw people",
   "screen.minecities.growth.no_bed": "Growth: no free bed for a newcomer",

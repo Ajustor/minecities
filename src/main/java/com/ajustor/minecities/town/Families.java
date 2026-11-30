@@ -66,7 +66,8 @@ public final class Families {
 	static void tick(ServerLevel level, Town town) {
 		long now = level.getGameTime();
 		int min = minimum();
-		if (town.population() < min && now - town.lastArrival() >= newcomerDelay()) {
+		// Les citoyens seulement : les villageois à métier d'un village repris ne deviennent jamais citoyens.
+		if (town.citizens() < min && now - town.lastArrival() >= newcomerDelay()) {
 			TownService.immigrate(level, town);
 		} else {
 			attract(level, town, now);
@@ -98,7 +99,7 @@ public final class Families {
 
 	public static Growth growth(Town town, long now) {
 		int min = minimum();
-		if (town.population() < min) {
+		if (town.citizens() < min) {
 			return new Growth("newcomers", min, 0);
 		}
 		// Le plafond du palier (MC-68) : sans monter de palier, plus personne n'arrive.

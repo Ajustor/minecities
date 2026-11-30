@@ -174,7 +174,7 @@
   "screen.minecities.title": "%s — %s",
   "screen.minecities.population": "Population : %s (%s citoyens, %s villageois)",
   "screen.minecities.homes": "Maisons : %s, pour %s lits",
-  "screen.minecities.growth.newcomers": "Croissance : des nouveaux venus arrivent jusqu'à %s habitants",
+  "screen.minecities.growth.newcomers": "Croissance : des nouveaux venus arrivent jusqu'à %s citoyens",
   "screen.minecities.growth.tavern": "Prochain arrivant : dans %s jour(s) (taverne niveau %s)",
   "screen.minecities.growth.no_tavern": "Croissance : il faut une taverne et son tavernier pour attirer du monde",
   "screen.minecities.growth.no_bed": "Croissance : pas de lit libre pour un nouveau venu",
