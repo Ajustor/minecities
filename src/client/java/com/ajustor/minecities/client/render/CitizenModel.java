@@ -26,7 +26,9 @@ public class CitizenModel extends HumanoidModel<CitizenRenderer.State> {
 	 */
 	public static MeshDefinition withBelly(MeshDefinition mesh) {
 		mesh.getRoot().getChild("body").addOrReplaceChild("belly", CubeListBuilder.create().texOffs(18, 21)
-				.addBox(-3, -2.5f, -3, 6, 5, 3), PartPose.offset(0, 7.5f, -2));
+				.addBox(-3, -2.5f, -3, 6, 5, 3)
+				// Un second pavé, plus petit, par-devant : le ventre s'arrondit au lieu d'être une boîte.
+				.texOffs(20, 23).addBox(-2, -1.5f, -4, 4, 3, 1), PartPose.offset(0, 7.5f, -2));
 		return mesh;
 	}
 

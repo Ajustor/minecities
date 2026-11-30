@@ -171,21 +171,22 @@ public class FamilyScenes implements Scene {
 		check(stage.compute(server -> server.overworld().getEntity(couple[0]) instanceof CitizenEntity c
 				&& c.isPregnant() && c.pregnancy() > 0.8f ? null : "le ventre de la future mère ne se voit pas"));
 
-		// La future mère, de profil, de près : son ventre s'est arrondi.
+		// La future mère (à gauche) et son époux (à droite, pour comparer), figés, de près : de profil
+		// (tournés vers la gauche de l'image), puis de trois quarts face.
+		for (float yaw : new float[]{90, 45}) {
+			stage.run(server -> {
+				pose(server, couple[0], 0, -4.5, yaw);
+				pose(server, couple[1], 1.4, -4.5, yaw);
+			});
+			stage.look(0.7, Y + 1.1, -2.2, 0.7, Y + 0.9, -4.5);
+			stage.waitTicks(30);
+			stage.shot(yaw == 90 ? "family_3_pregnant_side" : "family_3_pregnant_front");
+		}
 		stage.run(server -> {
-			if (server.overworld().getEntity(couple[0]) instanceof CitizenEntity c) {
-				c.setNoAi(true);
-				c.snapTo(0.5, Y, -4.5, 90, 0);
-				c.setYHeadRot(90);
-				c.yBodyRot = 90;
-			}
-		});
-		stage.look(0.5, Y + 1.3, -2.2, 0.5, Y + 1, -4.5);
-		stage.waitTicks(10);
-		stage.shot("family_3_pregnant");
-		stage.run(server -> {
-			if (server.overworld().getEntity(couple[0]) instanceof CitizenEntity c) {
-				c.setNoAi(false);
+			for (UUID id : couple) {
+				if (server.overworld().getEntity(id) instanceof CitizenEntity c) {
+					c.setNoAi(false);
+				}
 			}
 		});
 
@@ -232,6 +233,20 @@ public class FamilyScenes implements Scene {
 			return grown && !town(server).resident(child).orElseThrow().isChild() ? null : "l'enfant n'a pas grandi";
 		}));
 		Families.setMinimum(0);
+	}
+
+	/** Le place, figé (sans IA), tourné vers {@code yaw}, pour la photo. */
+	private static void pose(MinecraftServer server, UUID id, double x, double z, float yaw) {
+		if (server.overworld().getEntity(id) instanceof CitizenEntity c) {
+			c.setNoAi(true);
+			c.getNavigation().stop();
+			c.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+			c.snapTo(x + 0.5, Y, z, yaw, 0);
+			c.setYHeadRot(yaw);
+			c.setYBodyRot(yaw);
+			c.yBodyRotO = yaw;
+			c.yHeadRotO = yaw;
+		}
 	}
 
 	/** Les deux époux mangent à leur faim. */
