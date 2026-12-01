@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## 1.20.0 — 2026-12-01
+
+### Nouveautés
+
+- Le beffroi s'élève à 32 blocs : corniche à mi-hauteur, un cadran sur chaque face, quatre pinacles à lanterne et une flèche plus élancée
+- Les chantiers acceptent un lit de n'importe quelle couleur : plus besoin de teindre ses lits à la couleur du style
+- La cloche du beffroi sonne au lever des citoyens et fait le guet : elle donne l'alerte d'elle-même quand des monstres ou des pillards approchent
+
+### Corrections
+
+- L'onglet Résumé de l'hôtel de ville ne passe plus sous les boutons du bas quand il a beaucoup à dire
 ## 1.18.1 — 2026-11-30
 
 ### Nouveautés

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.20.0 — 2026-12-01
+
+### New features
+
+- The belfry now rises 32 blocks: a mid-height cornice, a clock face on each side, four lantern pinnacles and a taller spire
+- Construction sites accept a bed of any color: no more dyeing beds to match the style
+- The belfry bell rings when citizens wake up and keeps watch: it sounds the alarm by itself when monsters or raiders approach
+
+### Fixes
+
+- The town hall Summary tab no longer runs under the bottom buttons when it has a lot to say
 ## 1.18.1 — 2026-11-30
 
 ### New features
