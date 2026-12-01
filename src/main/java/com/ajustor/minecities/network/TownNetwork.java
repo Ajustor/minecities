@@ -123,7 +123,7 @@ public final class TownNetwork {
 		}
 		// Les monuments, après les bâtiments déclarés.
 		for (com.ajustor.minecities.build.Construction construction : town.constructions()) {
-			if (construction.done() && com.ajustor.minecities.town.Monument.of(construction.blueprint()).isPresent()) {
+			if (construction.built() && com.ajustor.minecities.town.Monument.of(construction.blueprint()).isPresent()) {
 				buildings.add(new TownSnapshot.BuildingRow(construction.origin(), 0, 0,
 						List.of("blueprint." + construction.blueprint().getNamespace() + "."
 								+ construction.blueprint().getPath()), false, true));
@@ -167,9 +167,9 @@ public final class TownNetwork {
 		for (com.ajustor.minecities.build.Construction c : town.constructions()) {
 			boolean monument = com.ajustor.minecities.town.Monument.of(c.blueprint()).isPresent();
 			// Un chantier fini est déjà un bâtiment déclaré, sauf un monument (qui n'a pas de plaque).
-			if (!c.done() || monument) {
+			if (!c.built() || monument) {
 				plots.add(new TownSnapshot.Plot(c.origin(), c.min().getX(), c.min().getZ(), c.max().getX(),
-						c.max().getZ(), c.done() ? "monument" : "site"));
+						c.max().getZ(), c.built() ? "monument" : "site"));
 			}
 		}
 		return new TownSnapshot.TownMap(town.radius(), town.activeAnnexes(), Town.ANNEX_RADIUS, plots);

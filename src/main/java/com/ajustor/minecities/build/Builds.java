@@ -119,6 +119,10 @@ public final class Builds {
 		}
 		List<BuildPlan.Placement> plan = BuildPlan.of(blueprint.get(), construction.style(), construction.origin(),
 				construction.rotation());
+		if (construction.repairing()) {
+			// Une réparation repose ce qui manque, sans vider ce que les habitants ont ajouté dedans.
+			return plan.stream().filter(p -> !p.state().isAir()).toList();
+		}
 		Optional<BlockPos[]> clearing = construction.clearing();
 		if (clearing.isEmpty()) {
 			return plan;
@@ -212,7 +216,7 @@ public final class Builds {
 			}
 		}
 		for (Construction built : town.constructions()) {
-			if (built.done() && replaced.filter(r -> inside(built.min(), built.max(), grown(r))).isEmpty()
+			if (built.built() && replaced.filter(r -> inside(built.min(), built.max(), grown(r))).isEmpty()
 					&& overlaps(bounds, built.min().offset(1, 1, 1), built.max().offset(-1, -1, -1))) {
 				return true;
 			}
@@ -267,6 +271,35 @@ public final class Builds {
 		com.ajustor.minecities.town.Budget.pay(level, town, next.get().level());
 		town.order(Construction.rebuild(next.get(), BuildStyle.PLAINS, origin, Rotation.NONE, house.get().min().get(),
 				house.get().max().get()));
+		Towns.get(level.getServer()).changed();
+		return Optional.empty();
+	}
+
+	/** Les blocs du bâtiment qui ne sont plus en place (ce que coûterait sa réparation). */
+	public static int damage(ServerLevel level, Construction built) {
+		int missing = 0;
+		for (BuildPlan.Placement p : plan(level.getServer(), built)) {
+			if (!p.state().isAir() && !BuildPlan.satisfied(level.getBlockState(p.pos()), p.state())) {
+				missing++;
+			}
+		}
+		return missing;
+	}
+
+	/** Fait réparer par les bâtisseurs le bâtiment de la ville à cet endroit. Renvoie le refus, s'il y en a un. */
+	public static Optional<Component> repair(ServerLevel level, Town town, BlockPos where) {
+		Optional<Construction> built = town.builtAt(where);
+		if (built.isEmpty()) {
+			return Optional.of(Component.translatable("message.minecities.build.not_built"));
+		}
+		if (built.get().repairing() || town.constructions().stream()
+				.anyMatch(c -> !c.done() && c != built.get() && c.overlaps(built.get().min(), built.get().max()))) {
+			return Optional.of(Component.translatable("screen.minecities.building.in_progress"));
+		}
+		if (damage(level, built.get()) == 0) {
+			return Optional.of(Component.translatable("message.minecities.build.intact"));
+		}
+		built.get().repair();
 		Towns.get(level.getServer()).changed();
 		return Optional.empty();
 	}

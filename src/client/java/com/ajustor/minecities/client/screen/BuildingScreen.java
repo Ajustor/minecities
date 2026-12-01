@@ -62,6 +62,11 @@ public class BuildingScreen extends Screen {
 					.bounds(left + 10, top + HEIGHT - 26, 120, 18).build());
 			upgrade.active = building.refusal().isEmpty();
 		}
+		if (building.manager() && building.damage() > 0) {
+			addRenderableWidget(Button.builder(Component.translatable("screen.minecities.building.repair.button"),
+					b -> ClientPlayNetworking.send(new BuildingNetwork.ActionPayload(building.plaque(), "repair")))
+					.bounds(left + 134, top + HEIGHT - 26, 72, 18).build());
+		}
 		addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
 				.bounds(left + WIDTH - 90, top + HEIGHT - 26, 80, 18).build());
 	}
@@ -92,6 +97,9 @@ public class BuildingScreen extends Screen {
 		if (building.placed() >= 0) {
 			y = wrap(graphics, Component.translatable("screen.minecities.building.site", building.placed(),
 					building.total()), y, ACCENT);
+		}
+		if (building.damage() > 0) {
+			y = wrap(graphics, Component.translatable("screen.minecities.building.damage", building.damage()), y, BAD);
 		}
 		y += 5;
 		graphics.fill(left + 8, y, left + WIDTH - 8, y + 1, EDGE);

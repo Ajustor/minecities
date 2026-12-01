@@ -282,7 +282,7 @@ public final class Town {
 	public java.util.Set<Monument> monuments() {
 		java.util.Set<Monument> built = java.util.EnumSet.noneOf(Monument.class);
 		for (com.ajustor.minecities.build.Construction construction : constructions) {
-			if (construction.done()) {
+			if (construction.built()) {
 				Monument.of(construction.blueprint()).ifPresent(built::add);
 			}
 		}
@@ -930,12 +930,17 @@ public final class Town {
 	}
 
 	public boolean cancel(Construction construction) {
+		if (construction.repairing()) {
+			// Une réparation annulée laisse le bâtiment tel quel : il reste à la ville.
+			construction.finish();
+			return true;
+		}
 		return constructions.remove(construction);
 	}
 
 	/** Le bâtiment bâti par la ville à cet endroit, s'il y en a un. */
 	public Optional<Construction> builtAt(BlockPos pos) {
-		return constructions.stream().filter(c -> c.done() && c.contains(pos)).reduce((a, b) -> b);
+		return constructions.stream().filter(c -> c.built() && c.contains(pos)).reduce((a, b) -> b);
 	}
 
 	// Décrets et commerce
