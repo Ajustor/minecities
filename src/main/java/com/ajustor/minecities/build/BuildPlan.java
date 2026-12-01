@@ -5,7 +5,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.BaseTorchBlock;
 import net.minecraft.world.level.block.BedBlock;
@@ -134,6 +136,18 @@ public final class BuildPlan {
 		}
 		Item item = state.getBlock().asItem();
 		return item == Items.AIR ? Optional.empty() : Optional.of(item);
+	}
+
+	/** Ce qui fait l'affaire pour ce matériau : un lit de n'importe quelle couleur pour un lit. */
+	public static java.util.function.Predicate<ItemStack> accepts(Item material) {
+		return new ItemStack(material).is(ItemTags.BEDS) ? s -> s.is(ItemTags.BEDS) : s -> s.is(material);
+	}
+
+	/** Le nom de ce matériau pour le joueur : « Lit (toutes couleurs) » pour un lit. */
+	public static net.minecraft.network.chat.Component name(Item material) {
+		ItemStack stack = new ItemStack(material);
+		return stack.is(ItemTags.BEDS) ? net.minecraft.network.chat.Component.translatable("material.minecities.any_bed")
+				: material.getName(stack);
 	}
 
 	/** Les matériaux de tout le plan, par objet, dans l'ordre où ils servent. */

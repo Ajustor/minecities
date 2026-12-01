@@ -58,13 +58,90 @@
   ],
   [
    "         ",
-   " Vbb$bbV ",
+   " VbbbbbV ",
    " b     b ",
    " b     b ",
+   " b     b ",
+   " b     b ",
+   " b     b ",
+   " VbbbbbV ",
+   "         "
+  ],
+  [
+   "cÃÃÃÃÃÃÃc",
+   "ÇVbbcbbVÅ",
+   "Çb     bÅ",
+   "Çb     bÅ",
+   "Çc     cÅ",
+   "Çb     bÅ",
+   "Çb     bÅ",
+   "ÇVbbcbbVÅ",
+   "cÁÁÁÁÁÁÁc"
+  ],
+  [
+   "         ",
+   " VbbbbbV ",
+   " b     b ",
+   " b     b ",
+   " b     b ",
+   " b     b ",
+   " b     b ",
+   " VbbbbbV ",
+   "         "
+  ],
+  [
+   "         ",
+   " Vbb bbV ",
+   " b     b ",
+   " b     b ",
+   "         ",
+   " b     b ",
+   " b     b ",
+   " Vbb bbV ",
+   "         "
+  ],
+  [
+   "         ",
+   " Vbb bbV ",
+   " b     b ",
+   " b     b ",
+   "         ",
+   " b     b ",
+   " b     b ",
+   " Vbb bbV ",
+   "         "
+  ],
+  [
+   "         ",
+   " VbQCQbV ",
+   " b     b ",
+   " Q     Q ",
+   " C     C ",
+   " Q     Q ",
+   " b     b ",
+   " VbQCQbV ",
+   "         "
+  ],
+  [
+   "         ",
+   " VbC$CbV ",
+   " b     b ",
+   " C     C ",
    " $     $ ",
+   " C     C ",
    " b     b ",
+   " VbC$CbV ",
+   "         "
+  ],
+  [
+   "         ",
+   " VbQCQbV ",
    " b     b ",
-   " Vbb$bbV ",
+   " Q     Q ",
+   " C     C ",
+   " Q     Q ",
+   " b     b ",
+   " VbQCQbV ",
    "         "
   ],
   [
@@ -90,7 +167,7 @@
    "cÁÁÁÁÁÁÁc"
   ],
   [
-   "         ",
+   "w       w",
    " V     V ",
    "  L   L  ",
    "         ",
@@ -98,10 +175,10 @@
    "         ",
    "  L   L  ",
    " V     V ",
-   "         "
+   "w       w"
   ],
   [
-   "         ",
+   "L       L",
    " V     V ",
    "         ",
    "         ",
@@ -109,7 +186,7 @@
    "         ",
    "         ",
    " V     V ",
-   "         "
+   "L       L"
   ],
   [
    "         ",
@@ -157,6 +234,17 @@
   ],
   [
    "         ",
+   " RRRRRRR ",
+   " R     R ",
+   " R     R ",
+   " R     R ",
+   " R     R ",
+   " R     R ",
+   " RRRRRRR ",
+   "         "
+  ],
+  [
+   "         ",
    " ÒÒÒÒÒÒÒ ",
    " ÖRRRRRÔ ",
    " ÖR   RÔ ",
@@ -164,6 +252,17 @@
    " ÖR   RÔ ",
    " ÖRRRRRÔ ",
    " ÐÐÐÐÐÐÐ ",
+   "         "
+  ],
+  [
+   "         ",
+   "         ",
+   "  RRRRR  ",
+   "  R   R  ",
+   "  R   R  ",
+   "  R   R  ",
+   "  RRRRR  ",
+   "         ",
    "         "
   ],
   [
@@ -203,9 +302,31 @@
    "         ",
    "         ",
    "         ",
+   "   RRR   ",
+   "   RRR   ",
+   "   RRR   ",
+   "         ",
+   "         ",
+   "         "
+  ],
+  [
+   "         ",
+   "         ",
+   "         ",
    "   ÒÒÒ   ",
    "   ÖRÔ   ",
    "   ÐÐÐ   ",
+   "         ",
+   "         ",
+   "         "
+  ],
+  [
+   "         ",
+   "         ",
+   "         ",
+   "         ",
+   "    R    ",
+   "         ",
    "         ",
    "         ",
    "         "
@@ -238,13 +359,16 @@
   "!": "minecraft:waxed_lightning_rod[facing=up]",
   "$": "minecraft:gold_block",
   "@": "minecraft:bell[attachment=ceiling,facing=north]",
+  "C": "minecraft:chiseled_quartz_block",
   "E": "{fence}",
   "L": "minecraft:lantern[hanging=false]",
+  "Q": "minecraft:quartz_bricks",
   "R": "{fine_roof}",
   "V": "minecraft:quartz_pillar[axis=y]",
   "a": "minecraft:polished_andesite",
   "b": "minecraft:stone_bricks",
   "c": "minecraft:chiseled_stone_bricks",
+  "w": "minecraft:stone_brick_wall",
   "À": "minecraft:stone_brick_stairs[facing=north,half=bottom,shape=straight]",
   "Á": "minecraft:stone_brick_stairs[facing=north,half=top,shape=straight]",
   "Â": "minecraft:stone_brick_stairs[facing=south,half=bottom,shape=straight]",

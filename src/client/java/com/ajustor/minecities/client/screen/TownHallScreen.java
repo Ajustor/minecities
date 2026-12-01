@@ -474,52 +474,43 @@ public class TownHallScreen extends Screen {
 		return mood >= 7 ? GOOD : mood > 3 ? ACCENT : BAD;
 	}
 
+	/** Une ligne du Résumé, et l'espace en plus au-dessus. */
+	private record SummaryRow(net.minecraft.util.FormattedCharSequence text, int color, int gap) {
+	}
+
 	private void summary(GuiGraphicsExtractor graphics) {
-		int y = top + 58;
-		line(graphics, Component.translatable("screen.minecities.population", town.population(), town.citizens(),
-				town.villagers()), y, INK);
-		y += SUMMARY_LINE;
-		line(graphics, Component.translatable("screen.minecities.homes", town.homes(), town.capacity()), y, INK);
-		y += SUMMARY_LINE;
+		List<SummaryRow> rows = new java.util.ArrayList<>();
+		rows.add(new SummaryRow(Component.translatable("screen.minecities.population", town.population(), town.citizens(),
+				town.villagers()).getVisualOrderText(), INK, 0));
+		rows.add(new SummaryRow(Component.translatable("screen.minecities.homes", town.homes(), town.capacity()).getVisualOrderText(), INK, 0));
 		// La croissance : d'où viendra le prochain habitant, ou ce qui l'empêche (MC-58).
 		String growth = town.life().growth();
-		line(graphics, Component.translatable("screen.minecities.growth." + growth, town.life().growthDays(),
-				town.life().tavernLevel()), y, growth.equals("tavern") || growth.equals("newcomers") ? INK : BAD);
-		y += SUMMARY_LINE;
-		line(graphics, Component.translatable("screen.minecities.jobs", town.employed(), town.workstations()), y, INK);
-		y += SUMMARY_LINE;
+		rows.add(new SummaryRow(Component.translatable("screen.minecities.growth." + growth, town.life().growthDays(),
+				town.life().tavernLevel()).getVisualOrderText(), growth.equals("tavern") || growth.equals("newcomers") ? INK : BAD, 0));
+		rows.add(new SummaryRow(Component.translatable("screen.minecities.jobs", town.employed(), town.workstations()).getVisualOrderText(), INK, 0));
 		// Combien de jours tient le grenier (MC-79) : un enfant mange deux fois moins.
 		double eaters = town.rows().stream().mapToDouble(r -> r.child() ? 0.5 : 1).sum();
 		int days = eaters > 0 ? (int) (town.meals() / (eaters * com.ajustor.minecities.citizen.Hunger.PORTIONS_PER_DAY))
 				: -1;
-		line(graphics, days < 0 ? Component.translatable("screen.minecities.meals", town.meals())
-						: Component.translatable("screen.minecities.meals.days", town.meals(), days), y,
-				town.meals() > 0 && days != 0 ? INK : BAD);
-		y += SUMMARY_LINE;
+		rows.add(new SummaryRow((days < 0 ? Component.translatable("screen.minecities.meals", town.meals())
+						: Component.translatable("screen.minecities.meals.days", town.meals(), days)).getVisualOrderText(), town.meals() > 0 && days != 0 ? INK : BAD, 0));
 		TownSnapshot.Life life = town.life();
-		line(graphics, Component.translatable("screen.minecities.treasury", life.treasury(), life.earnedToday()), y,
-				ACCENT);
-		y += SUMMARY_LINE;
+		rows.add(new SummaryRow(Component.translatable("screen.minecities.treasury", life.treasury(), life.earnedToday()).getVisualOrderText(), ACCENT, 0));
 		if (!town.council().specialty().equals(Specialty.NONE.serializedName())) {
 			String key = "specialty.minecities." + town.council().specialty();
 			// L'effet ne tient pas sur la ligne : il est au survol, dans l'onglet Mairie.
-			line(graphics, Component.translatable("screen.minecities.specialty", Component.translatable(key)), y, ACCENT);
-			y += SUMMARY_LINE;
+			rows.add(new SummaryRow(Component.translatable("screen.minecities.specialty", Component.translatable(key)).getVisualOrderText(), ACCENT, 0));
 		}
 		if (town.council().budget()) {
 			int box = town.council().taxBox();
-			line(graphics, box >= 0 ? Component.translatable("screen.minecities.tax_box", box)
-					: Component.translatable("screen.minecities.tax_box.none"), y, box >= 0 ? INK : FADED);
-			y += SUMMARY_LINE;
+			rows.add(new SummaryRow((box >= 0 ? Component.translatable("screen.minecities.tax_box", box)
+					: Component.translatable("screen.minecities.tax_box.none")).getVisualOrderText(), box >= 0 ? INK : FADED, 0));
 		}
 		if (life.maxAnnexes() > 0) {
-			line(graphics, Component.translatable("screen.minecities.annexes", life.annexes(), life.maxAnnexes()), y,
-					INK);
-			y += SUMMARY_LINE;
+			rows.add(new SummaryRow(Component.translatable("screen.minecities.annexes", life.annexes(), life.maxAnnexes()).getVisualOrderText(), INK, 0));
 		}
 		if (life.appeal() > 0) {
-			line(graphics, Component.translatable("screen.minecities.appeal", life.appeal()), y, ACCENT);
-			y += SUMMARY_LINE;
+			rows.add(new SummaryRow(Component.translatable("screen.minecities.appeal", life.appeal()).getVisualOrderText(), ACCENT, 0));
 		}
 		if (life.mood() >= 0) {
 			double mood = life.mood() / 10.0;
@@ -540,61 +531,63 @@ public class TownHallScreen extends Screen {
 				text.append(Component.translatable("screen.minecities.mood.worries",
 						net.minecraft.network.chat.ComponentUtils.formatList(worries, Component.literal(", "))));
 			}
-			line(graphics, text, y, moodColor(mood));
-			y += SUMMARY_LINE;
+			rows.add(new SummaryRow(text.getVisualOrderText(), moodColor(mood), 0));
 		}
 		if (life.alarmed()) {
-			line(graphics, Component.translatable("screen.minecities.alarmed"), y, BAD);
-			y += SUMMARY_LINE;
+			rows.add(new SummaryRow(Component.translatable("screen.minecities.alarmed").getVisualOrderText(), BAD, 0));
 		}
 		if (!life.disaster().isEmpty()) {
-			line(graphics, Component.translatable("screen.minecities.disaster." + life.disaster()), y, BAD);
-			y += SUMMARY_LINE;
+			rows.add(new SummaryRow(Component.translatable("screen.minecities.disaster." + life.disaster()).getVisualOrderText(), BAD, 0));
 		}
 		if (life.partying()) {
-			line(graphics, Component.translatable("screen.minecities.partying"), y, FESTIVE);
-			y += SUMMARY_LINE;
+			rows.add(new SummaryRow(Component.translatable("screen.minecities.partying").getVisualOrderText(), FESTIVE, 0));
 		} else if (!life.canCelebrate()) {
 			long minutes = Math.max(1, life.untilFestival() / 1200);
-			line(graphics, Component.translatable("screen.minecities.next_festival", minutes), y, FADED);
-			y += SUMMARY_LINE;
+			rows.add(new SummaryRow(Component.translatable("screen.minecities.next_festival", minutes).getVisualOrderText(), FADED, 0));
 		}
-		y += 6;
-		y = nextStep(graphics, y);
+		nextStep(rows, 6);
 		if (!town.requests().isEmpty()) {
-			y += 6;
-			line(graphics, Component.translatable("screen.minecities.pending", town.requests().size()), y, ACCENT);
+			rows.add(new SummaryRow(Component.translatable("screen.minecities.pending", town.requests().size())
+					.getVisualOrderText(), ACCENT, 6));
+		}
+		// Trop de lignes pour l'interligne habituel : on serre, jusqu'à la hauteur des lettres, pour ne pas
+		// passer sous les boutons du bas.
+		int gaps = rows.stream().mapToInt(SummaryRow::gap).sum();
+		int room = HEIGHT - 28 - 58 - font.lineHeight - gaps;
+		int step = rows.size() < 2 ? SUMMARY_LINE
+				: Math.max(font.lineHeight, Math.min(SUMMARY_LINE, room / (rows.size() - 1)));
+		int y = top + 58;
+		for (SummaryRow row : rows) {
+			y += row.gap();
+			graphics.text(font, row.text(), left + 14, y, row.color(), false);
+			y += step;
 		}
 	}
 
 	/**
 	 * La prochaine étape : le palier suivant, ses conditions cochées ou non (trois, puis deux par ligne),
-	 * et le conseil pour la première qui manque. Rend la hauteur atteinte.
+	 * et le conseil pour la première qui manque ; la première ligne vient après {@code gap} pixels.
 	 */
-	private int nextStep(GuiGraphicsExtractor graphics, int y) {
+	private void nextStep(List<SummaryRow> rows, int gap) {
 		com.ajustor.minecities.network.NextStep next = town.next();
-		line(graphics, next.title(), y, ACCENT);
-		y += SUMMARY_LINE;
+		rows.add(new SummaryRow(next.title().getVisualOrderText(), ACCENT, gap));
 		List<com.ajustor.minecities.town.TownTier.Condition> conditions = next.conditions();
 		for (int from = 0; from < conditions.size(); from += 3) {
-			MutableComponent row = Component.empty();
+			MutableComponent line = Component.empty();
 			for (com.ajustor.minecities.town.TownTier.Condition c
 					: conditions.subList(from, Math.min(from + 3, conditions.size()))) {
-				if (!row.getSiblings().isEmpty()) {
-					row.append("   ");
+				if (!line.getSiblings().isEmpty()) {
+					line.append("   ");
 				}
-				row.append(next.condition(c).withColor((c.met() ? GOOD : BAD) & 0xFFFFFF));
+				line.append(next.condition(c).withColor((c.met() ? GOOD : BAD) & 0xFFFFFF));
 			}
-			line(graphics, row, y, INK);
-			y += SUMMARY_LINE;
+			rows.add(new SummaryRow(line.getVisualOrderText(), INK, 0));
 		}
 		if (next.advice().isPresent()) {
 			for (net.minecraft.util.FormattedCharSequence text : font.split(next.advice().get(), WIDTH - 28)) {
-				graphics.text(font, text, left + 14, y, INK, false);
-				y += SUMMARY_LINE;
+				rows.add(new SummaryRow(text, INK, 0));
 			}
 		}
-		return y;
 	}
 
 	private void citizens(GuiGraphicsExtractor graphics) {
