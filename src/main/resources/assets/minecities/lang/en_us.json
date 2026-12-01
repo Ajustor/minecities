@@ -803,6 +803,7 @@
   "blueprint.minecities.kind.monument": "monument",
   "blueprint.minecities.statue": "Statue",
   "blueprint.minecities.fountain": "Fountain",
+  "material.minecities.any_bed": "Bed (any color)",
   "blueprint.minecities.belfry": "Belfry",
   "message.minecities.build.monument_once": "The town already has this monument (%s): one of each per town.",
   "mood.minecities.monuments": "the town's monuments",

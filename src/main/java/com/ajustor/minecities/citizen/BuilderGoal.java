@@ -286,7 +286,7 @@ class BuilderGoal extends WorkGoal {
 				list.append(", ");
 			}
 			list.append(Component.translatable("message.minecities.build.supplied_item", count,
-					item.getName(new ItemStack(item))));
+					BuildPlan.name(item)));
 		});
 		String key = "short:" + left.keySet().stream().map(i -> net.minecraft.core.registries.BuiltInRegistries.ITEM
 				.getKey(i).toString()).sorted().collect(java.util.stream.Collectors.joining(","));
@@ -318,7 +318,9 @@ class BuilderGoal extends WorkGoal {
 		if (target.isAir()) {
 			return current.isAir() || current.canBeReplaced() && current.getFluidState().isEmpty();
 		}
-		if (current.getBlock() != target.getBlock()) {
+		// Un lit de n'importe quelle couleur fait l'affaire.
+		if (current.getBlock() != target.getBlock() && !(current.getBlock() instanceof net.minecraft.world.level.block.BedBlock
+				&& target.getBlock() instanceof net.minecraft.world.level.block.BedBlock)) {
 			return false;
 		}
 		if (target.is(Blocks.WATER)) {
@@ -410,11 +412,16 @@ class BuilderGoal extends WorkGoal {
 			cooldown = 20;
 			return;
 		}
-		material.ifPresent(this::consume);
-		level.setBlock(p.pos(), p.state(), Block.UPDATE_ALL);
+		// Un lit de la couleur qu'il porte : le plan n'en impose pas.
+		Optional<Item> used = material.flatMap(m -> citizen.inventory().stream().filter(BuildPlan.accepts(m))
+				.map(ItemStack::getItem).findFirst());
+		BlockState state = used.filter(i -> p.state().getBlock() instanceof net.minecraft.world.level.block.BedBlock)
+				.map(i -> ((net.minecraft.world.item.BlockItem) i).getBlock().withPropertiesOf(p.state())).orElse(p.state());
+		used.ifPresent(this::consume);
+		level.setBlock(p.pos(), state, Block.UPDATE_ALL);
 		// Les portes et les lits posent leur autre moitié d'eux-mêmes.
-		p.state().getBlock().setPlacedBy(level, p.pos(), p.state(), citizen, material.map(ItemStack::new).orElse(ItemStack.EMPTY));
-		level.playSound(null, p.pos(), p.state().getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0f, 0.9f);
+		state.getBlock().setPlacedBy(level, p.pos(), state, citizen, used.map(ItemStack::new).orElse(ItemStack.EMPTY));
+		level.playSound(null, p.pos(), state.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0f, 0.9f);
 		construction.markPlaced(index);
 		Towns.get(level.getServer()).changed();
 	}
@@ -714,7 +721,7 @@ class BuilderGoal extends WorkGoal {
 	}
 
 	private int count(Item item) {
-		return citizen.inventory().stream().filter(s -> s.is(item)).mapToInt(ItemStack::getCount).sum();
+		return citizen.inventory().stream().filter(BuildPlan.accepts(item)).mapToInt(ItemStack::getCount).sum();
 	}
 
 	/** Les blocs qui restent à poser au chantier et qui demandent ce matériau. */
@@ -724,7 +731,7 @@ class BuilderGoal extends WorkGoal {
 	}
 
 	private void consume(Item item) {
-		spend(citizen.inventory(), s -> s.is(item), 1);
+		spend(citizen.inventory(), BuildPlan.accepts(item), 1);
 		if (item == Items.WATER_BUCKET) {
 			citizen.carry(new ItemStack(Items.BUCKET));
 		}
@@ -749,7 +756,7 @@ class BuilderGoal extends WorkGoal {
 			makeRoom();
 			return;
 		}
-		Optional<BlockPos> source = find(supplies(), s -> s.is(item));
+		Optional<BlockPos> source = find(supplies(), BuildPlan.accepts(item));
 		// Un livreur dans la ville : le bâtisseur reste sur son chantier et lui réclame le matériau.
 		long now = level().getGameTime();
 		if (source.isPresent() && town().workers(Job.COURIER) > 0 && citizen.wanted().isEmpty()
@@ -758,7 +765,7 @@ class BuilderGoal extends WorkGoal {
 			int needed = Math.max(1, Math.min(HAUL, remaining(construction, item)));
 			citizen.request(item, needed);
 			citizen.need("wait:" + item, Component.translatable("speech.minecities.wait_courier", needed,
-					item.getName(new ItemStack(item))));
+					BuildPlan.name(item)));
 		}
 		if (citizen.wanted().filter(item::equals).isPresent()) {
 			if (now - requestedAt <= COURIER_PATIENCE) {
@@ -786,7 +793,7 @@ class BuilderGoal extends WorkGoal {
 			// le réclamera quand il aura posé tout ce qu'il pouvait.
 			int needed = Math.max(1, remaining(construction, item));
 			citizen.need("material:" + item, Component.translatable("speech.minecities.missing", needed,
-					item.getName(new ItemStack(item))));
+					BuildPlan.name(item)));
 			shortages.put(item, level().getGameTime() + RECHECK);
 			construction.release(citizen.getUUID());
 			cooldown = 1;
@@ -794,7 +801,7 @@ class BuilderGoal extends WorkGoal {
 		}
 		if (goTo(source.get())) {
 			container(source.get()).ifPresent(c -> {
-				citizen.carry(Stock.take(c, s -> s.is(item), HAUL));
+				citizen.carry(Stock.take(c, BuildPlan.accepts(item), HAUL));
 				// Tant qu'il est là, il emporte aussi ce qu'il faudra pour la suite du chantier.
 				Map<Item, Integer> ahead = BuildPlan.materials(plan.subList(construction.step(),
 						Math.min(plan.size(), construction.step() + LOOKAHEAD)));
@@ -804,7 +811,7 @@ class BuilderGoal extends WorkGoal {
 					}
 					int missing = Math.min(HAUL, e.getValue()) - count(e.getKey());
 					if (missing > 0) {
-						citizen.carry(Stock.take(c, s -> s.is(e.getKey()), missing));
+						citizen.carry(Stock.take(c, BuildPlan.accepts(e.getKey()), missing));
 					}
 				}
 			});
@@ -821,7 +828,7 @@ class BuilderGoal extends WorkGoal {
 						.inflate(LEND_RANGE), o -> o != citizen && o.isAlive()
 						&& o.job().filter(j -> j.job() == Job.BUILDER).isPresent()
 						&& o.townId().equals(citizen.townId()))) {
-			if (other.inventory().stream().noneMatch(s -> s.is(item))) {
+			if (other.inventory().stream().noneMatch(BuildPlan.accepts(item))) {
 				continue;
 			}
 			if (!claimsNeeding(construction, other, item)) {
@@ -857,7 +864,7 @@ class BuilderGoal extends WorkGoal {
 			if (wanted <= 0 || freeSlots() == 0) {
 				break;
 			}
-			if (stack.is(item)) {
+			if (BuildPlan.accepts(item).test(stack)) {
 				int moved = Math.min(wanted, stack.getCount());
 				citizen.carry(stack.split(moved));
 				wanted -= moved;

@@ -225,12 +225,16 @@ public class BuildScenes implements Scene {
 		hall.setItem(slot++, new ItemStack(Items.EMERALD, 32));
 		for (Map.Entry<Item, Integer> e : needs.entrySet()) {
 			int left = e.getValue();
+			// Des lits bleus quand le plan les veut d'une autre couleur : n'importe quelle couleur fait l'affaire.
+			Item item = new ItemStack(e.getKey()).is(net.minecraft.tags.ItemTags.BEDS)
+					? net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace("blue_bed"))
+					: e.getKey();
 			while (left > 0) {
-				int count = Math.min(left, new ItemStack(e.getKey()).getMaxStackSize());
+				int count = Math.min(left, new ItemStack(item).getMaxStackSize());
 				if (slot >= hall.getContainerSize()) {
 					throw new AssertionError("le grenier est trop petit pour les matériaux de " + id);
 				}
-				hall.setItem(slot++, new ItemStack(e.getKey(), count));
+				hall.setItem(slot++, new ItemStack(item, count));
 				left -= count;
 			}
 		}

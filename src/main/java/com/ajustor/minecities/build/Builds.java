@@ -293,9 +293,9 @@ public final class Builds {
 		player.sendSystemMessage(Component.translatable("message.minecities.build.materials")
 				.withStyle(ChatFormatting.GRAY));
 		TownService.granary(level, town).ifPresent(granary -> needs.forEach((item, count) -> {
-			int stocked = Stock.count(granary, s -> s.is(item));
+			int stocked = Stock.count(granary, BuildPlan.accepts(item));
 			player.sendSystemMessage(Component.translatable("message.minecities.build.material", count,
-					item.getName(new ItemStack(item)), Math.min(stocked, count))
+					BuildPlan.name(item), Math.min(stocked, count))
 					.withStyle(stocked >= count ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
 		}));
 	}
@@ -322,7 +322,7 @@ public final class Builds {
 			return needs;
 		}
 		List<Container> supplies = supplies(level, town);
-		needs.replaceAll((item, count) -> count - supplies.stream().mapToInt(c -> Stock.count(c, s -> s.is(item))).sum());
+		needs.replaceAll((item, count) -> count - supplies.stream().mapToInt(c -> Stock.count(c, BuildPlan.accepts(item))).sum());
 		needs.values().removeIf(count -> count <= 0);
 		return needs;
 	}
@@ -355,7 +355,7 @@ public final class Builds {
 			int wanted = e.getValue();
 			for (int i = 0; i < Inventory.INVENTORY_SIZE && wanted > 0; i++) {
 				ItemStack slot = inventory.getItem(i);
-				if (!slot.is(e.getKey())) {
+				if (!BuildPlan.accepts(e.getKey()).test(slot)) {
 					continue;
 				}
 				ItemStack moving = slot.copyWithCount(Math.min(wanted, slot.getCount()));

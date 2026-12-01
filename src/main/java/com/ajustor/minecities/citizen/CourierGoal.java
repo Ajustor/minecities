@@ -1,5 +1,6 @@
 package com.ajustor.minecities.citizen;
 
+import com.ajustor.minecities.build.BuildPlan;
 import com.ajustor.minecities.compat.BlockCompat;
 import com.ajustor.minecities.compat.EntityCompat;
 import com.ajustor.minecities.town.Job;
@@ -83,7 +84,7 @@ class CourierGoal extends WorkGoal {
 			return;
 		}
 		Item item = customer.get().wanted().orElseThrow();
-		Optional<BlockPos> source = find(supplies(), s -> s.is(item));
+		Optional<BlockPos> source = find(supplies(), BuildPlan.accepts(item));
 		if (source.isEmpty()) {
 			// Rien au grenier : le bâtisseur s'en plaindra lui-même au maire.
 			citizen.say("empty:" + item, Component.translatable("speech.minecities.granary_empty",
@@ -94,7 +95,7 @@ class CourierGoal extends WorkGoal {
 		}
 		if (goTo(source.get())) {
 			container(source.get()).ifPresent(c -> {
-				ItemStack taken = Stock.take(c, s -> s.is(item), Math.min(load(), customer.get().wantedCount()));
+				ItemStack taken = Stock.take(c, BuildPlan.accepts(item), Math.min(load(), customer.get().wantedCount()));
 				if (!taken.isEmpty()) {
 					cargo = item;
 					stow();
@@ -224,8 +225,8 @@ class CourierGoal extends WorkGoal {
 	}
 
 	private int count(Item item) {
-		int carried = citizen.inventory().stream().filter(s -> s.is(item)).mapToInt(ItemStack::getCount).sum();
-		return carried + (citizen.getMainHandItem().is(item) ? citizen.getMainHandItem().getCount() : 0);
+		int carried = citizen.inventory().stream().filter(BuildPlan.accepts(item)).mapToInt(ItemStack::getCount).sum();
+		return carried + (BuildPlan.accepts(item).test(citizen.getMainHandItem()) ? citizen.getMainHandItem().getCount() : 0);
 	}
 
 	/** Le sol sous ce point : la première case libre au-dessus d'un bloc plein, en descendant. */
@@ -254,14 +255,14 @@ class CourierGoal extends WorkGoal {
 		// Il ne donne que ce qui tient dans les poches du bâtisseur, et garde le reste.
 		int given = 0;
 		ItemStack held = citizen.getMainHandItem();
-		if (held.is(cargo)) {
+		if (BuildPlan.accepts(cargo).test(held)) {
 			ItemStack rest = customer.accept(held.copy());
 			given += held.getCount() - rest.getCount();
 			citizen.setItemSlot(EquipmentSlot.MAINHAND, rest);
 		}
 		for (int i = 0; i < citizen.inventory().size(); i++) {
 			ItemStack stack = citizen.inventory().get(i);
-			if (stack.is(cargo)) {
+			if (BuildPlan.accepts(cargo).test(stack)) {
 				ItemStack rest = customer.accept(stack.copy());
 				given += stack.getCount() - rest.getCount();
 				citizen.inventory().set(i, rest);
