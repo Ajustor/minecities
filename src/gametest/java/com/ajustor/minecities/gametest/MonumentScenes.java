@@ -161,6 +161,23 @@ public class MonumentScenes implements Scene {
 					: "trois monuments : " + town.monuments() + ", attrait " + town.appeal() + ", " + mood.factors();
 		}));
 
+		// Le guet du beffroi : trois monstres sur le territoire, et sa cloche sonne l'alerte d'elle-même.
+		stage.run(server -> {
+			ServerLevel level = server.overworld();
+			for (int i = 0; i < 3; i++) {
+				net.minecraft.world.entity.Mob husk = net.minecraft.world.entity.EntityTypes.HUSK
+						.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				husk.setNoAi(true);
+				husk.setPos(BELFRY.getX() + 12 + 0.5, Y + 1, BELFRY.getZ() + 2 * i + 0.5);
+				husk.addTag("belfry_watch");
+				level.addFreshEntity(husk);
+			}
+		});
+		waitOrExplain(stage, server -> town(server).chronicle().alarmed(server.overworld().getGameTime()), 200,
+				"le beffroi n'a pas sonné l'alerte");
+		stage.command("kill @e[tag=belfry_watch]");
+		stage.run(server -> town(server).chronicle().alarm(0));
+
 		// Un citoyen s'en réjouit.
 		stage.run(server -> TownService.immigrate(server.overworld(), town(server)));
 		waitOrExplain(stage, server -> !citizens(server).isEmpty() && citizens(server).stream().allMatch(c -> c

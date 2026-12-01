@@ -42,6 +42,7 @@ public class MineCities implements ModInitializer {
 		com.ajustor.minecities.citizen.Prey.register();
 		Festivals.register();
 		Alarms.register();
+		com.ajustor.minecities.town.Belfries.register();
 		com.ajustor.minecities.town.Highlights.register();
 		com.ajustor.minecities.town.Disasters.register();
 		Borders.register();

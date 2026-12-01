@@ -60,16 +60,21 @@ public final class Alarms {
 			town.chronicle().alarm(now + DURATION);
 			tell(level, town, Component.translatable("message.minecities.alarm", player.getDisplayName(), town.name())
 					.withStyle(ChatFormatting.RED));
-			for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(bell).inflate(SPOTTING),
-					m -> m instanceof Enemy && m.isAlive())) {
-				mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200));
-			}
+			spot(level, bell, SPOTTING);
 		}
 		Towns.get(level.getServer()).changed();
 	}
 
+	/** Les monstres à tant de blocs de la cloche luisent quelques secondes. */
+	static void spot(ServerLevel level, BlockPos bell, double range) {
+		for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(bell).inflate(range),
+				m -> m instanceof Enemy && m.isAlive())) {
+			mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200));
+		}
+	}
+
 	/** Dit aux joueurs du territoire, et au maire où qu'il soit. */
-	private static void tell(ServerLevel level, Town town, Component message) {
+	static void tell(ServerLevel level, Town town, Component message) {
 		for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
 			if (town.canManage(p.getUUID()) || town.contains(p.level().dimension(), p.blockPosition())) {
 				p.sendSystemMessage(message);
