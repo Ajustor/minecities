@@ -149,7 +149,8 @@ public final class BuildingNetwork {
 		}
 		return Optional.of(new BuildingSnapshot(plaque, town.name(), kind, house.isPresent(), status,
 				town.buildingLevel(plaque), beds, sleepers, jobs, placed, total, next, refusal, materials,
-				town.canManage(player.getUUID()), rebuild));
+				town.canManage(player.getUUID()), rebuild,
+				built.filter(c -> site.isEmpty()).map(c -> Builds.damage(level, c)).orElse(0)));
 	}
 
 	/** Les matériaux d'un plan, les plus nombreux d'abord, face à ce que le grenier en a. */
@@ -178,6 +179,11 @@ public final class BuildingNetwork {
 					? Builds.upgrade(level, town.get(), payload.plaque()) : Builds.rebuild(level, town.get(), payload.plaque());
 			player.sendSystemMessage(refusal.map(r -> r.copy().withStyle(ChatFormatting.RED))
 					.orElse(Component.translatable("message.minecities.building.upgrading").withStyle(ChatFormatting.GREEN)));
+		}
+		if (payload.action().equals("repair") && town.get().canManage(player.getUUID())) {
+			player.sendSystemMessage(Builds.repair(level, town.get(), payload.plaque())
+					.map(r -> r.copy().withStyle(ChatFormatting.RED))
+					.orElse(Component.translatable("message.minecities.building.repairing").withStyle(ChatFormatting.GREEN)));
 		}
 		open(level, payload.plaque(), player);
 	}

@@ -101,6 +101,35 @@ public class BuildScenes implements Scene {
 		stage.waitTicks(20);
 		stage.shot("build_1_small_house");
 
+		// L'endommager : trois blocs de mur arrachés, et un coffre posé dedans par un habitant.
+		BlockPos chest = ORIGIN.offset(3, 1, 3);
+		check(stage.compute(server -> {
+			ServerLevel level = server.overworld();
+			Construction house = town(server).builtAt(ORIGIN.offset(3, 1, 3)).orElseThrow();
+			java.util.List<BuildPlan.Placement> walls = Builds.plan(server, house).stream()
+					.filter(p -> p.pos().getY() > ORIGIN.getY() && p.state().isSolidRender()).limit(3).toList();
+			walls.forEach(p -> level.removeBlock(p.pos(), false));
+			if (level.getBlockState(chest).isAir()) {
+				level.setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState());
+			}
+			int damage = Builds.damage(level, house);
+			if (damage != 3) {
+				return "trois blocs arrachés, et la réparation en compte " + damage;
+			}
+			stock(server, SMALL);
+			return Builds.repair(level, town(server), ORIGIN.offset(3, 1, 3))
+					.map(c -> "réparation refusée : " + c.getString()).orElse(null);
+		}));
+		waitOrExplain(stage, BuildScenes::built, 6000, "la petite maison n'a pas été réparée", BuildScenes::progress);
+		check(stage.compute(server -> {
+			Construction house = town(server).builtAt(ORIGIN.offset(3, 1, 3)).orElseThrow();
+			int damage = Builds.damage(server.overworld(), house);
+			return damage > 0 ? "il manque encore " + damage + " blocs après la réparation"
+					: !server.overworld().getBlockState(chest).is(Blocks.CHEST) ? "la réparation a cassé le coffre d'un habitant"
+					: homeBeds(server) != 2 ? "la maison réparée n'a plus ses deux lits" : null;
+		}));
+		stage.run(server -> server.overworld().removeBlock(chest, false));
+
 		// L'agrandir : la grande maison, au même endroit.
 		check(stage.compute(server -> {
 			stock(server, LARGE);

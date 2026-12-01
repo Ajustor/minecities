@@ -290,6 +290,9 @@ public class StationScenes implements Scene {
 			if (!read.next().equals(b.next()) || read.materials().size() != b.materials().size()) {
 				wrong.add("relu autrement");
 			}
+			if (b.damage() != 0) {
+				wrong.add("la maison neuve se dit endommagée de " + b.damage() + " blocs");
+			}
 			return wrong.isEmpty() ? null : String.join(" ; ", wrong);
 		}));
 
@@ -311,8 +314,17 @@ public class StationScenes implements Scene {
 		});
 		stage.waitTicks(3);
 		stage.shot("stations_1_builder");
-		BuildingSnapshot house = stage.compute(server -> BuildingNetwork.snapshot(server.overworld(),
-				RaidScenes.plaque(server.overworld(), BUILT).orElseThrow(), mayor(server)).orElseThrow());
+		// Endommagée : deux blocs de mur arrachés, le bouton Réparer paraît.
+		BuildingSnapshot house = stage.compute(server -> {
+			ServerLevel level = server.overworld();
+			Construction built = town(server).builtAt(BUILT).orElseThrow();
+			com.ajustor.minecities.build.Builds.plan(server, built).stream()
+					.filter(p -> p.pos().getY() > BUILT.getY() && p.state().isSolidRender()).limit(2)
+					.forEach(p -> level.removeBlock(p.pos(), false));
+			return BuildingNetwork.snapshot(level, RaidScenes.plaque(level, BUILT).orElseThrow(), mayor(server))
+					.orElseThrow();
+		});
+		check(house.damage() == 2 ? null : "deux blocs arrachés, l'écran en compte " + house.damage());
 		stage.client(mc -> mc.gui.setScreen(new BuildingScreen(house)));
 		stage.waitTicks(3);
 		stage.shot("stations_2_building");

@@ -28,7 +28,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.Property;
 
 import java.util.List;
 import java.util.Map;
@@ -308,37 +307,9 @@ class BuilderGoal extends WorkGoal {
 		return citizen.getMainHandItem().is(tool) || citizen.inventory().stream().anyMatch(s -> s.is(tool));
 	}
 
-	/**
-	 * Le bloc voulu est-il en place ? On compare le bloc et ce qui se choisit à la pose (orientation,
-	 * moitié, type de dalle…), pas ce qui change tout seul : les raccords des vitres et des barrières,
-	 * la forme des escaliers, une porte ouverte, un lit occupé. Sinon le bâtisseur reposerait sans
-	 * fin une vitre qui s'est raccordée à ses voisins.
-	 */
 	static boolean satisfied(BlockState current, BlockState target) {
-		if (target.isAir()) {
-			return current.isAir() || current.canBeReplaced() && current.getFluidState().isEmpty();
-		}
-		// Un lit de n'importe quelle couleur fait l'affaire.
-		if (current.getBlock() != target.getBlock() && !(current.getBlock() instanceof net.minecraft.world.level.block.BedBlock
-				&& target.getBlock() instanceof net.minecraft.world.level.block.BedBlock)) {
-			return false;
-		}
-		if (target.is(Blocks.WATER)) {
-			// L'eau qui coule d'une source voisine n'en est pas une : le bassin d'une fontaine resterait en pente.
-			return current.getFluidState().isSource();
-		}
-		for (Property<?> property : PLACEMENT) {
-			if (target.hasProperty(property) && !current.getValue(property).equals(target.getValue(property))) {
-				return false;
-			}
-		}
-		return true;
+		return BuildPlan.satisfied(current, target);
 	}
-
-	private static final List<Property<?>> PLACEMENT = List.of(BlockStateProperties.FACING,
-			BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.AXIS, BlockStateProperties.HORIZONTAL_AXIS,
-			BlockStateProperties.HALF, BlockStateProperties.DOUBLE_BLOCK_HALF, BlockStateProperties.BED_PART,
-			BlockStateProperties.SLAB_TYPE, BlockStateProperties.ATTACH_FACE, BlockStateProperties.DOOR_HINGE);
 
 	/** Ce qu'on ne casse pas : la roche-mère, l'hôtel de ville, ses annexes et sa boîte à impôts, les plaques des autres maisons. */
 	private boolean unbreakable(BlockState current, BuildPlan.Placement p) {

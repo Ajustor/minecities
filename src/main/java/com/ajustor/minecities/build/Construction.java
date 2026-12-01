@@ -34,18 +34,20 @@ public final class Construction {
 			BlockPos.CODEC.listOf().optionalFieldOf("scaffolding", List.of()).forGetter(c -> List.copyOf(c.scaffolding)),
 			BlockPos.CODEC.optionalFieldOf("clear_min").forGetter(c -> c.clearMin),
 			BlockPos.CODEC.optionalFieldOf("clear_max").forGetter(c -> c.clearMax),
-			Codec.BOOL.optionalFieldOf("paused", false).forGetter(c -> c.paused)
+			Codec.BOOL.optionalFieldOf("paused", false).forGetter(c -> c.paused),
+			Codec.BOOL.optionalFieldOf("repairing", false).forGetter(c -> c.repairing)
 	).apply(i, (id, blueprint, style, origin, rotation, min, max, step, done, scaffolding, clearMin, clearMax,
-			paused) -> {
+			paused, repairing) -> {
 		Construction c = new Construction(id, blueprint, BuildStyle.fromSerializedName(style).orElse(BuildStyle.PLAINS),
 				origin, rotation, min, max, step, done, scaffolding);
 		c.clearMin = clearMin;
 		c.clearMax = clearMax;
 		c.paused = paused;
+		c.repairing = repairing;
 		return c;
 	}));
 
-	private final UUID id;
+	private UUID id;
 	private final Identifier blueprint;
 	private final BuildStyle style;
 	private final BlockPos origin;
@@ -59,6 +61,8 @@ public final class Construction {
 	private Optional<BlockPos> clearMax = Optional.empty();
 	/** Le maire l'a suspendu (MC-84) : les bâtisseurs passent au suivant, ou attendent. */
 	private boolean paused;
+	/** Bâti, endommagé depuis : le bâtisseur repose ce qui manque, sans rien casser. */
+	private boolean repairing;
 
 	public boolean paused() {
 		return paused;
@@ -193,12 +197,37 @@ public final class Construction {
 		claims.values().removeIf(builder::equals);
 	}
 
+	/** Fini, et pas en réparation : il n'y a rien à y faire. */
 	public boolean done() {
+		return done && !repairing;
+	}
+
+	/** Bâti une fois : le bâtiment compte pour la ville, même en réparation. */
+	public boolean built() {
 		return done;
+	}
+
+	public boolean repairing() {
+		return repairing;
+	}
+
+	/** Rouvre le bâtiment fini pour que le bâtisseur repose ce qui manque. */
+	public void repair() {
+		// Un nouvel identifiant : les bâtisseurs qui gardaient le plan d'avant (avec ses vides) le recalculent.
+		id = UUID.randomUUID();
+		repairing = true;
+		paused = false;
+		step = 0;
+		placed.clear();
+		claims.clear();
+		// Ce qu'il remplaçait est déjà dégagé : on ne redémolit pas.
+		clearMin = Optional.empty();
+		clearMax = Optional.empty();
 	}
 
 	public void finish() {
 		done = true;
+		repairing = false;
 	}
 
 	public List<BlockPos> scaffolding() {

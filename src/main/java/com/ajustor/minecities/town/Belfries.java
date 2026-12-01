@@ -126,7 +126,7 @@ public final class Belfries {
 		}
 		BELLS.remove(town.id());
 		for (Construction c : town.constructions()) {
-			if (c.done() && Monument.of(c.blueprint()).filter(m -> m == Monument.BELFRY).isPresent()) {
+			if (c.built() && Monument.of(c.blueprint()).filter(m -> m == Monument.BELFRY).isPresent()) {
 				for (BlockPos pos : BlockPos.betweenClosed(c.min(), c.max())) {
 					if (level.getBlockState(pos).is(Blocks.BELL)) {
 						BELLS.put(town.id(), pos.immutable());

@@ -27,10 +27,12 @@ import java.util.Optional;
  * @param refusal  pourquoi on ne peut pas l'améliorer (vide si on peut)
  * @param manager  celui qui regarde peut-il commander l'amélioration ?
  * @param rebuild  fait à la main : l'amélioration le rebâtit au niveau 2 de sa famille, à sa place
+ * @param damage   les blocs qui manquent au bâtiment de la ville (0 s'il est intact ou déjà en chantier)
  */
 public record BuildingSnapshot(BlockPos plaque, String town, String kind, boolean valid, Component status, int level,
 		int beds, int sleepers, List<String> jobs, int placed, int total, Optional<Component> next,
-		Optional<Component> refusal, List<Material> materials, boolean manager, boolean rebuild)
+		Optional<Component> refusal, List<Material> materials, boolean manager, boolean rebuild,
+		int damage)
 		implements CustomPacketPayload {
 	public static final Type<BuildingSnapshot> TYPE = new Type<>(MineCities.id("open_building"));
 
@@ -68,6 +70,7 @@ public record BuildingSnapshot(BlockPos plaque, String town, String kind, boolea
 		}
 		buf.writeBoolean(s.manager);
 		buf.writeBoolean(s.rebuild);
+		buf.writeVarInt(s.damage);
 	}
 
 	private static BuildingSnapshot read(RegistryFriendlyByteBuf buf) {
@@ -94,7 +97,7 @@ public record BuildingSnapshot(BlockPos plaque, String town, String kind, boolea
 			materials.add(new Material(ItemStack.STREAM_CODEC.decode(buf), buf.readVarInt(), buf.readVarInt()));
 		}
 		return new BuildingSnapshot(plaque, town, kind, valid, status, level, beds, sleepers, jobs, placed, total, next,
-				refusal, materials, buf.readBoolean(), buf.readBoolean());
+				refusal, materials, buf.readBoolean(), buf.readBoolean(), buf.readVarInt());
 	}
 
 	@Override
