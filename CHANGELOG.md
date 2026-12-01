@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.21.0 — 2026-12-01
+
+### New features
+
+- A damaged town building can be repaired from its screen: the builder puts back the missing blocks
+
+### Fixes
+
+- The plan screen's cost tooltip follows the chosen style
 ## 1.20.0 — 2026-12-01
 
 ### New features

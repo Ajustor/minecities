@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 1.21.0 — 2026-12-01
+
+### Nouveautés
+
+- Un bâtiment de la ville endommagé se répare depuis son écran : le bâtisseur repose les blocs manquants
+
+### Corrections
+
+- L'infobulle des coûts de l'écran du plan suit le style choisi
 ## 1.20.0 — 2026-12-01
 
 ### Nouveautés
