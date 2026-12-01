@@ -249,63 +249,86 @@ def fountain():
 
 def belfry():
     """
-    Le beffroi : une tour carrée de 7 x 7 sur un socle de 9 x 9, chaînée de quartz, une entrée au
-    nord, des meurtrières et un cadran d'or sur chaque face ; au-dessus d'une corniche, la chambre des
-    cloches s'ouvre en grands arcs sur les quatre côtés, la cloche pendue au milieu ; puis une
-    flèche aiguë (le toit noble du style) qu'une pointe d'or et un paratonnerre
-    terminent.
+    Le beffroi : une tour carrée de 7 x 7 sur un socle de 9 x 9, chaînée de quartz, haute de 32 blocs.
+    Un fût de treize rangs : l'entrée au nord, des meurtrières, une corniche à mi-hauteur, des baies, puis
+    un cadran sur chaque face (une croix de quartz ciselé autour d'un cœur d'or). Au-dessus d'une
+    seconde corniche, quatre pinacles portent chacun une lanterne ; la chambre des cloches s'ouvre en
+    grands arcs sur les quatre côtés, la cloche pendue au milieu ; puis une flèche aiguë (le toit noble
+    du style) qu'une pointe d'or et un paratonnerre terminent.
     """
-    g = Grid(9, 21)
+    g = Grid(9, 32)
     # Le socle : un empattement de marches autour de la tour.
     g.fill(0, 0, 0, 8, 0, 8, "a")
     g.ring(0, 0, "b", corner="c")
     g.stair_ring(1, 0, "stone_brick", corner="c")
-    # Le fût (y = 1..6) : des murs de pierre taillée, des chaînes d'angle de quartz.
-    for y in range(1, 7):
+    # Le fût (y = 1..13) : des murs de pierre taillée, des chaînes d'angle de quartz.
+    for y in range(1, 14):
         g.ring(y, 1, "b", corner="V")
     g.fill(2, 0, 2, 6, 0, 6, "b")
     # L'entrée, au nord, sous un linteau de pierre ciselée.
     g.set(4, 1, 1, " ")
     g.set(4, 2, 1, " ")
     g.set(4, 3, 1, "c")
-    # Des meurtrières (sauf au nord, au-dessus de la porte), un cadran d'or plus haut.
+    # Des meurtrières (sauf au nord, au-dessus de la porte).
     for x, z in ((4, 7), (1, 4), (7, 4)):
         g.set(x, 3, z, " ")
         g.set(x, 4, z, " ")
-    g.mids(5, 1, "$")
+    # La corniche de mi-hauteur : un bandeau ciselé que souligne un rang d'escaliers renversés.
+    g.ring(6, 1, "b", corner="V")
+    g.mids(6, 1, "c")
+    g.stair_ring(6, 0, "stone_brick", half="top", corner="c")
+    # Des baies sur les quatre faces.
+    for y in (8, 9):
+        g.mids(y, 1, " ")
+    # Les cadrans : une croix de quartz ciselé, un cœur d'or, des coins de briques de quartz.
+    for i in (3, 5):
+        for y in (10, 12):
+            for x, z in ((i, 1), (i, 7), (1, i), (7, i)):
+                g.set(x, y, z, "Q")
+        for x, z in ((i, 1), (i, 7), (1, i), (7, i)):
+            g.set(x, 11, z, "C")
+    for y in (10, 12):
+        g.mids(y, 1, "C")
+    g.mids(11, 1, "$")
     # La corniche et le plancher de la chambre des cloches.
-    g.fill(1, 7, 1, 7, 7, 7, "b")
-    g.ring(7, 1, "c", corner="V")
-    g.stair_ring(7, 0, "stone_brick", half="top", corner="c")
-    # La chambre (y = 8..11) : des piliers d'angle, un grand arc par face, ouvert de 2 à 6 jusqu'en
-    # y = 10, de 3 à 5 en y = 11, chanfreiné aux reins ; des lanternes dedans.
-    for y in range(8, 12):
+    g.fill(1, 14, 1, 7, 14, 7, "b")
+    g.ring(14, 1, "c", corner="V")
+    g.stair_ring(14, 0, "stone_brick", half="top", corner="c")
+    # Les pinacles : un muret aux quatre angles de la corniche, une lanterne dessus.
+    g.corners(15, 0, "w")
+    g.corners(16, 0, "L")
+    # La chambre (y = 15..18) : des piliers d'angle, un grand arc par face, ouvert de 2 à 6 jusqu'en
+    # y = 17, de 3 à 5 en y = 18, chanfreiné aux reins ; des lanternes dedans.
+    for y in range(15, 19):
         g.corners(y, 1, "V")
     for side in ("north", "south", "west", "east"):
         for i, facing in ((2, "west" if side in ("north", "south") else "north"),
                           (6, "east" if side in ("north", "south") else "south")):
             x, z = {"north": (i, 1), "south": (i, 7), "west": (1, i), "east": (7, i)}[side]
-            g.set(x, 11, z, stair("stone_brick", facing, "top"))
-    g.corners(8, 2, "L")
+            g.set(x, 18, z, stair("stone_brick", facing, "top"))
+    g.corners(15, 2, "L")
     # La cloche, pendue au plafond par un poteau.
-    g.set(4, 11, 4, "E")
-    g.set(4, 10, 4, "@")
+    g.set(4, 18, 4, "E")
+    g.set(4, 17, 4, "@")
     # Le bandeau et le plafond.
-    g.fill(1, 12, 1, 7, 12, 7, "b")
-    g.corners(12, 1, "V")
-    g.mids(12, 1, "c")
+    g.fill(1, 19, 1, 7, 19, 7, "b")
+    g.corners(19, 1, "V")
+    g.mids(19, 1, "c")
     # La flèche, creuse : des pans d'escaliers, deux fois plus raides que larges,
     # une pointe d'or et un paratonnerre.
-    g.stair_ring(13, 0, "roof")
-    g.ring(13, 1, "R")
-    g.stair_ring(14, 1, "roof")
-    g.ring(14, 2, "R")
-    g.ring(15, 2, "R")
-    g.stair_ring(16, 2, "roof")
-    g.ring(16, 3, "R")
-    g.fill(3, 17, 3, 5, 17, 5, "R")
-    g.stair_ring(18, 3, "roof")
-    g.set(4, 18, 4, "R")
-    g.set(4, 19, 4, "$")
-    g.set(4, 20, 4, "!")
+    g.stair_ring(20, 0, "roof")
+    g.ring(20, 1, "R")
+    g.ring(21, 1, "R")
+    g.stair_ring(22, 1, "roof")
+    g.ring(22, 2, "R")
+    g.ring(23, 2, "R")
+    g.ring(24, 2, "R")
+    g.stair_ring(25, 2, "roof")
+    g.ring(25, 3, "R")
+    g.fill(3, 26, 3, 5, 27, 5, "R")
+    g.stair_ring(28, 3, "roof")
+    g.set(4, 28, 4, "R")
+    g.set(4, 29, 4, "R")
+    g.set(4, 30, 4, "$")
+    g.set(4, 31, 4, "!")
     return g.rows()
