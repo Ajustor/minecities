@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.22.0 — 2026-12-02
+
+### Nouveautés
+
+- Les creepers n'explosent plus sur le territoire d'une ville
 ## 1.21.0 — 2026-12-01
 
 ### Nouveautés

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.22.0 — 2026-12-02
+
+### New features
+
+- Creepers no longer explode on a town's territory
 ## 1.21.0 — 2026-12-01
 
 ### New features
