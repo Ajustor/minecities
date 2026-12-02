@@ -642,7 +642,7 @@
   "guide.minecities.recipes.1": "Plaque: wooden slab, iron nugget, black dye.\nLedger: book, feather, barrel, in a column.\nWinch: logs, string, planks, chain.\nAnnex: planks, map, barrel, logs.",
   "guide.minecities.recipes.2": "Tax box: iron, emerald, chest, dark oak planks.\nCoat: leather and wool.\nStations: a crafting table and the job's item.\n\nThe recipe book shows them all.",
   "guide.minecities.defense": "Defence",
-  "guide.minecities.defense.1": "From 8 residents, pillagers may attack at dusk. Guards, archers and the inventor's golems defend the town hall.\n\nA victory brings emeralds.",
+  "guide.minecities.defense.1": "From 8 residents, pillagers may attack at dusk. Guards, archers and the inventor's golems defend the town hall.\n\nA victory brings emeralds. On the territory, creepers do not explode.",
   "guide.minecities.defense.2": "Ring a bell on the territory: a two-minute alert. Civilians take shelter, guards rush in, monsters glow.\n\nRing again to end it.",
   "guide.minecities.council": "Town council",
   "guide.minecities.council.1": "Festival: 8 emeralds from the granary, everyone dances and is happier for a day.\n\nDecrees, from the town tier: rationing, overtime, holiday, curfew, open borders (Council tab).",

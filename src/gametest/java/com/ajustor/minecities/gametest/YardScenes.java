@@ -129,6 +129,18 @@ public class YardScenes implements Scene {
 			hunters.forEach(id -> discard(server, id));
 			discard(server, piglin);
 		});
+
+		// Un creeper allumé sur le territoire : il siffle, se dégonfle, et le sol reste entier.
+		BlockPos ground = HALL.offset(8, -1, 8);
+		UUID creeper = stage.compute(server -> {
+			UUID id = spawn(server.overworld(), EntityTypes.CREEPER, ground.above());
+			((net.minecraft.world.entity.monster.Creeper) server.overworld().getEntity(id)).ignite();
+			return id;
+		});
+		stage.waitTicks(80);
+		check(stage.compute(server -> server.overworld().getEntity(creeper) == null ? "le creeper a explosé en ville"
+				: server.overworld().getBlockState(ground).isAir() ? "le sol sous le creeper a sauté" : null));
+		stage.run(server -> discard(server, creeper));
 	}
 
 	private static UUID spawn(ServerLevel level, EntityType<? extends Mob> type, BlockPos pos) {
