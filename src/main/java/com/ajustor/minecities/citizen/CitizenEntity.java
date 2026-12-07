@@ -703,6 +703,11 @@ public class CitizenEntity extends PathfinderMob {
 		if (traveler || !(level() instanceof ServerLevel serverLevel)) {
 			return;
 		}
+		// Endormi hors de l'heure (rechargé au matin dans son lit) ou qu'un autre but fait marcher : il
+		// se lève, au lieu d'avancer allongé.
+		if (isSleeping() && (!getNavigation().isDone() || !SleepInBedGoal.bedtime(this) && !bedridden())) {
+			stopSleeping();
+		}
 		doors.tick();
 		unjam();
 		if (speechTicks > 0 && --speechTicks == 0) {

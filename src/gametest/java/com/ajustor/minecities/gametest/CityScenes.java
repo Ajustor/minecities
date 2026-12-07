@@ -130,6 +130,10 @@ public class CityScenes implements Scene {
 		stage.shot("city_3_night");
 		stage.command("time set 1000");
 		stage.waitFor(server -> citizens(server).stream().noneMatch(CitizenEntity::isSleeping), 400);
+		// Rechargé couché en plein jour (sauvé endormi la nuit) : il se lève, au lieu de marcher allongé.
+		stage.run(server -> citizens(server).forEach(c -> c.bed().ifPresent(c::startSleeping)));
+		waitOrExplain(stage, server -> citizens(server).stream().noneMatch(CitizenEntity::isSleeping), 40,
+				"des citoyens couchés en plein jour ne se lèvent pas");
 
 		// Des villageois vanilla sur le territoire comptent dans la population (sans devenir citoyens).
 		for (int i = 0; i < 3; i++) {
