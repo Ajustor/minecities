@@ -4,7 +4,8 @@
 	"package": "com.ajustor.minecities.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"ClientLanguageMixin"
+		"ClientLanguageMixin",
+		"SoundEngineMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

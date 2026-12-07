@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * Les réglages du mod, ouverts depuis le menu des mods (Mod Menu) : la langue des textes du mod, la voix
- * des citoyens et son volume.
+ * des citoyens et son volume, le silence des villageois.
  * Rien n'est écrit avant « Terminé » ; la langue ne se recharge que si elle a changé.
  */
 public class ConfigScreen extends Screen {
@@ -64,6 +64,10 @@ public class ConfigScreen extends Screen {
 				return (int) Math.round(value * 100);
 			}
 		});
+		addRenderableWidget(CycleButton.onOffBuilder(client.muteVillagers())
+				.withTooltip(on -> Tooltip.create(Component.translatable("config.minecities.mute_villagers.tooltip")))
+				.create(x, 125, BUTTON_WIDTH, 20, Component.translatable("config.minecities.mute_villagers"),
+						(button, on) -> client = client.withMuteVillagers(on)));
 		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
 				.bounds((width - 200) / 2, height - 28, 200, 20).build());
 	}
