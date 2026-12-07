@@ -122,7 +122,10 @@ public class YardScenes implements Scene {
 		waitOrExplain(stage, server -> hunters.stream().allMatch(id -> server.overworld().getEntity(id) instanceof Mob m
 				&& m.getTarget() instanceof CitizenEntity), 200, "les monstres ne chassent pas les citoyens",
 				server -> hunters.stream().map(id -> server.overworld().getEntity(id) instanceof Mob m
-						? m.getType().toShortString() + "→" + m.getTarget() : id + " disparu").toList().toString());
+						? m.getType().toShortString() + "→" + m.getTarget() + " @" + m.blockPosition() + " mur=" + m.isInWall()
+						+ " bébé=" + m.isBaby() + " monture=" + m.getVehicle() + " vu=" + citizens(server).stream()
+						.mapToDouble(c -> Math.sqrt(c.distanceToSqr(m))).min().orElse(-1) + " pv=" + m.getHealth()
+						: id + " disparu").toList().toString());
 		check(stage.compute(server -> server.overworld().getEntity(piglin) instanceof Mob m && m.getTarget() != null
 				? "le piglin zombifié vise " + m.getTarget() : null));
 		stage.run(server -> {
