@@ -1048,6 +1048,8 @@
   "config.minecities.voices": "Voix des citoyens",
   "config.minecities.voices.tooltip": "Les citoyens à moins de 16 blocs disent tout haut ce qu'affiche leur bulle, avec les voix de synthèse de votre système (sous Linux, il faut espeak-ng).",
   "config.minecities.voice_volume": "Volume des voix : %s %%",
+  "config.minecities.mute_villagers": "Faire taire les villageois",
+  "config.minecities.mute_villagers.tooltip": "Coupe les sons des villageois (et des citoyens qui leur empruntent leurs « hmm ») : ambiance, cris, commerce. N'agit que chez vous.",
   "modmenu.summaryTranslation.minecities": "Des villes vivantes dans l'esprit vanilla : fondez une ville et devenez-en le maire.",
   "modmenu.descriptionTranslation.minecities": "Des villes vivantes dans l'esprit vanilla : fondez une ville avec un hôtel de ville et devenez-en le maire, bâtissez des maisons à votre façon, nourrissez vos citoyens, et passez du village à la ville, à la grande ville et à la mégalopole.",
   "item.minecities.field_marker": "Piquet de champ",

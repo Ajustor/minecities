@@ -1048,6 +1048,8 @@
   "config.minecities.voices": "Citizen voices",
   "config.minecities.voices.tooltip": "Citizens within 16 blocks speak their speech bubbles aloud, using your system's text-to-speech voices (Linux needs espeak-ng).",
   "config.minecities.voice_volume": "Voice volume: %s%%",
+  "config.minecities.mute_villagers": "Mute villagers",
+  "config.minecities.mute_villagers.tooltip": "Silences villager sounds (and the citizens who borrow their \"hmm\"): idle, hurt, trading. Only on your side.",
   "modmenu.summaryTranslation.minecities": "Living towns, vanilla style: found a town and become its mayor.",
   "modmenu.descriptionTranslation.minecities": "Living towns, vanilla style: found a town with a town hall and become its mayor, build houses your own way, feed your citizens, and grow from village to town, city and megalopolis.",
   "item.minecities.field_marker": "Field Marker",
