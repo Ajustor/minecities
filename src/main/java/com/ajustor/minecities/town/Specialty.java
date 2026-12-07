@@ -17,8 +17,9 @@ public enum Specialty {
 	FARMING("farming", EnumSet.of(Job.FARMER, Job.BREEDER, Job.FISHERMAN, Job.COOK, Job.BAKER, Job.BEEKEEPER)),
 	/** Minière : la mine, la forge, la pierre, les bijoux et le verre. */
 	MINING("mining", EnumSet.of(Job.MINER, Job.SMITH, Job.MASON, Job.JEWELER, Job.GLASSBLOWER)),
-	/** Artisanale : le bois, la laine, le cuir, les livres et les chantiers. */
-	CRAFTS("crafts", EnumSet.of(Job.LUMBERJACK, Job.CARPENTER, Job.WEAVER, Job.TANNER, Job.LIBRARIAN, Job.BUILDER)),
+	/** Artisanale : le bois, la laine, le cuir, les livres, les chantiers et les machines. */
+	CRAFTS("crafts", EnumSet.of(Job.LUMBERJACK, Job.CARPENTER, Job.WEAVER, Job.TANNER, Job.LIBRARIAN, Job.BUILDER,
+			Job.ENGINEER)),
 	/**
 	 * Marchande : le marchand gagne deux fois plus par jour et les caravanes partent deux fois plus
 	 * souvent ; pas de métier plus rapide, mais la production ralentit quand même.

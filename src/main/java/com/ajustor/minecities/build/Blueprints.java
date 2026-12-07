@@ -66,7 +66,13 @@ public final class Blueprints {
 				Identifier id = Identifier.fromNamespaceAndPath(e.getKey().getNamespace(),
 						path.substring("blueprint/".length(), path.length() - ".json".length()));
 				try (Reader reader = e.getValue().openAsReader()) {
-					loaded.put(id, Blueprint.parse(id, JsonParser.parseReader(reader).getAsJsonObject()));
+					com.google.gson.JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
+					// Un schéma qui demande un autre mod (l'atelier de l'ingénieur et Create) n'existe pas sans lui.
+					if (json.has("requires") && !net.fabricmc.loader.api.FabricLoader.getInstance()
+							.isModLoaded(json.get("requires").getAsString())) {
+						continue;
+					}
+					loaded.put(id, Blueprint.parse(id, json));
 				} catch (Exception ex) {
 					MineCities.LOGGER.error("Schéma illisible : {}", id, ex);
 				}

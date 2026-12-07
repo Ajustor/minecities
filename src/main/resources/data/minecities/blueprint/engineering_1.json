@@ -1,0 +1,100 @@
+{
+ "kind": "workshop",
+ "layers": [
+  [
+   "....^..........",
+   ".PPPPPPP.......",
+   ".P_____P..ζζζζζ",
+   ".P_____P..ζζζζζ",
+   ".P_____P..ζζζζζ",
+   ".P_____P.......",
+   "OP_____P.......",
+   ".PPPPPPP.......",
+   "..............."
+  ],
+  [
+   ".... ..........",
+   ".PPPDPPP.......",
+   ".Pt   CP.......",
+   ".Pn    P...α...",
+   ".P2    P.......",
+   ".P     P.......",
+   "OP    ЖP.......",
+   ".PPPPPPP.......",
+   "..............."
+  ],
+  [
+   "...£...........",
+   ".PPPdPPP.......",
+   ".P    +P.......",
+   "(P     P).. ...",
+   ".E     E.......",
+   "(P     P)......",
+   "OP     P.......",
+   ".PPEPPPP.......",
+   "..=.=.........."
+  ],
+  [
+   ".....J.........",
+   ".PPPPPPP.......",
+   ".P     P.......",
+   ".P     P...β...",
+   ".P     P.......",
+   ".P     P.......",
+   "OP     P.......",
+   ".PPPPPPP.......",
+   "..............."
+  ],
+  [
+   "SSSSSSSSS......",
+   "SSSSSSSSS......",
+   "SSSSSSSSS......",
+   "SSSSSSSSS......",
+   "SSSSSSSSS......",
+   "SSSSSSSSS......",
+   "OSSSSSSSS......",
+   "SSSSSSSSS......",
+   "SSSSSSSSS......"
+  ],
+  [
+   "...............",
+   "...............",
+   "...............",
+   "...............",
+   "...............",
+   "...............",
+   "*..............",
+   "...............",
+   "..............."
+  ]
+ ],
+ "key": {
+  " ": "minecraft:air",
+  "(": "{trapdoor}[facing=west,half=top,open=true]",
+  ")": "{trapdoor}[facing=east,half=top,open=true]",
+  "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
+  "+": "minecraft:potted_poppy",
+  "2": "minecraft:decorated_pot",
+  "=": "{trapdoor}[facing=south,half=top,open=true]",
+  "C": "minecraft:chest[facing=south]",
+  "D": "{door}[facing=north,half=lower,hinge=left]",
+  "E": "{fence}",
+  "J": "minecraft:lantern[hanging=true]",
+  "O": "{foundation}",
+  "P": "{frame}[axis=y]",
+  "S": "{roof_slab}[type=bottom]",
+  "^": "{steps}[facing=south,half=bottom,shape=straight]",
+  "_": "minecraft:coarse_dirt",
+  "d": "{door}[facing=north,half=upper,hinge=left]",
+  "n": "minecraft:anvil[facing=east]",
+  "t": "minecraft:torch",
+  "£": "minecities:house_plaque[facing=north]",
+  "α": "create:depot",
+  "β": "create:mechanical_press[facing=north]",
+  "ζ": "minecraft:polished_andesite",
+  "Ж": "create:millstone"
+ },
+ "upgrade": "minecities:engineering_2",
+ "tier": "town",
+ "requires": "create"
+}

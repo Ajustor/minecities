@@ -1,6 +1,7 @@
 package com.ajustor.minecities.town;
 
 import com.ajustor.minecities.compat.BlockCompat;
+import com.ajustor.minecities.compat.CreateCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BlockTags;
@@ -79,7 +80,12 @@ public enum Job {
 	 * Le tavernier, au comptoir de taverne (MC-58) : il sert à boire. Pas de bloc vanilla : un chaudron
 	 * (déjà dans des ateliers et des maisons) aurait fait des taverniers partout.
 	 */
-	TAVERNER("taverner", (level, pos, state) -> is(state, "taverner_station"), null);
+	TAVERNER("taverner", (level, pos, state) -> is(state, "taverner_station"), null),
+	/**
+	 * L'ingénieur mécanique, à la meule de Create : il moud, pétrit, presse et mélange avec les machines
+	 * de son atelier. N'existe qu'avec Create (voir {@link CreateCompat}).
+	 */
+	ENGINEER("engineer", (level, pos, state) -> CreateCompat.is(state, "millstone"), null);
 
 	/** Ce bloc est-il ce poste de travail du mod ? (par son nom : les registres du mod ne sont pas chargés partout.) */
 	private static boolean is(BlockState state, String name) {
@@ -92,9 +98,14 @@ public enum Job {
 	 */
 	public TownTier minTier() {
 		return switch (this) {
-			case MERCHANT, SMITH, JEWELER, LIBRARIAN -> TownTier.TOWN;
+			case MERCHANT, SMITH, JEWELER, LIBRARIAN, ENGINEER -> TownTier.TOWN;
 			default -> TownTier.VILLAGE;
 		};
+	}
+
+	/** Ce métier existe-t-il dans ce jeu ? L'ingénieur mécanique demande Create. */
+	public boolean available() {
+		return this != ENGINEER || CreateCompat.loaded();
 	}
 
 	/** Ce métier est-il ouvert à ce palier ? */

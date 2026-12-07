@@ -81,7 +81,8 @@ public class DataScenes implements Scene {
 				continue;
 			}
 			try (Stream<Path> files = Files.walk(dir)) {
-				files.filter(p -> p.toString().endsWith(".json")).forEach(p -> {
+				// Un schéma qui demande un mod absent (l'atelier de l'ingénieur sans Create) n'a pas à être chargé.
+				files.filter(p -> p.toString().endsWith(".json") && requiredModLoaded(p)).forEach(p -> {
 					String rel = dir.relativize(p).toString().replace('\\', '/');
 					ids.add(Identifier.fromNamespaceAndPath("minecities", rel.substring(0, rel.length() - ".json".length())));
 				});
@@ -90,5 +91,15 @@ public class DataScenes implements Scene {
 			}
 		}
 		return ids;
+	}
+
+	private static boolean requiredModLoaded(Path file) {
+		try {
+			com.google.gson.JsonElement json = com.google.gson.JsonParser.parseString(Files.readString(file));
+			return !json.isJsonObject() || !json.getAsJsonObject().has("requires")
+					|| FabricLoader.getInstance().isModLoaded(json.getAsJsonObject().get("requires").getAsString());
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
 	}
 }

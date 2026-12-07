@@ -51,6 +51,24 @@ final class Cooking {
 			new Recipe(ordered(Items.WHEAT, 2, Items.COCOA_BEANS, 1), Items.COOKIE, 8, true),
 			new Recipe(ordered(Items.WHEAT, WHEAT_PER_BREAD), Items.BREAD, 1, true));
 
+	private static List<Recipe> withDough;
+
+	/**
+	 * Les plats, et d'abord, avec Create, le pain de la pâte de l'ingénieur mécanique : une pâte, un pain
+	 * (contre trois blés sans elle).
+	 */
+	static synchronized List<Recipe> recipes() {
+		if (withDough == null) {
+			withDough = Engineering.dough().map(dough -> {
+				List<Recipe> all = new java.util.ArrayList<>();
+				all.add(new Recipe(ordered(dough, 1), Items.BREAD, 1, true));
+				all.addAll(RECIPES);
+				return List.copyOf(all);
+			}).orElse(RECIPES);
+		}
+		return withDough;
+	}
+
 	/** Le cuisinier seul : il fait tout. */
 	static final Cooking COOK = new Cooking(true, true, true);
 	/** Le maître cuisinier : de même, et le gâteau. */
@@ -93,7 +111,7 @@ final class Cooking {
 	/** Ce qu'on emporte du grenier : ce qui se cuit, et les ingrédients de ses plats. */
 	boolean isIngredient(ItemStack stack) {
 		return smoking && COOKED.containsKey(stack.getItem())
-				|| RECIPES.stream().anyMatch(r -> makes(r) && r.ingredients().containsKey(stack.getItem()));
+				|| recipes().stream().anyMatch(r -> makes(r) && r.ingredients().containsKey(stack.getItem()));
 	}
 
 	private static int count(List<ItemStack> inventory, Item item) {
@@ -106,7 +124,7 @@ final class Cooking {
 
 	boolean canCook(List<ItemStack> inventory) {
 		return smoking && inventory.stream().anyMatch(s -> COOKED.containsKey(s.getItem()) && !s.isEmpty())
-				|| RECIPES.stream().anyMatch(r -> makes(r) && has(inventory, r));
+				|| recipes().stream().anyMatch(r -> makes(r) && has(inventory, r));
 	}
 
 	/**
@@ -114,7 +132,7 @@ final class Cooking {
 	 * a plus rien à faire.
 	 */
 	ItemStack cookOne(List<ItemStack> inventory) {
-		for (Recipe recipe : RECIPES) {
+		for (Recipe recipe : recipes()) {
 			if (makes(recipe) && has(inventory, recipe)) {
 				recipe.ingredients().forEach((item, needed) -> WorkGoal.spend(inventory, s -> s.is(item), needed));
 				return new ItemStack(recipe.dish(), recipe.count());

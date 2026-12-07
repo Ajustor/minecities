@@ -43,6 +43,7 @@
 	},
 	"suggests": {
 		"jade": "*",
-		"modmenu": "*"
+		"modmenu": "*",
+		"create": "*"
 	}
 }
