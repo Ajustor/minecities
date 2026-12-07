@@ -175,7 +175,11 @@ public final class Crafts {
 			net.minecraft.world.item.Item log = item(wood + "_log");
 			net.minecraft.world.item.Item planks = item(wood + "_planks");
 			if (log != Items.AIR && planks != Items.AIR) {
-				crafts.add(new Craft(List.of(of(log, 1)), new ItemStack(planks, 4), 64));
+				// Toute bûche de l'essence fait l'affaire : écorcée, en bois, comme dans la recette vanilla.
+				net.minecraft.tags.TagKey<net.minecraft.world.item.Item> logs = net.minecraft.tags.TagKey.create(
+						net.minecraft.core.registries.Registries.ITEM,
+						net.minecraft.resources.Identifier.withDefaultNamespace(wood + "_logs"));
+				crafts.add(new Craft(List.of(new Input(s -> s.is(logs), 1)), new ItemStack(planks, 4), 64));
 			}
 		}
 		crafts.add(new Craft(List.of(new Input(s -> s.is(net.minecraft.tags.ItemTags.PLANKS), 2)),
@@ -237,7 +241,8 @@ public final class Crafts {
 		} else if (wanted == Items.COMPOSTER) {
 			craft = new Craft(List.of(planks(4)), new ItemStack(Items.COMPOSTER), ON_ORDER);
 		} else if (wanted == Items.CAMPFIRE) {
-			craft = new Craft(List.of(of(Items.STICK, 3), new Input(s -> s.is(ItemTags.LOGS), 3), of(Items.COAL, 1)),
+			craft = new Craft(List.of(of(Items.STICK, 3), new Input(s -> s.is(ItemTags.LOGS), 3),
+					new Input(s -> s.is(ItemTags.COALS), 1)),
 					new ItemStack(Items.CAMPFIRE), ON_ORDER);
 		}
 		return java.util.Optional.ofNullable(craft);
@@ -249,7 +254,8 @@ public final class Crafts {
 		if (wanted == Items.SMOOTH_STONE_SLAB) {
 			craft = new Craft(List.of(of(Items.COBBLESTONE, 2)), new ItemStack(Items.SMOOTH_STONE_SLAB, 2), ON_ORDER * 2);
 		} else if (wanted == Items.DECORATED_POT) {
-			craft = new Craft(List.of(of(Items.BRICK, 4)), new ItemStack(Items.DECORATED_POT), ON_ORDER);
+			craft = new Craft(List.of(new Input(s -> s.is(ItemTags.DECORATED_POT_INGREDIENTS), 4)),
+					new ItemStack(Items.DECORATED_POT), ON_ORDER);
 		} else if (wanted == Items.FLOWER_POT) {
 			craft = new Craft(List.of(of(Items.BRICK, 3)), new ItemStack(Items.FLOWER_POT), ON_ORDER);
 		} else if (wanted == Items.QUARTZ_PILLAR) {

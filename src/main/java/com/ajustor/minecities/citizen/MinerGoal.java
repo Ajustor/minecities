@@ -158,7 +158,7 @@ class MinerGoal extends WorkGoal {
 
 	/** Ce qu'il garde en remontant : de quoi faire et poser des torches. */
 	private boolean kept(ItemStack stack) {
-		return stack.is(Items.TORCH) || stack.is(Items.COAL) || stack.is(Items.STICK);
+		return stack.is(Items.TORCH) || stack.is(net.minecraft.tags.ItemTags.COALS) || stack.is(Items.STICK);
 	}
 
 	/** Ouvre la galerie : l'entrée est dehors, à deux blocs à l'est du bâtiment, au niveau du sol. */
@@ -314,7 +314,7 @@ class MinerGoal extends WorkGoal {
 		List<ItemStack> inventory = citizen.inventory();
 		Optional<ItemStack> torches = inventory.stream().filter(s -> s.is(Items.TORCH)).findFirst();
 		if (torches.isEmpty()) {
-			Optional<ItemStack> coal = inventory.stream().filter(s -> s.is(Items.COAL)).findFirst();
+			Optional<ItemStack> coal = inventory.stream().filter(s -> s.is(net.minecraft.tags.ItemTags.COALS)).findFirst();
 			Optional<ItemStack> stick = inventory.stream().filter(s -> s.is(Items.STICK)).findFirst();
 			if (coal.isEmpty() || stick.isEmpty()) {
 				return;

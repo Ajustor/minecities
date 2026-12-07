@@ -28,7 +28,7 @@ final class Needs {
 			case COOK -> town.workers(Job.BAKER) > 0 ? Cooking.COOK_WITH_BAKER::isIngredient : Cooking.COOK::isIngredient;
 			case BAKER -> Cooking.BAKER::isIngredient;
 			case SMITH -> s -> s.is(Items.RAW_IRON) || s.is(Items.RAW_GOLD) || s.is(Items.RAW_COPPER)
-					|| s.is(Items.IRON_INGOT) || s.is(Items.COBBLESTONE) || s.is(Items.STICK) || s.is(Items.STRING);
+					|| s.is(Items.IRON_INGOT) || SmithGoal.accepts(Items.COBBLESTONE, s) || s.is(Items.STICK) || s.is(Items.STRING);
 			case JEWELER -> anyOf(Crafts.JEWELER);
 			case MASON -> anyOf(Crafts.MASON);
 			case GLASSBLOWER -> anyOf(Crafts.GLASSBLOWER);
