@@ -7,11 +7,14 @@ import java.util.EnumSet;
 
 /**
  * Quand un bâtisseur lui demande de laisser la place, le citoyen s'écarte : il va au point qu'on
- * lui indique (hors du chantier), avant toute autre tâche, puis reprend ce qu'il faisait.
+ * lui indique (hors du chantier), avant toute autre tâche, puis reprend ce qu'il faisait. Coincé (dans
+ * un coin du chantier, sur un mur), il y est remis au bout de 3 secondes, comme le bâtisseur lui-même :
+ * sinon il piétine sur la case à bâtir et le chantier s'arrête.
  */
 class StepAsideGoal extends Goal {
 	private final CitizenEntity citizen;
 	private int repath;
+	private int stuck;
 
 	StepAsideGoal(CitizenEntity citizen) {
 		this.citizen = citizen;
@@ -26,6 +29,7 @@ class StepAsideGoal extends Goal {
 	@Override
 	public void start() {
 		repath = 0;
+		stuck = 0;
 		if (citizen.isSleeping()) {
 			citizen.stopSleeping();
 		}
@@ -38,6 +42,14 @@ class StepAsideGoal extends Goal {
 			return;
 		}
 		if (citizen.distanceToSqr(target.getX() + 0.5, target.getY(), target.getZ() + 0.5) < 1.0) {
+			citizen.clearStepAside();
+			return;
+		}
+		if (++stuck > 60) {
+			citizen.getNavigation().stop();
+			citizen.snapTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, citizen.getYRot(), citizen.getXRot());
+			citizen.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+			citizen.fallDistance = 0;
 			citizen.clearStepAside();
 			return;
 		}
