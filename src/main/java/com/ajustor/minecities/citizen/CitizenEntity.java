@@ -235,6 +235,8 @@ public class CitizenEntity extends PathfinderMob {
 				net.minecraft.sounds.SoundEvents.UI_LOOM_TAKE_RESULT, net.minecraft.core.particles.ParticleTypes.CRIT));
 		goalSelector.addGoal(4, new CraftGoal(this, Job.LIBRARIAN, Crafts.LIBRARIAN, 50, Action.TALK,
 				net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN, net.minecraft.core.particles.ParticleTypes.ENCHANT));
+		goalSelector.addGoal(4, new CraftGoal(this, Job.ENGINEER, Engineering::recipes, 40, Action.BUILD,
+				net.minecraft.sounds.SoundEvents.GRINDSTONE_USE, net.minecraft.core.particles.ParticleTypes.CRIT));
 		goalSelector.addGoal(4, new TavernerGoal(this));
 		goalSelector.addGoal(4, new LumberjackGoal(this));
 		goalSelector.addGoal(4, new BreederGoal(this));

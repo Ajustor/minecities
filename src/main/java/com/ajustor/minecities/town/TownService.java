@@ -806,7 +806,7 @@ public final class TownService {
 			// Ce que le nouveau palier ouvre : des métiers, des schémas, un territoire plus grand.
 			List<Component> unlocked = new ArrayList<>();
 			for (Job job : Job.values()) {
-				if (job.minTier() == town.tier()) {
+				if (job.available() && job.minTier() == town.tier()) {
 					unlocked.add(Component.translatable(job.translationKey()));
 				}
 			}

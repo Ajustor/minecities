@@ -58,6 +58,8 @@ KEY = {
     "^": "{steps}[facing=south,half=bottom,shape=straight]",
     "m": "minecraft:grindstone[face=floor,facing=north]",
     "a": "minecraft:fletching_table",
+    # La meule de Create : le poste de l'ingénieur mécanique (atelier présent seulement avec Create).
+    "Ж": "create:millstone",
     "i": "minecraft:smithing_table",
     "n": "minecraft:anvil[facing=east]",
     "e": "minecraft:brewing_stand",
@@ -281,7 +283,7 @@ def hang_outside(name, layers, door_x):
     raise ValueError(f"{name} : pas de mur plein à côté de la porte pour la plaque")
 
 
-def blueprint(name, kind, layers, upgrade=None, door_x=3, tier=None, overhang=False, key=None):
+def blueprint(name, kind, layers, upgrade=None, door_x=3, tier=None, overhang=False, key=None, requires=None):
     layers = hang_outside(name, porch(layers, door_x, overhang), door_x)
     used = {ch for layer in layers for row in layer for ch in row}
     full = {**KEY, **(key or {})}
@@ -298,6 +300,9 @@ def blueprint(name, kind, layers, upgrade=None, door_x=3, tier=None, overhang=Fa
     if tier:
         # Le palier où la ville peut le commander (village par défaut).
         data["tier"] = tier
+    if requires:
+        # Le mod sans lequel le schéma n'existe pas (Create pour l'atelier de l'ingénieur).
+        data["requires"] = requires
     return name, data
 
 
@@ -584,6 +589,7 @@ FURNITURE = {
     "tavern": ["y", "T", "2", "T", "y", "2", "T", "@"],
     "courier_post": ["C", "2", "T", "@", "C", "2", "T", "@"],
     "archery": ["I", "2", "T", "A", "I", "@", "2", "T"],
+    "engineering": ["n", "2", "T", "@", "A", "2", "n", "@"],
     "warehouse": ["2", "T", "2", "@", "2", "T", "2", "@"],
 }
 # Combien de meubles à chaque niveau.
@@ -665,7 +671,7 @@ SIGNATURES = Path(__file__).resolve().parent / "signatures"
 ONLY = None
 PREVIEW = None
 # Ce qu'une signature ne doit ni ôter ni déplacer dans la pièce : plaque, coffres, lits, postes.
-VITAL = set("LCbB?skl hrcmaineu4¤¥pojqvzwxN!&%".replace(" ", ""))
+VITAL = set("LCbB?skl hrcmaineu4¤¥pojqvzwxN!&%Ж".replace(" ", ""))
 
 
 def signature(name):
@@ -693,7 +699,7 @@ def check(name, layers, before, w, d):
     assert width >= w + 2 and depth >= d + 1, f"{name} : la grille a rétréci"
 
 
-def series(prints, name, make, outside=None, ext_width=8, min_tier=None):
+def series(prints, name, make, outside=None, ext_width=8, min_tier=None, requires=None):
     """Les quatre niveaux d'un bâtiment : nom_1 … nom_4, chacun s'améliore en le suivant."""
     sign = signature(name)
     for level in range(1, 5):
@@ -717,7 +723,7 @@ def series(prints, name, make, outside=None, ext_width=8, min_tier=None):
         # La porte est en x = 4 : le décor a ajouté une colonne à l'ouest.
         prints.append(blueprint(f"{name}_{level}", "house" if name == "house" else "workshop", body,
                                 upgrade=upgrade, tier=tier, door_x=4, overhang=True,
-                                key=getattr(sign, "KEY", None)))
+                                key=getattr(sign, "KEY", None), requires=requires))
 
 
 def workshop(extras, fine=False):
@@ -782,6 +788,8 @@ def main():
     # Le relais du livreur et le pas de tir de l'archer (MC-63) : leurs métiers ont enfin leurs bâtiments.
     series(prints, "courier_post", lambda level: workshop_level(level, "¤"))
     series(prints, "archery", lambda level: workshop_level(level, "¥"))
+    # L'atelier de l'ingénieur mécanique : seulement avec Create (« requires »), dès la ville.
+    series(prints, "engineering", lambda level: workshop_level(level, "Ж"), min_tier="town", requires="create")
     series(prints, "warehouse", warehouse_level)
     # La bibliothèque (dès la ville) : des bibliothèques ciselées, et des rayonnages le long des murs.
     series(prints, "library", lambda level: workshop_level(level, "x", more={(1, 1, 2): "#", (1, 1, 3): "#",

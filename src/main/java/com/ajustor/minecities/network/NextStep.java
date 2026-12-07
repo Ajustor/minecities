@@ -60,7 +60,7 @@ public record NextStep(String tier, List<TownTier.Condition> conditions, String 
 			case "jobs" -> {
 				List<Job> exercised = town.residents().values().stream().flatMap(r -> r.job().stream())
 						.map(e -> e.job()).toList();
-				yield Arrays.stream(Job.values()).filter(j -> j.unlockedAt(town.tier()) && !exercised.contains(j))
+				yield Arrays.stream(Job.values()).filter(j -> j.available() && j.unlockedAt(town.tier()) && !exercised.contains(j))
 						.findFirst().map(j -> List.of("jobs", j.translationKey(), workstation(j)))
 						.orElse(List.of("jobs.any"));
 			}
@@ -95,8 +95,10 @@ public record NextStep(String tier, List<TownTier.Condition> conditions, String 
 			case TANNER -> "minecities:tanning_rack";
 			case CARPENTER -> "minecities:carpenter_bench";
 			case TAVERNER -> "minecities:taverner_station";
+			case ENGINEER -> "create:millstone";
 		};
-		return block.startsWith("minecities:") ? "block.minecities." + block.substring(11) : "block.minecraft." + block;
+		int colon = block.indexOf(':');
+		return colon < 0 ? "block.minecraft." + block : "block." + block.substring(0, colon) + "." + block.substring(colon + 1);
 	}
 
 	/** Le titre : « Prochaine étape : ville », ou la ville au sommet. */

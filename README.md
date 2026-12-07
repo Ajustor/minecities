@@ -321,6 +321,15 @@ Avec [Jade](https://modrinth.com/mod/jade) (facultatif), l'infobulle d'un citoye
 est logé, et celle d'une plaque de maison l'état de son dernier relevé. Chaque ligne se coupe dans la
 configuration de Jade. Sans Jade, rien ne change.
 
+### Create
+
+Avec [Create](https://modrinth.com/mod/create-fly) (facultatif, le portage Fabric « Create Fly »), la
+ville a un **ingénieur mécanique** dès le palier ville : son poste est la meule de Create, dans un
+atelier mécanique à quatre niveaux (presse sur dépôt et mixeur sur bassin dans la cour). Il fait de la
+pâte (deux blés pour trois pâtes, que le boulanger cuit chacune en un pain), de l'alliage d'andésite
+(que le marchand vend), des plaques de fer et de cuivre, du gravier puis du silex pour les archers.
+Les machines de l'atelier sont à fournir. Sans Create, ni le métier ni l'atelier n'existent.
+
 ### Recettes
 
 - **Hôtel de ville** : un coffre et un livre, sans forme.

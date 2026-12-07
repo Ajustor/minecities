@@ -163,9 +163,22 @@ public final class Market {
 		return Optional.empty();
 	}
 
+	/**
+	 * L'alliage d'andésite de l'ingénieur mécanique, avec Create : par son nom, Create n'étant pas requis.
+	 * (Ses plaques, plafonnées sous la réserve du grenier, restent pour les joueurs.)
+	 */
+	private static final Map<String, Integer> CREATE_SELL = Map.of("andesite_alloy", 6);
+
 	/** Combien il faut de cette marchandise pour une émeraude ; vide si elle ne se vend pas. */
 	public static Optional<Integer> rate(Item item) {
-		return Optional.ofNullable(SELL.get(item));
+		Integer rate = SELL.get(item);
+		if (rate == null) {
+			net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+			if (id.getNamespace().equals(com.ajustor.minecities.compat.CreateCompat.MOD_ID)) {
+				rate = CREATE_SELL.get(id.getPath());
+			}
+		}
+		return Optional.ofNullable(rate);
 	}
 
 	/** Ce qu'on peut vendre d'un stock, sans entamer la réserve : un multiple du cours. */

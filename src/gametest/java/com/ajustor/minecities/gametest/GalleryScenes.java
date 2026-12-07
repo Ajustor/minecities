@@ -32,6 +32,16 @@ public class GalleryScenes implements Scene {
 			"jeweler_workshop", "inventor_workshop", "infirmary", "market", "tavern", "warehouse", "courier_post",
 			"library", "barracks", "archery");
 
+	/** Avec l'atelier de l'ingénieur mécanique quand Create est là (il n'existe pas sans lui). */
+	static List<String> families() {
+		if (!com.ajustor.minecities.compat.CreateCompat.loaded()) {
+			return FAMILIES;
+		}
+		List<String> all = new java.util.ArrayList<>(FAMILIES);
+		all.add("engineering");
+		return all;
+	}
+
 	@Override
 	public String name() {
 		return "gallery";

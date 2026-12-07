@@ -137,6 +137,15 @@ public class CitizenHatModel extends CitizenModel {
 				hat.addOrReplaceChild("left", cube(Tile.GLASS).addBox(-3.5f, -8, -5, 3, 2, 1), PartPose.ZERO);
 				hat.addOrReplaceChild("right", cube(Tile.GLASS).addBox(0.5f, -8, -5, 3, 2, 1), PartPose.ZERO);
 			}
+			case ENGINEER -> {
+				// Casque de chantier jaune, des lunettes cerclées de laiton posées sur la visière.
+				hat.addOrReplaceChild("shell", cube(Tile.YELLOW).addBox(-4.5f, -10.5f, -4.5f, 9, 2.5f, 9),
+						PartPose.ZERO);
+				hat.addOrReplaceChild("visor", cube(Tile.YELLOW).addBox(-4.5f, -8.3f, -6.5f, 9, 0.5f, 2),
+						PartPose.ZERO);
+				hat.addOrReplaceChild("left", cube(Tile.GOLD).addBox(-3.5f, -9.8f, -5, 3, 1.5f, 1), PartPose.ZERO);
+				hat.addOrReplaceChild("right", cube(Tile.GOLD).addBox(0.5f, -9.8f, -5, 3, 1.5f, 1), PartPose.ZERO);
+			}
 			case MERCHANT -> {
 				// Haut chapeau de feutre à ruban doré.
 				hat.addOrReplaceChild("crown", cube(Tile.BLUE).addBox(-4, -13, -4, 8, 5, 8), PartPose.ZERO);

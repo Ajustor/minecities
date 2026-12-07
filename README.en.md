@@ -240,6 +240,15 @@ With [Jade](https://modrinth.com/mod/jade) (optional), a citizen's tooltip shows
 whether they are housed, and a house plaque's tooltip shows its last survey. Each line can be turned
 off in Jade's settings. Without Jade, nothing changes.
 
+## Create
+
+With [Create](https://modrinth.com/mod/create-fly) (optional, the "Create Fly" Fabric port), the town
+gets a **mechanical engineer** from Town tier: their station is Create's millstone, in a four-level
+mechanical workshop (a press over a depot and a mixer over a basin in the yard). They make dough (two
+wheat for three dough, each baked into a loaf by the baker), andesite alloy (sold by the merchant),
+iron and copper sheets, and gravel then flint for the archers. The workshop's machines must be
+supplied. Without Create, neither the job nor the workshop exists.
+
 ## Commands (`/minecities` or `/town`)
 
 `info`, `list`, `citizens`, `rename <name>`, `mayor <player>`, `deputy add|remove <player>`,

@@ -51,6 +51,12 @@ dependencies {
 	if (hasProperty("minecitiesJade")) {
 		runtimeOnly(jade)
 	}
+	// Create (le portage Fabric « Create Fly ») n'est pas requis, et on ne compile pas contre lui :
+	// l'atelier de l'ingénieur le reconnaît par les noms de ses blocs. -PminecitiesCreate le met dans le
+	// jeu des runs et des scènes.
+	if (hasProperty("minecitiesCreate")) {
+		runtimeOnly("maven.modrinth:create-fly:${sc.properties.get<String>("deps.create")}")
+	}
 
 	testImplementation(platform("org.junit:junit-bom:5.13.4"))
 	testImplementation("org.junit.jupiter:junit-jupiter")

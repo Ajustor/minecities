@@ -30,6 +30,7 @@ public final class Crafts {
 			case LIBRARIAN -> LIBRARIAN;
 			case TANNER -> TANNER;
 			case CARPENTER -> CARPENTER;
+			case ENGINEER -> Engineering.recipes();
 			default -> List.of();
 		};
 	}

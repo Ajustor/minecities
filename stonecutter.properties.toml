@@ -10,9 +10,12 @@ deps.fabric_api = "0.161.0+26.2"
 deps.jade = "26.2.11+fabric"
 # Mod Menu (facultatif) : l'écran de réglages du mod
 deps.modmenu = "20.0.3"
+# Create Fly (facultatif) : https://modrinth.com/mod/create-fly
+deps.create = "26.2-6.0.9-3"
 
 ["26.3"]
 mod.mc_compat = "~26.3"
 deps.fabric_api = "0.163.0+26.3"
 deps.jade = "26.3.5+fabric"
 deps.modmenu = "21.0.0"
+deps.create = "26.3-6.0.9-3"

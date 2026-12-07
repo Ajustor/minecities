@@ -43,7 +43,7 @@ public class SignatureScenes implements Scene {
 					"maire", 0L);
 			List<String> failures = new ArrayList<>();
 			for (BuildStyle style : BuildStyle.values()) {
-				for (String family : GalleryScenes.FAMILIES) {
+				for (String family : GalleryScenes.families()) {
 					for (int tier = 1; tier <= 4; tier++) {
 						String name = family + "_" + tier;
 						clear(level);
