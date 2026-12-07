@@ -67,6 +67,20 @@ class SmithGoal extends WorkGoal {
 		return map;
 	}
 
+	/**
+	 * Ce qui fait l'affaire pour une matière, comme dans les recettes vanilla : la pierre des outils
+	 * (pierre taillée, pierre noire, deepslate taillée), le charbon ou le charbon de bois.
+	 */
+	static boolean accepts(Item material, ItemStack stack) {
+		if (material == Items.COBBLESTONE) {
+			return stack.is(net.minecraft.tags.ItemTags.STONE_TOOL_MATERIALS);
+		}
+		if (material == Items.COAL) {
+			return stack.is(net.minecraft.tags.ItemTags.COALS);
+		}
+		return stack.is(material);
+	}
+
 	private enum Phase { DECIDE, WORK, DELIVER }
 
 	private Phase phase = Phase.DECIDE;
@@ -122,7 +136,7 @@ class SmithGoal extends WorkGoal {
 		super.start();
 		// Interrompu avec de quoi finir sa pièce (ou des minerais à fondre) : il reprend à la forge.
 		if (forging != null ? forging.materials().entrySet().stream().allMatch(e -> citizen.inventory().stream()
-				.filter(s -> s.is(e.getKey())).mapToInt(ItemStack::getCount).sum() >= e.getValue())
+				.filter(s -> accepts(e.getKey(), s)).mapToInt(ItemStack::getCount).sum() >= e.getValue())
 				: citizen.inventory().stream().anyMatch(s -> SMELTS.containsKey(s.getItem()))) {
 			phase = Phase.WORK;
 			return;
@@ -161,7 +175,7 @@ class SmithGoal extends WorkGoal {
 	private void decide() {
 		// Il va là où sont ses matières (son atelier, l'entrepôt, le grenier), et y rassemble le reste.
 		Optional<BlockPos> source = find(supplies(), s -> SMELTS.containsKey(s.getItem()) || s.is(Items.IRON_INGOT)
-				|| s.is(Items.COBBLESTONE) || s.is(Items.STICK) || s.is(Items.STRING) || s.is(Items.GOLD_INGOT)
+				|| accepts(Items.COBBLESTONE, s) || s.is(Items.STICK) || s.is(Items.STRING) || s.is(Items.GOLD_INGOT)
 				|| s.is(Items.COPPER_INGOT));
 		if (source.isEmpty()) {
 			rest(IDLE_LONG / 2);
@@ -174,8 +188,8 @@ class SmithGoal extends WorkGoal {
 		// Un travailleur attend un outil, un garde un plastron : on le forge, si la ville en a de quoi.
 		for (String wanted : wanted(c)) {
 			for (Forging f : forgings(wanted)) {
-				if (f.materials().entrySet().stream().allMatch(e -> count(c, s -> s.is(e.getKey())) >= e.getValue())) {
-					f.materials().forEach((item, n) -> citizen.carry(take(c, s -> s.is(item), n)));
+				if (f.materials().entrySet().stream().allMatch(e -> count(c, s -> accepts(e.getKey(), s)) >= e.getValue())) {
+					f.materials().forEach((item, n) -> citizen.carry(take(c, s -> accepts(item, s), n)));
 					forging = f;
 					phase = Phase.WORK;
 					timer = 0;
@@ -251,7 +265,7 @@ class SmithGoal extends WorkGoal {
 		EntityCompat.swing(citizen, InteractionHand.MAIN_HAND);
 		if (forging != null) {
 			// Il use ses matériaux, et seulement eux : le reste de ses poches (une pièce pas encore livrée) reste.
-			forging.materials().forEach((item, n) -> spend(citizen.inventory(), s -> s.is(item), n));
+			forging.materials().forEach((item, n) -> spend(citizen.inventory(), s -> accepts(item, s), n));
 			citizen.carry(new ItemStack(forging.result(), forging.count()));
 			level().playSound(null, station, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6f, 1.0f);
 			citizen.say("forged", Component.translatable("speech.minecities.forged",
