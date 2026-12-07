@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.23.0 — 2026-12-07
+
+### New features
+
+- New "Mute villagers" option in the mod settings screen
+- Artisans accept vanilla variants: stripped logs, charcoal, blackstone, pottery sherds
+- With the Create mod (optional), a mechanical engineer and their workshop: bread dough, andesite alloy, sheets and flint
+
+### Fixes
+
+- Citizens no longer walk lying down after the world reloads
+- The taverner's empty-stock speech bubble is translated
+- A citizen stuck while making way for a builder no longer blocks the construction site
 ## 1.22.0 — 2026-12-02
 
 ### New features

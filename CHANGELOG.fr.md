@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## 1.23.0 — 2026-12-07
+
+### Nouveautés
+
+- Nouveau réglage « Faire taire les villageois » dans l'écran de réglages du mod
+- Les artisans acceptent les variantes vanilla : bûches écorcées, charbon de bois, pierre noire, tessons
+- Avec le mod Create (facultatif), un ingénieur mécanique et son atelier : pâte à pain, alliage d'andésite, plaques et silex
+
+### Corrections
+
+- Les citoyens ne marchent plus allongés après le rechargement du monde
+- La bulle du tavernier sans rien à servir est traduite
+- Un citoyen coincé en laissant la place à un bâtisseur ne bloque plus le chantier
 ## 1.22.0 — 2026-12-02
 
 ### Nouveautés
