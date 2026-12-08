@@ -464,7 +464,8 @@ public final class TownService {
 			return HouseScanner.Cell.WORKSTATION;
 		}
 		BlockEntity blockEntity = level.getBlockEntity(pos);
-		if (blockEntity instanceof ChestBlockEntity || blockEntity instanceof BarrelBlockEntity) {
+		if (blockEntity instanceof ChestBlockEntity || blockEntity instanceof BarrelBlockEntity
+				|| blockEntity instanceof net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity) {
 			return HouseScanner.Cell.CONTAINER;
 		}
 		if (state.isAir()) {
@@ -591,9 +592,21 @@ public final class TownService {
 
 	/**
 	 * Un bloc vient d'être posé : un poste de bâtisseur hors de tout bâtiment déclaré, sur le territoire
-	 * d'une ville, devient un poste isolé, et un bâtisseur s'y fait embaucher sans attendre.
+	 * d'une ville, devient un poste isolé, et un bâtisseur s'y fait embaucher sans attendre. Un coffre ou
+	 * un poste posé dans un bâtiment déclaré : le bâtiment est relevé tout de suite, sans attendre son tour.
 	 */
 	public static void blockPlaced(ServerLevel level, BlockPos pos) {
+		HouseScanner.Cell cell = classify(level, pos);
+		if (cell == HouseScanner.Cell.CONTAINER || cell == HouseScanner.Cell.WORKSTATION) {
+			Towns.get(level.getServer()).at(level.dimension(), pos).ifPresent(town -> town.houses().stream()
+					.filter(h -> h.encloses(pos)).findFirst().ifPresent(house -> {
+						if (house.village() || level.getBlockState(house.plaque()).is(McBlocks.HOUSE_PLAQUE)) {
+							survey(level, town, house.plaque());
+							settle(level, town);
+							Towns.get(level.getServer()).changed();
+						}
+					}));
+		}
 		if (Job.ofWorkstation(level, pos, level.getBlockState(pos)).filter(j -> j == Job.BUILDER).isEmpty()) {
 			return;
 		}

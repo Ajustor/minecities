@@ -15,7 +15,7 @@ public interface Scene {
 			new RobustScenes(), new IndustryScenes(), new CraftScenes(), new CouncilScenes(), new CaravanScenes(), new StyleScenes(), new GalleryScenes(),
 			new LogisticsScenes(), new GuideScenes(), new StructureScenes(), new PlanScenes(),
 			new JadeScenes(), new ResidentScenes(), new ElectionScenes(),
-			new MonumentScenes(), new HealthScenes(), new MapScenes(), new DisasterScenes(),
+			new MonumentScenes(), new HealthScenes(), new MapScenes(), new ChestScenes(), new DisasterScenes(),
 			new StationScenes(), new YardScenes(), new MineScenes(), new BudgetScenes(), new ShortageScenes(),
 			new TavernScenes(), new LanguageScenes(), new SignatureScenes(), new FieldScenes(), new WishScenes(),
 			new SpecialtyScenes(), new OrderScenes(), new EngineeringScenes());
