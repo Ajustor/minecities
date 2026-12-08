@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.25.0 — 2026-12-08
+
+### New features
+
+- Craftsmen also draw from other mods' chests and barrels, from Create item vaults and from the fisherman's barrel.
+- Married couples move in together as soon as a house allows it (in a full town, one swaps beds with a neighbour), and nobody else moves into a couple's home anymore: its free beds are kept for their children.
+
+### Fixes
+
+- A chest or workstation placed in a declared building is picked up right away (previously: up to several minutes later), and shulker boxes now count as craftsmen's supplies too.
 ## 1.24.0 — 2026-12-08
 
 ### New features

@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## 1.25.0 — 2026-12-08
+
+### Nouveautés
+
+- Les artisans puisent aussi dans les coffres et tonneaux des autres mods, dans les coffres-forts de Create et dans le tonneau du pêcheur.
+- Les couples mariés emménagent ensemble dès qu'une maison le permet (dans une ville pleine, l'un échange son lit avec un voisin), et plus personne ne s'installe chez un couple : ses lits libres sont gardés pour les enfants.
+
+### Corrections
+
+- Un coffre ou un poste de travail posé dans un bâtiment déclaré est pris en compte aussitôt (avant : jusqu'à plusieurs minutes), et les boîtes de shulker servent aussi de réserves aux artisans.
 ## 1.24.0 — 2026-12-08
 
 ### Nouveautés
