@@ -165,7 +165,14 @@ public class TownMapScreen extends Screen {
 			graphics.fill(x0, y0, x1, y1, KINDS.getOrDefault(plot.kind(), FADED));
 			graphics.outline(x0, y0, x1 - x0, y1 - y0, hovered.filter(plot::equals).isPresent() ? 0xFFFFFFFF : EDGE);
 		}
-		marker(graphics, town.hall(), HALL, 0xFF000000);
+		// Ce que chaque bâtiment abrite, écrit dessous, sauf là où il chevaucherait un autre nom.
+		int[] hall = marker(graphics, town.hall(), HALL, 0xFF000000);
+		// Ce que chaque bâtiment abrite, écrit dessous, sauf là où il chevaucherait un autre nom ou un repère.
+		List<int[]> taken = new java.util.ArrayList<>();
+		taken.add(hall);
+		for (TownSnapshot.Plot plot : map.plots()) {
+			label(graphics, plot, taken);
+		}
 		graphics.disableScissor();
 		// Le titre, la boussole et l'échelle.
 		graphics.centeredText(font, title, width / 2, 10, 0xFFFFFFFF);
@@ -176,10 +183,68 @@ public class TownMapScreen extends Screen {
 				bottom - 18, INK, false);
 		legend(graphics);
 		// L'infobulle du jeu : elle se place d'elle-même dans l'écran.
-		hovered.ifPresent(plot -> graphics.setTooltipForNextFrame(font, Component.translatable("screen.minecities.map.hover",
-				Component.translatable("screen.minecities.map.kind." + plot.kind()), plot.at().toShortString()),
-				mouseX, mouseY));
+		hovered.ifPresent(plot -> graphics.setComponentTooltipForNextFrame(font, tooltip(plot), mouseX, mouseY));
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+	}
+
+	/** Un métier ou un plan, avec une majuscule (les métiers s'écrivent en minuscules dans les phrases). */
+	private static Component name(String key) {
+		String text = Component.translatable(key).getString();
+		return Component.literal(text.isEmpty() ? text : text.substring(0, 1).toUpperCase(java.util.Locale.ROOT)
+				+ text.substring(1));
+	}
+
+	/** L'infobulle d'un bâtiment : son genre, puis chacun de ses ateliers (ou son plan), un par ligne. */
+	public static List<Component> tooltip(TownSnapshot.Plot plot) {
+		List<Component> lines = new java.util.ArrayList<>();
+		lines.add(Component.translatable("screen.minecities.map.hover",
+				Component.translatable("screen.minecities.map.kind." + plot.kind()), plot.at().toShortString()));
+		for (String name : plot.names()) {
+			lines.add(Component.literal("• ").append(name(name))
+					.withStyle(net.minecraft.ChatFormatting.GRAY));
+		}
+		return lines;
+	}
+
+	/**
+	 * Le premier atelier (ou le plan) d'un bâtiment, et combien d'autres il en a, centré sous lui, sinon
+	 * au-dessus ; rien s'il chevaucherait partout un nom déjà écrit, un repère ou un bâtiment.
+	 */
+	private void label(GuiGraphicsExtractor graphics, TownSnapshot.Plot plot, List<int[]> taken) {
+		if (plot.names().isEmpty()) {
+			return;
+		}
+		Component text = plot.names().size() == 1 ? name(plot.names().getFirst())
+				: Component.translatable("screen.minecities.map.more", name(plot.names().getFirst()),
+						plot.names().size() - 1);
+		int w = font.width(text);
+		int x = (screenX(plot.minX()) + screenX(plot.maxX() + 1) - w) / 2;
+		int below = Math.max(screenY(plot.maxZ() + 1), screenY(plot.minZ()) + 2) + 2;
+		int above = screenY(plot.minZ()) - font.lineHeight - 1;
+		for (int y : new int[]{below, above}) {
+			int[] box = {x - 1, y - 1, x + w + 1, y + font.lineHeight};
+			if (free(box, taken)) {
+				taken.add(box);
+				graphics.text(font, text, x, y, INK, false);
+				return;
+			}
+		}
+	}
+
+	/** Vrai si ce rectangle ne touche ni un nom déjà écrit, ni un repère, ni un bâtiment. */
+	private boolean free(int[] box, List<int[]> taken) {
+		for (int[] other : taken) {
+			if (box[0] < other[2] && other[0] < box[2] && box[1] < other[3] && other[1] < box[3]) {
+				return false;
+			}
+		}
+		for (TownSnapshot.Plot other : town.map().plots()) {
+			if (box[0] < screenX(other.maxX() + 1) && screenX(other.minX()) < box[2]
+					&& box[1] < screenY(other.maxZ() + 1) && screenY(other.minZ()) < box[3]) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/** Une longueur ronde (en blocs) qui fait entre 40 et 100 pixels à cette échelle. */
@@ -239,13 +304,14 @@ public class TownMapScreen extends Screen {
 		}
 	}
 
-	/** Un repère carré, de quatre pixels au moins, centré sur ce bloc. */
-	private void marker(GuiGraphicsExtractor graphics, BlockPos pos, int color, int edge) {
+	/** Un repère carré, de quatre pixels au moins, centré sur ce bloc ; rend son rectangle à l'écran. */
+	private int[] marker(GuiGraphicsExtractor graphics, BlockPos pos, int color, int edge) {
 		int size = Math.max(5, (int) Math.ceil(3 * scale));
 		int x = screenX(pos.getX() + 0.5) - size / 2;
 		int y = screenY(pos.getZ() + 0.5) - size / 2;
 		graphics.fill(x, y, x + size, y + size, color);
 		graphics.outline(x, y, size, size, edge);
+		return new int[]{x, y, x + size, y + size};
 	}
 
 	/** Le bâtiment sous le curseur, s'il y en a un (au moins trois pixels autour, pour les petits). */

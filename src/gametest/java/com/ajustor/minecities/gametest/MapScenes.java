@@ -67,6 +67,11 @@ public class MapScenes implements Scene {
 			ServerPlayer mayor = mayor(server);
 			TownService.found(level, HALL, mayor, new ItemStack(McItems.TOWN_HALL));
 			Town town = town(server);
+			// Deux ateliers dans la maison : un forgeron et un boulanger.
+			level.setBlockAndUpdate(new BlockPos(4, Y, 4), net.minecraft.world.level.block.Blocks.BLAST_FURNACE
+					.defaultBlockState());
+			level.setBlockAndUpdate(new BlockPos(4, Y, 5), net.minecraft.world.level.block.Blocks.FURNACE
+					.defaultBlockState());
 			TownService.declareHouse(level, PLAQUE, mayor);
 			Builds.order(level, town, Blueprints.get(server, Identifier.fromNamespaceAndPath("minecities", "house_1"))
 					.orElseThrow(), BuildStyle.PLAINS, SITE, Rotation.NONE);
@@ -85,6 +90,15 @@ public class MapScenes implements Scene {
 			}
 			if (plot(map, SITE).filter(p -> p.kind().equals("site")).isEmpty()) {
 				wrong.add("le chantier : " + map.plots());
+			}
+			// Chaque bâtiment dit ce qu'il abrite : ses métiers, ou le plan du chantier.
+			List<String> jobs = town.houses().stream().filter(h -> h.plaque().equals(PLAQUE)).findFirst().orElseThrow()
+					.workstations().stream().map(w -> w.job().translationKey()).distinct().toList();
+			if (jobs.size() != 2 || house.isEmpty() || !house.get().names().equals(jobs)) {
+				wrong.add("les ateliers de la maison : " + house.map(TownSnapshot.Plot::names) + " au lieu de " + jobs);
+			}
+			if (!plot(map, SITE).map(TownSnapshot.Plot::names).equals(Optional.of(List.of("blueprint.minecities.house_1")))) {
+				wrong.add("le plan du chantier : " + plot(map, SITE).map(TownSnapshot.Plot::names));
 			}
 			if (map.plots().size() != town.houses().size() + 1
 					|| map.plots().stream().anyMatch(p -> !town.contains(level.dimension(), p.at()))) {
@@ -145,6 +159,10 @@ public class MapScenes implements Scene {
 			Optional<TownSnapshot.Plot> clicked = screen.plotAt(at[0], at[1]);
 			if (clicked.map(TownSnapshot.Plot::at).filter(PLAQUE::equals).isEmpty()) {
 				throw new AssertionError("le clic sur la maison tombe sur " + clicked);
+			}
+			List<net.minecraft.network.chat.Component> tooltip = TownMapScreen.tooltip(clicked.get());
+			if (tooltip.size() != 1 + clicked.get().names().size()) {
+				throw new AssertionError("l'infobulle de la maison : " + tooltip);
 			}
 		});
 		stage.waitTicks(3);

@@ -162,14 +162,17 @@ public final class TownNetwork {
 			String kind = house.warehouse() ? "warehouse" : house.village() ? "village"
 					: !house.beds().isEmpty() && !house.workstations().isEmpty() ? "both"
 					: !house.beds().isEmpty() ? "home" : "workshop";
-			plots.add(new TownSnapshot.Plot(house.plaque(), min.getX(), min.getZ(), max.getX(), max.getZ(), kind));
+			// Ses ateliers, chaque métier une fois.
+			List<String> names = house.workstations().stream().map(w -> w.job().translationKey()).distinct().toList();
+			plots.add(new TownSnapshot.Plot(house.plaque(), min.getX(), min.getZ(), max.getX(), max.getZ(), kind, names));
 		}
 		for (com.ajustor.minecities.build.Construction c : town.constructions()) {
 			boolean monument = com.ajustor.minecities.town.Monument.of(c.blueprint()).isPresent();
 			// Un chantier fini est déjà un bâtiment déclaré, sauf un monument (qui n'a pas de plaque).
 			if (!c.built() || monument) {
 				plots.add(new TownSnapshot.Plot(c.origin(), c.min().getX(), c.min().getZ(), c.max().getX(),
-						c.max().getZ(), c.built() ? "monument" : "site"));
+						c.max().getZ(), c.built() ? "monument" : "site", List.of("blueprint." + c.blueprint().getNamespace()
+						+ "." + c.blueprint().getPath())));
 			}
 		}
 		return new TownSnapshot.TownMap(town.radius(), town.activeAnnexes(), Town.ANNEX_RADIUS, plots);
