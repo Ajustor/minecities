@@ -569,6 +569,8 @@ public final class TownService {
 			checkYards(level, town);
 			forgetMissing(level, town, now);
 			census(level, town);
+			// Les époux encore séparés emménagent ensemble dès qu'une maison (ou un voisin) le permet.
+			town.reunite();
 			settle(level, town);
 			// Plus d'immigration : sous 5 habitants des nouveaux venus arrivent, au-delà on naît.
 			Families.tick(level, town);

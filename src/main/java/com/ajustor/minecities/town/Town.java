@@ -620,10 +620,29 @@ public final class Town {
 		return houses.values().stream().mapToInt(House::capacity).sum();
 	}
 
+	/** Les lits libres qu'un nouveau venu peut prendre (pas ceux gardés pour l'enfant d'un couple). */
 	public int freeBeds() {
 		Set<BlockPos> taken = new HashSet<>(reservedBeds);
 		residents.values().forEach(r -> r.bed().ifPresent(taken::add));
-		return (int) houses.values().stream().flatMap(h -> h.beds().stream()).filter(b -> !taken.contains(b)).count();
+		Set<BlockPos> families = familyHomes(null);
+		return (int) houses.values().stream().filter(h -> !families.contains(h.plaque()))
+				.flatMap(h -> h.beds().stream()).filter(b -> !taken.contains(b)).count();
+	}
+
+	/**
+	 * Les maisons d'une famille : un couple d'une femme et d'un homme y vit ensemble. Personne d'autre n'y
+	 * emménage, ses lits libres sont pour leurs enfants ; sauf pour {@code spouse}, l'un des époux.
+	 */
+	public Set<BlockPos> familyHomes(UUID spouse) {
+		Set<BlockPos> homes = new HashSet<>();
+		residents.forEach((id, r) -> r.spouse().ifPresent(s -> {
+			Resident other = residents.get(s);
+			if (other != null && r.home().isPresent() && r.home().equals(other.home()) && r.gender() != other.gender()
+					&& !id.equals(spouse) && !s.equals(spouse)) {
+				homes.add(r.home().get());
+			}
+		}));
+		return homes;
 	}
 
 	/** Les lits des villageois vanilla du territoire, qu'aucun citoyen ne prendra. */
@@ -631,11 +650,15 @@ public final class Town {
 		reservedBeds = Set.copyOf(beds);
 	}
 
-	/** Un lit libre, et la maison où il se trouve. */
-	public Optional<Map.Entry<House, BlockPos>> findFreeBed() {
+	/** Un lit libre pour ce citoyen, et la maison où il se trouve (pas chez une famille qui n'est pas la sienne). */
+	public Optional<Map.Entry<House, BlockPos>> findFreeBed(UUID citizen) {
 		Set<BlockPos> taken = new HashSet<>(reservedBeds);
 		residents.values().forEach(r -> r.bed().ifPresent(taken::add));
+		Set<BlockPos> families = familyHomes(citizen);
 		for (House house : houses.values()) {
+			if (families.contains(house.plaque())) {
+				continue;
+			}
 			for (BlockPos bed : house.beds()) {
 				if (!taken.contains(bed)) {
 					return Optional.of(Map.entry(house, bed));
@@ -703,7 +726,7 @@ public final class Town {
 		if (resident == null || resident.hasHome()) {
 			return Optional.ofNullable(resident);
 		}
-		return findFreeBed().map(e -> {
+		return findFreeBed(citizen).map(e -> {
 			Resident housed = resident.housed(e.getKey().plaque(), e.getValue());
 			residents.put(citizen, housed);
 			return housed;
@@ -837,28 +860,90 @@ public final class Town {
 		return true;
 	}
 
-	/** Les deux conjoints dans une même maison, s'il y en a une avec deux lits pour eux. */
+	/**
+	 * Les deux conjoints dans une même maison : de préférence une où il reste un lit pour un enfant et où
+	 * ils sont seuls, sinon n'importe laquelle avec deux lits pour eux (pas chez une autre famille). Dans
+	 * une ville pleine, l'un échange son lit avec un voisin de l'autre, célibataire et adulte. Faux s'ils
+	 * restent séparés.
+	 */
 	public boolean moveInTogether(UUID a, UUID b) {
 		Resident ra = residents.get(a);
 		Resident rb = residents.get(b);
+		if (ra == null || rb == null) {
+			return false;
+		}
 		if (ra.home().isPresent() && ra.home().equals(rb.home())) {
 			return true;
 		}
 		Set<BlockPos> taken = new HashSet<>(reservedBeds);
+		Map<BlockPos, Integer> others = new HashMap<>();
 		residents.forEach((id, r) -> {
 			if (!id.equals(a) && !id.equals(b)) {
 				r.bed().ifPresent(taken::add);
+				r.home().ifPresent(h -> others.merge(h, 1, Integer::sum));
 			}
 		});
+		Set<BlockPos> families = familyHomes(a);
+		House best = null;
+		int bestScore = -1;
+		List<BlockPos> bestFree = List.of();
 		for (House house : houses.values()) {
+			if (families.contains(house.plaque())) {
+				continue;
+			}
 			List<BlockPos> free = house.beds().stream().filter(bed -> !taken.contains(bed)).toList();
-			if (free.size() >= 2) {
-				residents.put(a, ra.housed(house.plaque(), free.get(0)));
-				residents.put(b, rb.housed(house.plaque(), free.get(1)));
-				return true;
+			if (free.size() < 2) {
+				continue;
+			}
+			int score = (free.size() >= 3 ? 2 : 0) + (others.getOrDefault(house.plaque(), 0) == 0 ? 1 : 0);
+			if (score > bestScore) {
+				best = house;
+				bestScore = score;
+				bestFree = free;
 			}
 		}
+		if (best != null) {
+			residents.put(a, ra.housed(best.plaque(), bestFree.get(0)));
+			residents.put(b, rb.housed(best.plaque(), bestFree.get(1)));
+			return true;
+		}
+		return swapIn(a, b) || swapIn(b, a);
+	}
+
+	/**
+	 * {@code mover} rejoint {@code spouse} : un voisin de {@code spouse}, adulte et célibataire, prend son
+	 * lit à sa place. Faux s'il n'y en a pas, ou si {@code mover} n'a pas de lit à lui céder.
+	 */
+	private boolean swapIn(UUID mover, UUID spouse) {
+		Resident m = residents.get(mover);
+		Resident s = residents.get(spouse);
+		if (m.home().isEmpty() || m.bed().isEmpty() || s.home().isEmpty()) {
+			return false;
+		}
+		for (Map.Entry<UUID, Resident> e : residents.entrySet()) {
+			Resident neighbour = e.getValue();
+			if (e.getKey().equals(mover) || e.getKey().equals(spouse) || !neighbour.home().equals(s.home())
+					|| neighbour.bed().isEmpty() || neighbour.isChild() || neighbour.spouse().isPresent()) {
+				continue;
+			}
+			residents.put(e.getKey(), neighbour.housed(m.home().get(), m.bed().get()));
+			residents.put(mover, m.housed(s.home().get(), neighbour.bed().get()));
+			return true;
+		}
 		return false;
+	}
+
+	/** Les couples qui vivent encore séparés emménagent ensemble, si la ville le permet. Renvoie qui a emménagé. */
+	public List<UUID[]> reunite() {
+		List<UUID[]> moved = new ArrayList<>();
+		for (UUID[] couple : couples()) {
+			Resident a = residents.get(couple[0]);
+			Resident b = residents.get(couple[1]);
+			if ((a.home().isEmpty() || !a.home().equals(b.home())) && moveInTogether(couple[0], couple[1])) {
+				moved.add(couple);
+			}
+		}
+		return moved;
 	}
 
 	/** Les couples mariés, une fois chacun. */
