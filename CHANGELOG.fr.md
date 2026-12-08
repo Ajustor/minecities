@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.24.0 — 2026-12-08
+
+### Nouveautés
+
+- La carte de la ville écrit sous chaque bâtiment le métier de ses ateliers (ou le plan d'un chantier), et son infobulle les liste tous.
 ## 1.23.0 — 2026-12-07
 
 ### Nouveautés

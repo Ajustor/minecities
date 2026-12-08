@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.24.0 — 2026-12-08
+
+### New features
+
+- The town map labels each building with its workshops' trades (or a site's blueprint), and its tooltip lists them all.
 ## 1.23.0 — 2026-12-07
 
 ### New features
