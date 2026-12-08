@@ -1,10 +1,12 @@
 package com.ajustor.minecities.gametest;
 
+import com.ajustor.minecities.compat.CreateCompat;
 import com.ajustor.minecities.registry.McItems;
 import com.ajustor.minecities.town.Families;
 import com.ajustor.minecities.town.House;
 import com.ajustor.minecities.town.Job;
 import com.ajustor.minecities.town.Stock;
+import com.ajustor.minecities.town.Storage;
 import com.ajustor.minecities.town.Town;
 import com.ajustor.minecities.town.TownService;
 import com.ajustor.minecities.town.Towns;
@@ -55,6 +57,13 @@ public class ChestScenes implements Scene {
 	private static final BlockPos WALL_CHEST = new BlockPos(3, Y + 1, 5);
 	private static final BlockPos SHULKER = new BlockPos(7, Y, 5);
 	private static final BlockPos LATE = new BlockPos(7, Y + 1, 8);
+	/** Un entonnoir : il a des cases, mais ce n'est pas une réserve. */
+	private static final BlockPos HOPPER = new BlockPos(7, Y, 6);
+	/** Le tonneau (8, Y, 6), avec de l'eau dehors à côté : le poste du pêcheur, et une réserve. */
+	private static final BlockPos BARREL = new BlockPos(8, Y, 6);
+	private static final BlockPos WATER = new BlockPos(11, Y - 1, 6);
+	/** Un coffre-fort de Create, avec Create. */
+	private static final BlockPos VAULT = new BlockPos(7, Y, 7);
 
 	@Override
 	public String name() {
@@ -76,6 +85,11 @@ public class ChestScenes implements Scene {
 					SHULKER.getZ()));
 			CHESTS.forEach((pos, block) -> command(server, "setblock %d %d %d minecraft:%s".formatted(pos.getX(),
 					pos.getY(), pos.getZ(), block)));
+			command(server, "setblock %d %d %d minecraft:hopper".formatted(HOPPER.getX(), HOPPER.getY(), HOPPER.getZ()));
+			command(server, "setblock %d %d %d minecraft:water".formatted(WATER.getX(), WATER.getY(), WATER.getZ()));
+			if (CreateCompat.loaded()) {
+				command(server, "setblock %d %d %d create:item_vault".formatted(VAULT.getX(), VAULT.getY(), VAULT.getZ()));
+			}
 		});
 
 		// Le bâtiment relevé : tous ses coffres en sont, et un maçon y travaille.
@@ -100,6 +114,15 @@ public class ChestScenes implements Scene {
 			if (!house.get().containers().contains(SHULKER)) {
 				wrong.add("boîte de shulker");
 			}
+			if (house.get().containers().contains(HOPPER)) {
+				wrong.add("l'entonnoir compte comme une réserve");
+			}
+			if (house.get().workstations().stream().noneMatch(w -> w.pos().equals(BARREL) && w.job() == Job.FISHERMAN)) {
+				wrong.add("le tonneau n'est pas le poste du pêcheur : " + house.get().workstations());
+			}
+			if (CreateCompat.loaded() && !house.get().containers().contains(VAULT)) {
+				wrong.add("coffre-fort de Create");
+			}
 			return wrong.isEmpty() ? null : "coffres oubliés : " + wrong + " ; relevés : " + house.get().containers();
 		}));
 		waitOrExplain(stage, server -> town(server).workers(Job.MASON) == 1, 200, "pas de maçon");
@@ -112,6 +135,21 @@ public class ChestScenes implements Scene {
 		});
 		waitOrExplain(stage, server -> server.overworld().getBlockEntity(WALL_CHEST) instanceof Container c
 				&& Stock.count(c, s -> s.is(Items.ANDESITE)) == 0, 2400, "le maçon n'a pas pris l'andésite du mur");
+
+		// Avec Create : la matière dans le coffre-fort, il va l'y chercher.
+		if (CreateCompat.loaded()) {
+			check(stage.compute(server -> {
+				Optional<Container> vault = Storage.container(server.overworld(), VAULT);
+				if (vault.isEmpty()) {
+					return "le coffre-fort n'a pas de cases";
+				}
+				return Stock.insert(vault.get(), new ItemStack(Items.ANDESITE, 4)).isEmpty() ? null
+						: "le coffre-fort n'a pas pris l'andésite";
+			}));
+			waitOrExplain(stage, server -> Storage.container(server.overworld(), VAULT)
+					.map(c -> Stock.count(c, s -> s.is(Items.ANDESITE)) == 0).orElse(false), 2400,
+					"le maçon n'a pas pris l'andésite du coffre-fort");
+		}
 
 		// Un coffre posé après coup (comme par un joueur) : le bâtiment est relevé aussitôt.
 		check(stage.compute(server -> {

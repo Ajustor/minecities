@@ -369,9 +369,7 @@ public final class Builds {
 		positions.addAll(Storage.stores(town));
 		List<Container> containers = new ArrayList<>();
 		for (BlockPos pos : positions) {
-			if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof Container c) {
-				containers.add(c);
-			}
+			Storage.container(level, pos).ifPresent(containers::add);
 		}
 		return containers;
 	}
@@ -393,8 +391,8 @@ public final class Builds {
 					continue;
 				}
 				ItemStack moving = slot.copyWithCount(Math.min(wanted, slot.getCount()));
-				ItemStack rest = level.getBlockEntity(Storage.depot(level, town, moving)) instanceof Container c
-						? Stock.insert(c, moving) : moving;
+				ItemStack rest = Storage.container(level, Storage.depot(level, town, moving))
+						.map(c -> Stock.insert(c, moving)).orElse(moving);
 				int moved = moving.getCount() - rest.getCount();
 				if (moved == 0) {
 					// Plus de place dans les réserves pour celui-là.

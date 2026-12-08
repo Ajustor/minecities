@@ -86,9 +86,8 @@ public final class Crafts {
 		for (Input input : craft.inputs()) {
 			int have = 0;
 			for (net.minecraft.core.BlockPos pos : new java.util.LinkedHashSet<>(stores)) {
-				if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof net.minecraft.world.Container c) {
-					have += com.ajustor.minecities.town.Stock.count(c, input.accepts());
-				}
+				have += com.ajustor.minecities.town.Storage.container(level, pos)
+						.map(c -> com.ajustor.minecities.town.Stock.count(c, input.accepts())).orElse(0);
 			}
 			int lacking = input.count() - have;
 			if (lacking > 0) {

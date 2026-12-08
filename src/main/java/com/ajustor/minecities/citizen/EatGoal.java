@@ -122,10 +122,12 @@ public class EatGoal extends Goal {
 			return;
 		}
 		bite = 20;
-		if (!(citizen.level().getBlockEntity(pantry) instanceof Container container)) {
+		java.util.Optional<Container> found = com.ajustor.minecities.town.Storage.container(citizen.level(), pantry);
+		if (found.isEmpty()) {
 			pantry = null;
 			return;
 		}
+		Container container = found.get();
 		// Un manteau au grenier, et il n'en a pas : il le prend en passant.
 		if (!citizen.wearsCoat()) {
 			ItemStack coat = com.ajustor.minecities.town.Stock.take(container,
