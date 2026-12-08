@@ -308,13 +308,12 @@ abstract class WorkGoal extends Goal {
 
 	/** Le premier contenant de la liste qui a ce qu'on cherche. */
 	protected Optional<BlockPos> find(List<BlockPos> containers, Predicate<ItemStack> filter) {
-		return containers.stream().filter(p -> reachable(p) && level().isLoaded(p) && level().getBlockEntity(p) instanceof Container c
-				&& Stock.count(c, filter) > 0).findFirst();
+		return containers.stream().filter(p -> reachable(p) && container(p).filter(c -> Stock.count(c, filter) > 0)
+				.isPresent()).findFirst();
 	}
 
 	protected Optional<Container> container(BlockPos pos) {
-		return level().isLoaded(pos) && level().getBlockEntity(pos) instanceof Container c ? Optional.of(c)
-				: Optional.empty();
+		return com.ajustor.minecities.town.Storage.container(level(), pos);
 	}
 
 	/**

@@ -36,9 +36,6 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.WallBlock;
-import net.minecraft.world.level.block.entity.BarrelBlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -407,7 +404,10 @@ public final class TownService {
 			result = raw.withStatus(HouseScanner.Status.NO_BED);
 		}
 		if (result.valid()) {
-			List<BlockPos> containers = raw.containers().stream().map(TownService::pos).toList();
+			// Ses réserves, un coffre-fort de Create une seule fois ; et le tonneau du pêcheur, qui en est une aussi.
+			List<BlockPos> containers = java.util.stream.Stream.concat(raw.containers().stream().map(TownService::pos),
+					stations.stream().map(House.Workstation::pos).filter(p -> Storage.reserve(level, p)))
+					.map(p -> Storage.reserveAt(level, p)).distinct().toList();
 			// Une maison de village garde ses postes de travail pour ses villageois.
 			House house = new House(plaque, beds, containers, village ? List.of() : stations, raw.volume(), village)
 					.within(pos(raw.min()).offset(-1, -1, -1), pos(raw.max()).offset(1, 1, 1));
@@ -463,8 +463,7 @@ public final class TownService {
 		if (Job.ofWorkstation(level, pos, state).isPresent() || state.is(McBlocks.WAREHOUSE_LEDGER)) {
 			return HouseScanner.Cell.WORKSTATION;
 		}
-		BlockEntity blockEntity = level.getBlockEntity(pos);
-		if (blockEntity instanceof ChestBlockEntity || blockEntity instanceof BarrelBlockEntity) {
+		if (Storage.reserve(level, pos)) {
 			return HouseScanner.Cell.CONTAINER;
 		}
 		if (state.isAir()) {
@@ -570,6 +569,8 @@ public final class TownService {
 			checkYards(level, town);
 			forgetMissing(level, town, now);
 			census(level, town);
+			// Les époux encore séparés emménagent ensemble dès qu'une maison (ou un voisin) le permet.
+			town.reunite();
 			settle(level, town);
 			// Plus d'immigration : sous 5 habitants des nouveaux venus arrivent, au-delà on naît.
 			Families.tick(level, town);
@@ -591,9 +592,21 @@ public final class TownService {
 
 	/**
 	 * Un bloc vient d'être posé : un poste de bâtisseur hors de tout bâtiment déclaré, sur le territoire
-	 * d'une ville, devient un poste isolé, et un bâtisseur s'y fait embaucher sans attendre.
+	 * d'une ville, devient un poste isolé, et un bâtisseur s'y fait embaucher sans attendre. Un coffre ou
+	 * un poste posé dans un bâtiment déclaré : le bâtiment est relevé tout de suite, sans attendre son tour.
 	 */
 	public static void blockPlaced(ServerLevel level, BlockPos pos) {
+		HouseScanner.Cell cell = classify(level, pos);
+		if (cell == HouseScanner.Cell.CONTAINER || cell == HouseScanner.Cell.WORKSTATION) {
+			Towns.get(level.getServer()).at(level.dimension(), pos).ifPresent(town -> town.houses().stream()
+					.filter(h -> h.encloses(pos)).findFirst().ifPresent(house -> {
+						if (house.village() || level.getBlockState(house.plaque()).is(McBlocks.HOUSE_PLAQUE)) {
+							survey(level, town, house.plaque());
+							settle(level, town);
+							Towns.get(level.getServer()).changed();
+						}
+					}));
+		}
 		if (Job.ofWorkstation(level, pos, level.getBlockState(pos)).filter(j -> j == Job.BUILDER).isEmpty()) {
 			return;
 		}
@@ -696,7 +709,8 @@ public final class TownService {
 			List<BlockPos> beds = raw.beds().stream().map(TownService::pos)
 					.filter(b -> !town.bedClaimedElsewhere(b, start)).toList();
 			if (raw.valid() && !beds.isEmpty() && raw.plaques().isEmpty()) {
-				town.putHouse(new House(start, beds, raw.containers().stream().map(TownService::pos).toList(),
+				town.putHouse(new House(start, beds, raw.containers().stream().map(TownService::pos)
+						.map(p -> Storage.reserveAt(level, p)).distinct().toList(),
 						List.of(), raw.volume(), true).within(pos(raw.min()).offset(-1, -1, -1),
 						pos(raw.max()).offset(1, 1, 1)));
 				return;
@@ -1140,8 +1154,8 @@ public final class TownService {
 		BlockPos from = resident.home().orElse(town.hall());
 		town.activeAnnexes().stream().filter(a -> a.distSqr(from) < town.hall().distSqr(from)).forEach(pantries::add);
 		pantries.add(town.hall());
-		return pantries.stream().filter(p -> level.isLoaded(p) && level.getBlockEntity(p) instanceof Container c
-				&& hasFood(c, desperate)).toList();
+		return pantries.stream().filter(p -> Storage.container(level, p).filter(c -> hasFood(c, desperate)).isPresent())
+				.toList();
 	}
 
 	// Affichage

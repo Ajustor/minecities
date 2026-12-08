@@ -207,9 +207,7 @@ public final class PlanNetwork {
 				.or(() -> towns.memberOf(player.getUUID()).stream().findFirst());
 		List<net.minecraft.world.Container> stores = new ArrayList<>();
 		town.ifPresent(t -> com.ajustor.minecities.town.Storage.stores(t).forEach(pos -> {
-			if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof net.minecraft.world.Container c) {
-				stores.add(c);
-			}
+			com.ajustor.minecities.town.Storage.container(level, pos).ifPresent(stores::add);
 		}));
 		List<Material> materials = needs.entrySet().stream()
 				.sorted(Map.Entry.<net.minecraft.world.item.Item, Integer>comparingByValue().reversed())

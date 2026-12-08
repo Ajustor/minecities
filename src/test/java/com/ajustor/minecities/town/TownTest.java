@@ -367,6 +367,68 @@ class TownTest {
 	}
 
 	@Test
+	void separatedSpousesMoveInTogetherOnceAHouseHasRoom() {
+		Town town = town();
+		BlockPos second = new BlockPos(30, 64, 30);
+		town.putHouse(new House(PLAQUE, List.of(BED_A), List.of(), 30));
+		town.putHouse(new House(second, List.of(second.east()), List.of(), 30));
+		UUID alice = UUID.randomUUID();
+		UUID bob = UUID.randomUUID();
+		town.welcome(alice, "Alice Martin", 0);
+		town.welcome(bob, "Bob Dubois", 0);
+		town.addAffinity(alice, bob, 100);
+		town.marry(town.askToMarry(alice, bob, 0).orElseThrow());
+		// Deux maisons d'un lit : ils restent séparés.
+		assertFalse(town.resident(alice).orElseThrow().home().equals(town.resident(bob).orElseThrow().home()));
+		assertTrue(town.reunite().isEmpty());
+		// Une maison de trois lits : ils y emménagent, avec un lit pour l'enfant.
+		BlockPos family = new BlockPos(50, 64, 50);
+		town.putHouse(new House(family, List.of(family.east(), family.west(), family.north()), List.of(), 40));
+		assertEquals(1, town.reunite().size());
+		assertEquals(family, town.resident(alice).orElseThrow().home().orElseThrow());
+		assertEquals(family, town.resident(bob).orElseThrow().home().orElseThrow());
+	}
+
+	@Test
+	void inAFullTownASpouseSwapsBedsWithASingleNeighbour() {
+		Town town = town();
+		BlockPos second = new BlockPos(30, 64, 30);
+		town.putHouse(new House(PLAQUE, List.of(BED_A, BED_B), List.of(), 30));
+		UUID alice = UUID.randomUUID();
+		UUID claire = UUID.randomUUID();
+		town.welcome(alice, "Alice Martin", 0);
+		town.welcome(claire, "Claire Petit", 0);
+		town.putHouse(new House(second, List.of(second.east()), List.of(), 30));
+		UUID bob = UUID.randomUUID();
+		town.welcome(bob, "Bob Dubois", 0);
+		assertEquals(second, town.resident(bob).orElseThrow().home().orElseThrow());
+		town.addAffinity(alice, bob, 100);
+		town.marry(town.askToMarry(alice, bob, 0).orElseThrow());
+		// Bob prend le lit de Claire, qui prend le sien.
+		assertEquals(PLAQUE, town.resident(bob).orElseThrow().home().orElseThrow());
+		assertEquals(PLAQUE, town.resident(alice).orElseThrow().home().orElseThrow());
+		assertEquals(second, town.resident(claire).orElseThrow().home().orElseThrow());
+	}
+
+	@Test
+	void nobodyMovesIntoAFamilysHome() {
+		Town town = town();
+		town.putHouse(new House(PLAQUE, List.of(BED_A, BED_B, PLAQUE.north()), List.of(), 40));
+		UUID alice = UUID.randomUUID();
+		UUID bob = UUID.randomUUID();
+		town.welcome(alice, "Alice Martin", 0);
+		town.welcome(bob, "Bob Dubois", 0);
+		town.addAffinity(alice, bob, 100);
+		town.marry(town.askToMarry(alice, bob, 0).orElseThrow());
+		// Le troisième lit est pour l'enfant : un nouveau venu n'y dort pas, et n'est pas attendu.
+		assertEquals(0, town.freeBeds());
+		UUID dan = UUID.randomUUID();
+		assertTrue(town.welcome(dan, "Daniel Roux", 0).home().isEmpty());
+		Resident child = town.born(UUID.randomUUID(), "Léon Martin", alice, bob, 100, 100 + 72000);
+		assertEquals(PLAQUE, child.home().orElseThrow());
+	}
+
+	@Test
 	void aRefusedRequestCoolsThingsDown() {
 		Town town = town();
 		UUID alice = UUID.randomUUID();

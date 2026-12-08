@@ -107,8 +107,8 @@ class FirefightGoal extends Goal {
 			if (!stores.contains(town.hall())) {
 				stores.add(town.hall());
 			}
-			Optional<BlockPos> source = stores.stream().filter(p -> level.isLoaded(p)
-					&& level.getBlockEntity(p) instanceof Container c && Stock.count(c, s -> s.is(Items.WATER_BUCKET)) > 0)
+			Optional<BlockPos> source = stores.stream().filter(p -> Storage.container(level, p)
+					.filter(c -> Stock.count(c, s -> s.is(Items.WATER_BUCKET)) > 0).isPresent())
 					.min(Comparator.comparingDouble(p -> citizen.distanceToSqr(p.getX(), p.getY(), p.getZ())));
 			if (source.isEmpty()) {
 				citizen.need("fire_bucket", Component.translatable("speech.minecities.fire_bucket"));
@@ -123,7 +123,9 @@ class FirefightGoal extends Goal {
 				}
 				return;
 			}
-			if (level.getBlockEntity(source.get()) instanceof Container c) {
+			Optional<Container> from = Storage.container(level, source.get());
+			if (from.isPresent()) {
+				Container c = from.get();
 				ItemStack bucket = Stock.take(c, s -> s.is(Items.WATER_BUCKET), 1);
 				citizen.carry(bucket);
 				citizen.satisfied("fire_bucket");
