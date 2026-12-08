@@ -79,9 +79,10 @@ public record TownSnapshot(BlockPos hall, String name, String tier, int populati
 	/**
 	 * Un bâtiment sur la carte : sa plaque (ou l'origine d'un chantier), son emprise au sol, et son genre
 	 * ({@code home}, {@code workshop}, {@code both}, {@code village}, {@code warehouse}, {@code monument},
-	 * {@code site} pour un chantier en cours).
+	 * {@code site} pour un chantier en cours), et ce qu'il abrite : les clés des métiers de ses ateliers, ou
+	 * celle du plan d'un chantier ou d'un monument.
 	 */
-	public record Plot(BlockPos at, int minX, int minZ, int maxX, int maxZ, String kind) {
+	public record Plot(BlockPos at, int minX, int minZ, int maxX, int maxZ, String kind, List<String> names) {
 	}
 
 	/** Un joueur de la ville : son UUID, son nom, son rang. */
@@ -246,6 +247,8 @@ public record TownSnapshot(BlockPos hall, String name, String tier, int populati
 			buf.writeInt(p.maxX());
 			buf.writeInt(p.maxZ());
 			buf.writeUtf(p.kind());
+			buf.writeVarInt(p.names().size());
+			p.names().forEach(buf::writeUtf);
 		}
 		NextStep.CODEC.encode(buf, s.next);
 	}
@@ -362,7 +365,18 @@ public record TownSnapshot(BlockPos hall, String name, String tier, int populati
 		int plotCount = buf.readVarInt();
 		List<Plot> plots = new ArrayList<>(plotCount);
 		for (int i = 0; i < plotCount; i++) {
-			plots.add(new Plot(buf.readBlockPos(), buf.readInt(), buf.readInt(), buf.readInt(), buf.readInt(), buf.readUtf()));
+			BlockPos at = buf.readBlockPos();
+			int minX = buf.readInt();
+			int minZ = buf.readInt();
+			int maxX = buf.readInt();
+			int maxZ = buf.readInt();
+			String kind = buf.readUtf();
+			int nameCount = buf.readVarInt();
+			List<String> names = new ArrayList<>(nameCount);
+			for (int j = 0; j < nameCount; j++) {
+				names.add(buf.readUtf());
+			}
+			plots.add(new Plot(at, minX, minZ, maxX, maxZ, kind, names));
 		}
 		return new TownSnapshot(hall, name, tier, population, citizens, villagers, capacity, homes, workstations,
 				employed, meals, manager, life, council, rows, buildings, requests,

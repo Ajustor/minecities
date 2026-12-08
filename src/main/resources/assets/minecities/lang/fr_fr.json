@@ -847,6 +847,7 @@
   "screen.minecities.map.north": "N ↑",
   "screen.minecities.map.scale": "%s blocs",
   "screen.minecities.map.hover": "%s (%s) : cliquer pour le voir luire",
+  "screen.minecities.map.more": "%s +%s",
   "screen.minecities.map.kind.home": "Maison",
   "screen.minecities.map.kind.workshop": "Atelier",
   "screen.minecities.map.kind.both": "Maison-atelier",
