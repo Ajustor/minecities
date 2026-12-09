@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.29.0 — 2026-12-09
+
+### New features
+
+- With the fmab mod (optional), an alchemist who transmutes surplus stores into what building sites lack, and an automail mechanic
+- The courier picks up items lying around town and stores them
+- Monsters no longer spawn on their own on a town's territory (setting: no_monster_spawns_in_towns)
+- Buildings no longer have trapdoor shutters or sills at their windows
+
+### Fixes
+
+- Storing more than a stack at once in a chest or the granary no longer destroys items
+- The farmer no longer wears out their hoe on every harvest: only tilling, pumpkins and melons do, as for a player
+- The farmer now picks berries in the middle of a field full of bushes; residents walk through berry bushes unharmed
 ## 1.28.0 — 2026-12-09
 
 ### New features

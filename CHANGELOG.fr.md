@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## 1.29.0 — 2026-12-09
+
+### Nouveautés
+
+- Avec le mod fmab (facultatif), un alchimiste qui transmute le surplus des réserves en ce qui manque aux chantiers, et un mécanicien d'automail
+- Le livreur ramasse ce qui traîne par terre en ville et le range aux réserves
+- Les monstres n'apparaissent plus d'eux-mêmes sur le territoire d'une ville (réglable : no_monster_spawns_in_towns)
+- Les bâtiments n'ont plus de trappes en volets ni en appuis devant les fenêtres
+
+### Corrections
+
+- Ranger plus d'une pile d'un coup dans un coffre ou au grenier ne fait plus disparaître d'objets
+- Le fermier n'use plus sa houe à chaque récolte : seuls le labour, les citrouilles et les melons l'usent, comme pour un joueur
+- Le fermier cueille aussi les baies au milieu d'un champ plein de buissons ; les habitants traversent les buissons de baies sans s'y blesser
 ## 1.28.0 — 2026-12-09
 
 ### Nouveautés
