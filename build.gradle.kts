@@ -35,6 +35,19 @@ repositories {
 			includeGroup("maven.modrinth")
 		}
 	}
+	// fmab (Alchemy of Amestris) n'est publié qu'en releases GitHub : on les lit comme un dépôt Ivy.
+	exclusiveContent {
+		forRepository {
+			ivy("https://github.com/") {
+				name = "fmab (releases GitHub)"
+				patternLayout { artifact("Ajustor/fmab-mod/releases/download/v[revision]/[module]-[revision]+[classifier].[ext]") }
+				metadataSources { artifact() }
+			}
+		}
+		filter {
+			includeGroup("fmab")
+		}
+	}
 }
 
 dependencies {
@@ -56,6 +69,12 @@ dependencies {
 	// jeu des runs et des scènes.
 	if (hasProperty("minecitiesCreate")) {
 		runtimeOnly("maven.modrinth:create-fly:${sc.properties.get<String>("deps.create")}")
+	}
+	// fmab (Alchemy of Amestris) n'est pas requis non plus, ni compilé : l'alchimiste et le mécanicien
+	// d'automail en reconnaissent les blocs, les objets et les tables d'échange par leurs noms.
+	// -PminecitiesFmab le met dans le jeu des runs et des scènes.
+	if (hasProperty("minecitiesFmab")) {
+		runtimeOnly("fmab:fmab-fabric:${sc.properties.get<String>("deps.fmab")}:$minecraft@jar")
 	}
 
 	testImplementation(platform("org.junit:junit-bom:5.13.4"))

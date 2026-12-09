@@ -17,22 +17,22 @@
    ".ZKKDKKZKKKZ.EE..",
    ".K        CKα....",
    ".KA       ¦K.EE..",
-   "§Kn        K§....",
+   ".Kn        K.....",
    ".K2        K.βδ0.",
    "KKE   c c cK.γβδγ",
    ".ZKKZKKZKKKZ.δγ0.",
-   "...§..§..§......."
+   "................."
   ],
   [
    "...£.............",
    ".ZIWdWWZWWIZ.EE..",
    ".W        +Wα....",
-   "(W         W)EE..",
+   ".W         W.EE..",
    ".I         I.....",
-   "(W         W)βζ..",
+   ".W         W.βζ..",
    "KW1        W.ε.δε",
    ".ZWIZWIZWIWZ..εX.",
-   "..=.==.==.=......"
+   "................."
   ],
   [
    ".....J...........",
@@ -136,8 +136,6 @@
  ],
  "key": {
   " ": "minecraft:air",
-  "(": "{trapdoor}[facing=west,half=top,open=true]",
-  ")": "{trapdoor}[facing=east,half=top,open=true]",
   "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
   "+": "minecraft:potted_poppy",
   "0": "minecraft:stone_bricks",
@@ -145,7 +143,6 @@
   "2": "minecraft:decorated_pot",
   ":": "{roof_slab}[type=top]",
   "<": "{roof_stairs}[facing=east,half=bottom,shape=straight]",
-  "=": "{trapdoor}[facing=south,half=top,open=true]",
   ">": "{roof_stairs}[facing=west,half=bottom,shape=straight]",
   "A": "minecraft:crafting_table",
   "C": "minecraft:chest[facing=south]",
@@ -169,7 +166,6 @@
   "|": "{frame}[axis=x]",
   "£": "minecities:house_plaque[facing=north]",
   "¦": "minecraft:oak_log[axis=y]",
-  "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:ladder[facing=east]",
   "β": "minecraft:cobblestone",
   "γ": "minecraft:oak_planks",

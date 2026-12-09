@@ -202,7 +202,9 @@ your other mods and your playtime.
 hunger (`hunger_day_ticks`), departures (`miserable_citizens_leave`), raids (`raids`,
 `raid_min_population`, `raid_odds`, `raid_spacing_days`), `festival_cost`, the market
 (`market_reserve`, `market_daily_earnings`), `protect_buildings` (off by default; for towns founded
-before ranks: only the mayor, deputies and operators may break blocks of declared buildings), elections (`term_days`, `candidacy_days`, `voting_days`,
+before ranks: only the mayor, deputies and operators may break blocks of declared buildings),
+`no_monster_spawns_in_towns` (on by default: monsters no longer appear on their own on a town's territory,
+in houses or streets; they can still walk in from outside, and raids are unchanged), elections (`term_days`, `candidacy_days`, `voting_days`,
 `election_spacing_days`), `hall_grace_minutes` (a destroyed town
 hall can be placed back at the same spot for that long), `missing_citizen_minutes` (citizens never
 seen again are struck off), `give_guide` (every player gets the town guide on their first visit) and `town_spacing` (1500: the minimum distance between two town halls, in blocks; 0 only keeps their territories apart).
@@ -248,6 +250,23 @@ mechanical workshop (a press over a depot and a mixer over a basin in the yard).
 wheat for three dough, each baked into a loaf by the baker), andesite alloy (sold by the merchant),
 iron and copper sheets, and gravel then flint for the archers. The workshop's machines must be
 supplied. Without Create, neither the job nor the workshop exists.
+
+## fmab (Alchemy of Amestris)
+
+With [fmab](https://github.com/Ajustor/fmab-mod) (optional), the town gets two more jobs from Town tier,
+each in a four-level workshop:
+
+- the **alchemist**, at the alchemist table. Their main work: transmuting the stores' surplus into
+  what building sites ask for. They follow fmab's equivalent-exchange tables, the mod's own and those
+  added by datapacks. They never leave a matter family: stone does not become iron. Each transmutation
+  loses a little (five for four). They always keep 64 of each matter, and never touch gold, emeralds,
+  or anything a site needs. Otherwise they make alchemical chalk, ink, thread and paint, alchemy
+  treatises and cloth gloves. Their workshop's yard has a circle drawn on the ground, and Amestrian
+  bricks from level 2;
+- the **automail mechanic**, at the automail bench. They fit automail arms and legs (iron, Rush Valley
+  copper, Briggs) and wheelchairs, which the merchant sells like jewellery.
+
+The table and the bench must be supplied. Without fmab, neither the jobs nor the workshops exist.
 
 ## Commands (`/minecities` or `/town`)
 

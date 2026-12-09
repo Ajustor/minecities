@@ -96,6 +96,8 @@ public record NextStep(String tier, List<TownTier.Condition> conditions, String 
 			case CARPENTER -> "minecities:carpenter_bench";
 			case TAVERNER -> "minecities:taverner_station";
 			case ENGINEER -> "create:millstone";
+			case ALCHEMIST -> "fmab:alchemist_table";
+			case AUTOMAIL_MECHANIC -> "fmab:automail_bench";
 		};
 		int colon = block.indexOf(':');
 		return colon < 0 ? "block.minecraft." + block : "block." + block.substring(0, colon) + "." + block.substring(colon + 1);

@@ -17,22 +17,22 @@
    ".ZKKDKKZKKKZ.θCE",
    ".K        ?K.θ..",
    ".KC       CK....",
-   "§KC       CK§...",
+   ".KC       CK....",
    ".KC       CK....",
    "KKCCCCC2E2CK.θ..",
    ".ZKKZKKZKKKZ.CιE",
-   "...§..§..§......"
+   "................"
   ],
   [
    "...£............",
    ".ZIWdWWZWWIZ.ιθ]",
    ".W        +W.C..",
-   "(W         W)...",
+   ".W         W....",
    ".I         I....",
-   "(W         W)...",
+   ".W         W....",
    "KW      1  W....",
    ".ZWIZWIZWIWZ.θ.]",
-   "..=.==.==.=....."
+   "................"
   ],
   [
    ".....J..........",
@@ -158,15 +158,12 @@
  ],
  "key": {
   " ": "minecraft:air",
-  "(": "{trapdoor}[facing=west,half=top,open=true]",
-  ")": "{trapdoor}[facing=east,half=top,open=true]",
   "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
   "+": "minecraft:potted_poppy",
   "1": "minecraft:candle[candles=3,lit=true]",
   "2": "minecraft:decorated_pot",
   ":": "{roof_slab}[type=top]",
   "<": "{roof_stairs}[facing=east,half=bottom,shape=straight]",
-  "=": "{trapdoor}[facing=south,half=top,open=true]",
   ">": "{roof_stairs}[facing=west,half=bottom,shape=straight]",
   "?": "minecities:warehouse_ledger[facing=south]",
   "C": "minecraft:chest[facing=south]",
@@ -185,7 +182,6 @@
   "f": "{floor}",
   "|": "{frame}[axis=x]",
   "£": "minecities:house_plaque[facing=north]",
-  "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "{roof_stairs}[facing=south,half=bottom,shape=straight]",
   "β": "{roof_stairs}[facing=north,half=bottom,shape=straight]",
   "ε": "{door}[facing=east,half=lower,hinge=left]",

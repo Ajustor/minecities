@@ -300,6 +300,7 @@ fichier écrit par une version d'avant l'équilibrage garde ses anciennes valeur
 | `market_reserve`, `market_daily_earnings` | 32, 12 | ce que le grenier garde, ce qu'un marchand gagne par jour |
 | `protect_buildings` | faux | dans les villes fondées avant les rangs, seuls le maire et ses adjoints (et les opérateurs) cassent les blocs des bâtiments déclarés ; les villes nouvelles règlent ce droit par rang |
 | `term_days`, `candidacy_days`, `voting_days`, `election_spacing_days` | 7, 1, 1, 3 | le mandat du maire (0 : pas d'élection d'office), les candidatures, le vote, l'écart entre deux élections |
+| `no_monster_spawns_in_towns` | vrai | les monstres n'apparaissent plus d'eux-mêmes sur le territoire d'une ville (maisons, rues) ; ils peuvent toujours y entrer de dehors, et les raids ne changent pas |
 | `disasters`, `disaster_spacing_days` | vrai, 10 | les catastrophes (incendie, disette, séisme), et le délai minimal entre deux dans une ville (le double pour le séisme) |
 | `hall_grace_minutes` | 10 | un hôtel de ville détruit (explosion…) : le maire a tant de minutes pour le reposer au même endroit, sinon la ville disparaît |
 | `missing_citizen_minutes` | 60 | un citoyen jamais revu depuis tant de minutes, sa maison chargée, est rayé (0 : jamais) |
@@ -329,6 +330,24 @@ atelier mécanique à quatre niveaux (presse sur dépôt et mixeur sur bassin da
 pâte (deux blés pour trois pâtes, que le boulanger cuit chacune en un pain), de l'alliage d'andésite
 (que le marchand vend), des plaques de fer et de cuivre, du gravier puis du silex pour les archers.
 Les machines de l'atelier sont à fournir. Sans Create, ni le métier ni l'atelier n'existent.
+
+### fmab (Alchemy of Amestris)
+
+Avec [fmab](https://github.com/Ajustor/fmab-mod) (facultatif), la ville a deux métiers de plus dès le
+palier ville, chacun dans un atelier à quatre niveaux :
+
+- l'**alchimiste**, à la table d'alchimiste. Son ouvrage principal : transmuter le surplus des
+  réserves en ce que réclament les chantiers. Il suit les tables d'échange équivalent de fmab, celles du
+  mod comme celles des datapacks. Il ne sort jamais d'une famille de matière : une pierre ne devient pas
+  du fer. Chaque transmutation perd un peu (cinq pour quatre), il garde toujours 64 de chaque matière,
+  ne touche ni à l'or ni aux émeraudes, ni à ce dont un chantier a besoin. Le reste du temps, il fait la
+  craie, l'encre, le fil et la peinture alchimiques, des traités d'alchimie et des gants de toile. La
+  cour de son atelier a un cercle tracé au sol, et des briques d'Amestris dès le niveau 2 ;
+- le **mécanicien d'automail**, à l'établi d'automail. Il monte des bras et des jambes d'automail (en
+  fer, version Rush Valley en cuivre, version Briggs) et des fauteuils roulants, que le marchand vend
+  comme des bijoux.
+
+La table et l'établi sont à fournir. Sans fmab, ni les métiers ni les ateliers n'existent.
 
 ### Recettes
 

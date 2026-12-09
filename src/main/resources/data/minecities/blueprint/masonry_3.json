@@ -17,22 +17,22 @@
    ".ZKKDKKZKKKZ...0X,ζ",
    ".K        CK.Z.ε.εζ",
    ".K2       AK......ζ",
-   "§KZ        K§....αζ",
+   ".KZ        K.....αζ",
    ".KZ        K......ζ",
    "KKE   q q qK.θθ...ζ",
    ".ZKKZKKZKKKZ.θθX0.ζ",
-   "...§..§..§........."
+   "..................."
   ],
   [
    "...£...............",
    ".ZIWdWWZWWIZ....η..",
    ".W        +W.η.....",
-   "(W         W)......",
+   ".W         W.......",
    ".I         I..0..α.",
-   "(W         W)......",
+   ".W         W.......",
    "KW1        W.......",
    ".ZWIZWIZWIWZ.θ..0..",
-   "..=.==.==.=........"
+   "..................."
   ],
   [
    ".....J.............",
@@ -136,8 +136,6 @@
  ],
  "key": {
   " ": "minecraft:air",
-  "(": "{trapdoor}[facing=west,half=top,open=true]",
-  ")": "{trapdoor}[facing=east,half=top,open=true]",
   "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
   "+": "minecraft:potted_poppy",
   ",": "minecraft:chiseled_stone_bricks",
@@ -146,7 +144,6 @@
   "2": "minecraft:decorated_pot",
   ":": "{roof_slab}[type=top]",
   "<": "{roof_stairs}[facing=east,half=bottom,shape=straight]",
-  "=": "{trapdoor}[facing=south,half=top,open=true]",
   ">": "{roof_stairs}[facing=west,half=bottom,shape=straight]",
   "A": "minecraft:crafting_table",
   "C": "minecraft:chest[facing=south]",
@@ -167,7 +164,6 @@
   "q": "minecraft:stonecutter[facing=north]",
   "|": "{frame}[axis=x]",
   "£": "minecities:house_plaque[facing=north]",
-  "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:spruce_log[axis=y]",
   "β": "minecraft:spruce_log[axis=x]",
   "γ": "minecraft:spruce_stairs[facing=east,half=top,shape=straight]",

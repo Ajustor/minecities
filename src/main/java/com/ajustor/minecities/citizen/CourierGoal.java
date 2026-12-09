@@ -23,7 +23,8 @@ import java.util.UUID;
  * production vers l'entrepôt (la nourriture au grenier), et garnit à l'avance les coffres des ateliers
  * de ce que leur métier consomme, pour que personne n'ait à courir aux réserves. Enfin, il range les
  * réserves : ce qui n'est pas nourriture ni émeraude quitte le grenier pour l'entrepôt, et la nourriture
- * et les émeraudes laissées à l'entrepôt vont au grenier, où l'on mange et où l'on paie.
+ * et les émeraudes laissées à l'entrepôt vont au grenier, où l'on mange et où l'on paie. Quand il n'y a
+ * plus rien à porter, il ramasse ce qui traîne par terre sur le territoire et le range aux réserves.
  */
 class CourierGoal extends WorkGoal {
 	/** Il porte au plus une pile par livraison. */
@@ -44,6 +45,15 @@ class CourierGoal extends WorkGoal {
 
 	private Haul haul;
 	private boolean loaded;
+	/** Un objet resté au sol depuis tant de temps, il le ramasse (pas ce qu'on vient de poser ou de jeter). */
+	static final int LITTER_AGE = 600;
+	/** Ce qu'il court ramasser ; et depuis quand. */
+	private UUID litter;
+	private long litterSince;
+	/** Ce qu'il n'a pas pu atteindre (dans l'eau, la lave, sur un toit) : il n'y revient pas. */
+	private final java.util.Set<UUID> unreachableLitter = new java.util.HashSet<>();
+	/** Ce que les livreurs (de toutes les villes) courent déjà ramasser : deux ne visent pas le même. */
+	private static final java.util.Set<UUID> CLAIMED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 	/** Cette fois, garnir avant de vider (à tour de rôle). */
 	private boolean stockFirst;
 	private int plan;
@@ -61,6 +71,7 @@ class CourierGoal extends WorkGoal {
 	protected void onStop() {
 		client = null;
 		haul = null;
+		release();
 	}
 
 	@Override
@@ -112,6 +123,10 @@ class CourierGoal extends WorkGoal {
 
 	/** La navette entre les ateliers et les réserves, quand aucun bâtisseur n'attend. */
 	private void shuttle() {
+		if (litter != null) {
+			glean();
+			return;
+		}
 		if (haul == null) {
 			// Quelque chose dans les poches (une course interrompue) : aux réserves.
 			if (citizen.inventory().stream().anyMatch(s -> !s.isEmpty())) {
@@ -131,6 +146,15 @@ class CourierGoal extends WorkGoal {
 			plan = 100;
 			haul = nextHaul().orElse(null);
 			if (haul == null) {
+				// Rien à porter : ce qui traîne par terre.
+				Optional<net.minecraft.world.entity.item.ItemEntity> found = litter();
+				if (found.isPresent()) {
+					litter = found.get().getUUID();
+					CLAIMED.add(litter);
+					litterSince = level().getGameTime();
+					plan = 0;
+					return;
+				}
 				rest(100);
 				return;
 			}
@@ -153,6 +177,64 @@ class CourierGoal extends WorkGoal {
 		container(haul.to()).ifPresent(this::unload);
 		EntityCompat.swing(citizen, InteractionHand.MAIN_HAND);
 		haul = null;
+	}
+
+	/**
+	 * L'objet au sol le plus proche sur le territoire de la ville, là depuis {@link #LITTER_AGE} ticks au
+	 * moins, qu'il a la place de prendre et qu'aucun autre livreur ne vise.
+	 */
+	private Optional<net.minecraft.world.entity.item.ItemEntity> litter() {
+		com.ajustor.minecities.town.Town town = town();
+		int r = town.radius();
+		if (unreachableLitter.size() > 256) {
+			// Ces objets-là ont disparu depuis longtemps, pour la plupart : il réessaie ceux qui restent.
+			unreachableLitter.clear();
+		}
+		return level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+						new net.minecraft.world.phys.AABB(town.hall()).inflate(r, 32, r),
+						e -> e.isAlive() && e.getAge() >= LITTER_AGE && !e.hasPickUpDelay()
+								&& !unreachableLitter.contains(e.getUUID()) && !CLAIMED.contains(e.getUUID())
+								&& town.contains(level().dimension(), e.blockPosition())
+								&& Stock.insert(new java.util.ArrayList<>(citizen.inventory().stream().map(ItemStack::copy)
+										.toList()), e.getItem()).getCount() < e.getItem().getCount())
+				.stream().min(Comparator.comparingDouble(citizen::distanceToSqr));
+	}
+
+	/** Court à l'objet visé et le ramasse, avec ce qui traîne juste à côté ; il le rangera ensuite. */
+	private void glean() {
+		if (!(level().getEntity(litter) instanceof net.minecraft.world.entity.item.ItemEntity item) || !item.isAlive()) {
+			release();
+			return;
+		}
+		if (level().getGameTime() - litterSince > 600) {
+			// Hors d'atteinte : il le laisse.
+			unreachableLitter.add(litter);
+			release();
+			return;
+		}
+		if (!goTo(item.blockPosition())) {
+			return;
+		}
+		for (net.minecraft.world.entity.item.ItemEntity near : level().getEntitiesOfClass(
+				net.minecraft.world.entity.item.ItemEntity.class, item.getBoundingBox().inflate(1.5),
+				e -> e.isAlive() && !e.hasPickUpDelay() && (e == item || e.getAge() >= LITTER_AGE))) {
+			ItemStack rest = citizen.accept(near.getItem().copy());
+			if (rest.isEmpty()) {
+				near.discard();
+			} else {
+				near.setItem(rest);
+			}
+		}
+		EntityCompat.swing(citizen, InteractionHand.MAIN_HAND);
+		release();
+	}
+
+	/** Il ne vise plus rien par terre. */
+	private void release() {
+		if (litter != null) {
+			CLAIMED.remove(litter);
+			litter = null;
+		}
 	}
 
 	/**

@@ -216,7 +216,9 @@ public final class Builds {
 			java.util.Map.entry(com.ajustor.minecities.town.Job.CARPENTER, "carpentry"),
 			java.util.Map.entry(com.ajustor.minecities.town.Job.COURIER, "courier_post"),
 			java.util.Map.entry(com.ajustor.minecities.town.Job.ARCHER, "archery"),
-			java.util.Map.entry(com.ajustor.minecities.town.Job.ENGINEER, "engineering"));
+			java.util.Map.entry(com.ajustor.minecities.town.Job.ENGINEER, "engineering"),
+			java.util.Map.entry(com.ajustor.minecities.town.Job.ALCHEMIST, "alchemy"),
+			java.util.Map.entry(com.ajustor.minecities.town.Job.AUTOMAIL_MECHANIC, "automail"));
 
 	/**
 	 * Le schéma qui remplacerait ce bâtiment fait à la main (qui compte pour le niveau 1) : le niveau 2
@@ -375,6 +377,18 @@ public final class Builds {
 	 * l'ordre des plans.
 	 */
 	public static Map<Item, Integer> shortages(ServerLevel level, Town town) {
+		Map<Item, Integer> needs = needs(level, town);
+		if (needs.isEmpty()) {
+			return needs;
+		}
+		List<Container> supplies = supplies(level, town);
+		needs.replaceAll((item, count) -> count - supplies.stream().mapToInt(c -> Stock.count(c, BuildPlan.accepts(item))).sum());
+		needs.values().removeIf(count -> count <= 0);
+		return needs;
+	}
+
+	/** Les matériaux des blocs qui restent à poser sur les chantiers de la ville, réserves non déduites. */
+	public static Map<Item, Integer> needs(ServerLevel level, Town town) {
 		Map<Item, Integer> needs = new LinkedHashMap<>();
 		for (Construction c : town.constructions()) {
 			if (c.done()) {
@@ -387,12 +401,6 @@ public final class Builds {
 				}
 			}
 		}
-		if (needs.isEmpty()) {
-			return needs;
-		}
-		List<Container> supplies = supplies(level, town);
-		needs.replaceAll((item, count) -> count - supplies.stream().mapToInt(c -> Stock.count(c, BuildPlan.accepts(item))).sum());
-		needs.values().removeIf(count -> count <= 0);
 		return needs;
 	}
 

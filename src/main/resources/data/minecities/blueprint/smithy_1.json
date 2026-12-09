@@ -27,12 +27,12 @@
    "...£........",
    ".PPPdPPP....",
    ".P    +P..P.",
-   "(P     P)...",
+   ".P     P....",
    ".E     E....",
-   "(P     P)...",
+   ".P     P....",
    "OP     P..P.",
    ".PPEPPPP.OO.",
-   "..=.=......."
+   "............"
   ],
   [
    ".....J......",
@@ -93,12 +93,9 @@
  "key": {
   " ": "minecraft:air",
   "%": "minecraft:blast_furnace[facing=north]",
-  "(": "{trapdoor}[facing=west,half=top,open=true]",
-  ")": "{trapdoor}[facing=east,half=top,open=true]",
   "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
   "+": "minecraft:potted_poppy",
   "3": "minecraft:cauldron",
-  "=": "{trapdoor}[facing=south,half=top,open=true]",
   "C": "minecraft:chest[facing=south]",
   "D": "{door}[facing=north,half=lower,hinge=left]",
   "E": "{fence}",

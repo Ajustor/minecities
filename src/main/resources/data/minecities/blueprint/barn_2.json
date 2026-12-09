@@ -17,22 +17,22 @@
    "αPWRDRWPWP.........",
    "αWt     CW.........",
    ".W2      W.........",
-   "§W6      W§........",
+   ".W6      W.........",
    ".W@      W.........",
    "OW    h hW.........",
    ".PWWPWWPWP.........",
-   "...§..§............"
+   "..................."
   ],
   [
    "...£...............",
    ".PGRdRWPGP.........",
    ".W      +W.........",
-   "(W       W)........",
+   ".W       W.........",
    ".G       G.........",
-   "(W       W)........",
+   ".W       W.........",
    "OW       W.........",
    ".PWGPWGPWP.........",
-   "..=.==.=..........."
+   "..................."
   ],
   [
    ".....J.............",
@@ -147,15 +147,12 @@
  ],
  "key": {
   " ": "minecraft:air",
-  "(": "{trapdoor}[facing=west,half=top,open=true]",
-  ")": "{trapdoor}[facing=east,half=top,open=true]",
   "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
   "+": "minecraft:potted_poppy",
   "2": "minecraft:decorated_pot",
   "6": "minecraft:pumpkin",
   ":": "{roof_slab}[type=top]",
   "<": "{roof_stairs}[facing=east,half=bottom,shape=straight]",
-  "=": "{trapdoor}[facing=south,half=top,open=true]",
   ">": "{roof_stairs}[facing=west,half=bottom,shape=straight]",
   "@": "minecraft:potted_oak_sapling",
   "C": "minecraft:chest[facing=south]",
@@ -176,7 +173,6 @@
   "t": "minecraft:torch",
   "|": "{frame}[axis=x]",
   "£": "minecities:house_plaque[facing=north]",
-  "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:hay_block[axis=z]"
  },
  "upgrade": "minecities:barn_3"

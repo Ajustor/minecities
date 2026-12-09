@@ -154,6 +154,9 @@ public class CitizenEntity extends PathfinderMob {
 		getNavigation().setCanOpenDoors(true);
 		// L'outil qu'il a en main lui vient de la ville : il le rend à sa mort.
 		setDropChance(EquipmentSlot.MAINHAND, 2.0f);
+		// Les buissons de baies ne le blessent pas : il passe au travers (CitizenNavigation garde le reste
+		// de ce qui blesse infranchissable).
+		setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.DAMAGING, 0.0f);
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -237,6 +240,10 @@ public class CitizenEntity extends PathfinderMob {
 				net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN, net.minecraft.core.particles.ParticleTypes.ENCHANT));
 		goalSelector.addGoal(4, new CraftGoal(this, Job.ENGINEER, Engineering::recipes, 40, Action.BUILD,
 				net.minecraft.sounds.SoundEvents.GRINDSTONE_USE, net.minecraft.core.particles.ParticleTypes.CRIT));
+		goalSelector.addGoal(4, new CraftGoal(this, Job.ALCHEMIST, this::alchemy, 40, Action.BUILD,
+				net.minecraft.sounds.SoundEvents.ENCHANTMENT_TABLE_USE, net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK));
+		goalSelector.addGoal(4, new CraftGoal(this, Job.AUTOMAIL_MECHANIC, Alchemy::automail, 60, Action.BUILD,
+				net.minecraft.sounds.SoundEvents.ANVIL_USE, net.minecraft.core.particles.ParticleTypes.CRIT));
 		goalSelector.addGoal(4, new TavernerGoal(this));
 		goalSelector.addGoal(4, new LumberjackGoal(this));
 		goalSelector.addGoal(4, new BreederGoal(this));
@@ -368,6 +375,10 @@ public class CitizenEntity extends PathfinderMob {
 	 */
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+		if (source.is(net.minecraft.world.damagesource.DamageTypes.SWEET_BERRY_BUSH)) {
+			// Il sait passer entre les buissons de baies, comme un renard (le fermier les cueille).
+			return false;
+		}
 		if (!traveler) {
 			return super.hurtServer(level, source, amount);
 		}
@@ -538,7 +549,11 @@ public class CitizenEntity extends PathfinderMob {
 	 */
 	public void walkTo(BlockPos target, double speed) {
 		BlockPos spot = target;
-		if (!level().getBlockState(target).getCollisionShape(level(), target).isEmpty()) {
+		if (level().getBlockState(target).is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)) {
+			// Un buisson de baies : une case libre à portée de bras s'il y en a (on ne piétine pas le champ),
+			// sinon le buisson même (celui du milieu d'un champ plein).
+			spot = besideBushes(target).orElse(target);
+		} else if (!level().getBlockState(target).getCollisionShape(level(), target).isEmpty()) {
 			double best = Double.MAX_VALUE;
 			for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
 				BlockPos side = target.relative(d);
@@ -552,6 +567,47 @@ public class CitizenEntity extends PathfinderMob {
 			}
 		}
 		getNavigation().moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 1, speed);
+	}
+
+	@Override
+	protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+		return new CitizenNavigation(this, level);
+	}
+
+	/** Les buissons de baies ne l'engluent pas : le fermier va cueillir ceux du milieu d'un champ. */
+	@Override
+	public void makeStuckInBlock(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.phys.Vec3 speed) {
+		if (!state.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)) {
+			super.makeStuckInBlock(state, speed);
+		}
+	}
+
+	/**
+	 * La case où se tenir pour atteindre ce buisson sans entrer dans aucun : libre, sur un sol, voisine du
+	 * buisson (en diagonale aussi), la plus proche du buisson puis de lui. Pas plus loin : le chemin s'arrête
+	 * jusqu'à un bloc avant la case visée, il doit rester à portée de bras ({@link #reached}).
+	 */
+	private Optional<BlockPos> besideBushes(BlockPos bush) {
+		BlockPos best = null;
+		double bestReach = Double.MAX_VALUE;
+		double bestWalk = Double.MAX_VALUE;
+		for (BlockPos pos : BlockPos.betweenClosed(bush.offset(-1, -1, -1), bush.offset(1, 1, 1))) {
+			net.minecraft.world.level.block.state.BlockState here = level().getBlockState(pos);
+			double reach = pos.distSqr(bush);
+			if (reach > 2 || here.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)
+					|| !here.getCollisionShape(level(), pos).isEmpty()
+					|| !level().getBlockState(pos.above()).getCollisionShape(level(), pos.above()).isEmpty()
+					|| level().getBlockState(pos.below()).getCollisionShape(level(), pos.below()).isEmpty()) {
+				continue;
+			}
+			double walk = distanceToSqr(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+			if (reach < bestReach || reach == bestReach && walk < bestWalk) {
+				best = pos.immutable();
+				bestReach = reach;
+				bestWalk = walk;
+			}
+		}
+		return Optional.ofNullable(best);
 	}
 
 	/**
@@ -773,6 +829,19 @@ public class CitizenEntity extends PathfinderMob {
 			town().ifPresent(t -> missingMaterials(serverLevel, t).forEach(m -> Crafts.furniture(m).ifPresent(crafts::add)));
 		}
 		crafts.addAll(Crafts.CARPENTER);
+		return crafts;
+	}
+
+	/**
+	 * Ce que fait l'alchimiste (avec fmab) : d'abord transmuter le surplus des réserves en ce qui manque
+	 * aux chantiers, puis ses ouvrages courants.
+	 */
+	private java.util.List<CraftGoal.Craft> alchemy() {
+		java.util.List<CraftGoal.Craft> crafts = new java.util.ArrayList<>();
+		if (level() instanceof ServerLevel serverLevel) {
+			town().ifPresent(t -> crafts.addAll(Alchemy.transmutations(serverLevel, t, missingMaterials(serverLevel, t))));
+		}
+		crafts.addAll(Alchemy.alchemist());
 		return crafts;
 	}
 

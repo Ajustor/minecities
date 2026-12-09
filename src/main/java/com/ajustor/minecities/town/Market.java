@@ -160,6 +160,16 @@ public final class Market {
 		if (item == com.ajustor.minecities.registry.McItems.AMETHYST_BROOCH) {
 			return Optional.of(2);
 		}
+		// L'automail du mécanicien, avec fmab : une pièce de fer (ou de cuivre) se vend comme un bijou.
+		if (com.ajustor.minecities.compat.FmabCompat.of(item)) {
+			String name = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath();
+			if (name.endsWith("_automail_arm") || name.endsWith("_automail_leg")) {
+				return Optional.of(name.startsWith("rush_valley") ? 3 : 4);
+			}
+			if (name.equals("wheelchair")) {
+				return Optional.of(3);
+			}
+		}
 		return Optional.empty();
 	}
 

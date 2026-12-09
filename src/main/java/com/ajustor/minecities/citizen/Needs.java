@@ -37,6 +37,8 @@ final class Needs {
 			case TANNER -> anyOf(Crafts.TANNER);
 			case CARPENTER -> anyOf(Crafts.CARPENTER);
 			case ENGINEER -> anyOf(Engineering.recipes());
+			case ALCHEMIST -> anyOf(Alchemy.alchemist());
+			case AUTOMAIL_MECHANIC -> anyOf(Alchemy.automail());
 			case INVENTOR -> s -> s.is(Items.IRON_BLOCK) || s.is(Items.CARVED_PUMPKIN) || s.is(Items.SNOW_BLOCK);
 			case ARCHER -> s -> s.is(ItemTags.ARROWS) || s.is(Items.FLINT) || s.is(Items.FEATHER) || s.is(Items.STICK);
 			case BEEKEEPER -> s -> s.is(Items.GLASS_BOTTLE);

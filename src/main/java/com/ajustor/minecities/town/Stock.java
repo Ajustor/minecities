@@ -59,7 +59,9 @@ public final class Stock {
 						rest.shrink(moved);
 					}
 				} else if (pass == 1 && slot.isEmpty() && container.canPlaceItem(i, rest)) {
-					container.setItem(i, rest.split(Math.min(rest.getCount(), container.getMaxStackSize())));
+					// Pas plus qu'une pile de cet objet : le contenant n'en garderait pas davantage, le reste serait perdu.
+					container.setItem(i, rest.split(Math.min(rest.getCount(),
+							Math.min(rest.getMaxStackSize(), container.getMaxStackSize()))));
 				}
 			}
 		}

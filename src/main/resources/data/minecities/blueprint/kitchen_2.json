@@ -17,22 +17,22 @@
    ".PWWDWWPWPIO",
    ".Wt     CWOO",
    ".W;      W..",
-   "§W;      W§:",
+   ".W;      W.:",
    ".W3      W.:",
    "OW    s sW.:",
    ".PWWPWWPWP..",
-   "...§..§....."
+   "............"
   ],
   [
    "...£........",
    ".PGWdWWPGPOO",
    ".W      +WOO",
-   "(W       W).",
-   ".G       Gαγ",
-   "(W       W)δ",
+   ".W       W..",
+   ".G       G.γ",
+   ".W       W.δ",
    "OW       W.ε",
    ".PWGPWGPWP..",
-   "..=.==.=...."
+   "............"
   ],
   [
    ".....J......",
@@ -136,15 +136,12 @@
  ],
  "key": {
   " ": "minecraft:air",
-  "(": "{trapdoor}[facing=west,half=top,open=true]",
-  ")": "{trapdoor}[facing=east,half=top,open=true]",
   "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
   "+": "minecraft:potted_poppy",
   "3": "minecraft:cauldron",
   ":": "{roof_slab}[type=top]",
   ";": "minecraft:smooth_stone_slab[type=top]",
   "<": "{roof_stairs}[facing=east,half=bottom,shape=straight]",
-  "=": "{trapdoor}[facing=south,half=top,open=true]",
   ">": "{roof_stairs}[facing=west,half=bottom,shape=straight]",
   "C": "minecraft:chest[facing=south]",
   "D": "{door}[facing=north,half=lower,hinge=left]",
@@ -164,8 +161,6 @@
   "t": "minecraft:torch",
   "|": "{frame}[axis=x]",
   "£": "minecities:house_plaque[facing=north]",
-  "§": "{trapdoor}[facing=north,half=top,open=false]",
-  "α": "minecraft:potted_fern",
   "γ": "minecraft:potted_flowering_azalea_bush",
   "δ": "minecraft:potted_cornflower",
   "ε": "minecraft:potted_dandelion"

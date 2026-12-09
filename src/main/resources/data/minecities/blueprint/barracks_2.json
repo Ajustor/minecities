@@ -17,22 +17,22 @@
    ".PWWDWWPWPOOOgOOO",
    ".Wt     CW.     O",
    ".Wb b b 2W. E   O",
-   "§WB B B nW§     O",
+   ".WB B B nW.     O",
    ".W       W.   E O",
    "OWI   m mW.     O",
    ".PWWPWWPWP.     O",
-   "...§..§...OOOOOOO"
+   "..........OOOOOOO"
   ],
   [
    "...£.............",
    ".PGWdWWPGPO.O O.O",
    ".W      +W.     .",
-   "(W       W) h   O",
+   ".W       W. h   O",
    ".G       G.     .",
-   "(W       W)   h O",
+   ".W       W.   h O",
    "OW       W.     .",
    ".PWGPWGPWP.     O",
-   "..=.==.=...O.O.O."
+   "...........O.O.O."
   ],
   [
    ".....J...........",
@@ -125,14 +125,11 @@
  ],
  "key": {
   " ": "minecraft:air",
-  "(": "{trapdoor}[facing=west,half=top,open=true]",
-  ")": "{trapdoor}[facing=east,half=top,open=true]",
   "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
   "+": "minecraft:potted_poppy",
   "2": "minecraft:decorated_pot",
   ":": "{roof_slab}[type=top]",
   "<": "{roof_stairs}[facing=east,half=bottom,shape=straight]",
-  "=": "{trapdoor}[facing=south,half=top,open=true]",
   ">": "{roof_stairs}[facing=west,half=bottom,shape=straight]",
   "B": "{bed}[facing=south,part=head]",
   "C": "minecraft:chest[facing=south]",
@@ -157,7 +154,6 @@
   "t": "minecraft:torch",
   "|": "{frame}[axis=x]",
   "£": "minecities:house_plaque[facing=north]",
-  "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:carved_pumpkin[facing=north]",
   "β": "minecraft:red_banner[rotation=8]"
  },

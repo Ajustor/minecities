@@ -177,6 +177,23 @@ public class LogisticsScenes implements Scene {
 						+ warehouse(server, Items.COBBLESTONE) + " ; pain à l'entrepôt " + warehouse(server, Items.BREAD)
 						+ " ; émeraudes à l'entrepôt " + warehouse(server, Items.EMERALD) + ", au grenier "
 						+ granary(server, Items.EMERALD) + " (avant : " + emeralds[0] + ").");
+
+		// Ce qui traîne par terre depuis un moment : il le ramasse et le range à l'entrepôt.
+		stage.run(server -> {
+			ServerLevel level = server.overworld();
+			for (int i = 0; i < 2; i++) {
+				net.minecraft.world.entity.item.ItemEntity litter = new net.minecraft.world.entity.item.ItemEntity(level,
+						HALL.getX() + 3.5 + i, Y + 0.2, HALL.getZ() - 2.5, new ItemStack(Items.PRISMARINE_SHARD, 6));
+				litter.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+				level.addFreshEntity(litter);
+			}
+		});
+		waitOrExplain(stage, server -> warehouse(server, Items.PRISMARINE_SHARD) >= 12, 4800,
+				"le livreur n'a pas ramassé ce qui traînait par terre",
+				server -> "à l'entrepôt " + warehouse(server, Items.PRISMARINE_SHARD) + ", par terre "
+						+ server.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+								new net.minecraft.world.phys.AABB(HALL).inflate(48)).stream()
+								.map(e -> e.getItem() + "@" + e.blockPosition() + " âge " + e.getAge()).toList() + ".");
 	}
 
 	private static Town town(MinecraftServer server) {

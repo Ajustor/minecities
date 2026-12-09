@@ -146,6 +146,19 @@ public class CitizenHatModel extends CitizenModel {
 				hat.addOrReplaceChild("left", cube(Tile.GOLD).addBox(-3.5f, -9.8f, -5, 3, 1.5f, 1), PartPose.ZERO);
 				hat.addOrReplaceChild("right", cube(Tile.GOLD).addBox(0.5f, -9.8f, -5, 3, 1.5f, 1), PartPose.ZERO);
 			}
+			case ALCHEMIST -> {
+				// Capuche rouge de manteau d'alchimiste, un cercle de transmutation noir brodé au front.
+				hat.addOrReplaceChild("hood", cube(Tile.RED).addBox(-4.6f, -8.8f, -4.6f, 9.2f, 1.2f, 9.2f), PartPose.ZERO);
+				hat.addOrReplaceChild("back", cube(Tile.RED).addBox(-4.6f, -8.2f, 3.4f, 9.2f, 6, 1.5f), PartPose.ZERO);
+				hat.addOrReplaceChild("circle", cube(Tile.BLACK).addBox(-1, -8.6f, -4.9f, 2, 1, 0.4f), PartPose.ZERO);
+			}
+			case AUTOMAIL_MECHANIC -> {
+				// Bandana noué derrière la tête, une clé de fer glissée dedans.
+				hat.addOrReplaceChild("band", cube(Tile.YELLOW).addBox(-4.5f, -8.8f, -4.5f, 9, 1.5f, 9), PartPose.ZERO);
+				hat.addOrReplaceChild("knot", cube(Tile.YELLOW).addBox(-1, -8.6f, 4.2f, 2, 1.5f, 1.5f), PartPose.ZERO);
+				hat.addOrReplaceChild("wrench", cube(Tile.IRON).addBox(4.3f, -10, -1, 0.5f, 3, 1),
+						PartPose.rotation(0, 0, 0.25f));
+			}
 			case MERCHANT -> {
 				// Haut chapeau de feutre à ruban doré.
 				hat.addOrReplaceChild("crown", cube(Tile.BLUE).addBox(-4, -13, -4, 8, 5, 8), PartPose.ZERO);

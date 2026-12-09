@@ -32,13 +32,19 @@ public class GalleryScenes implements Scene {
 			"jeweler_workshop", "inventor_workshop", "infirmary", "market", "tavern", "warehouse", "courier_post",
 			"library", "barracks", "archery");
 
-	/** Avec l'atelier de l'ingénieur mécanique quand Create est là (il n'existe pas sans lui). */
+	/**
+	 * Avec l'atelier de l'ingénieur mécanique quand Create est là, et ceux de l'alchimiste et du mécanicien
+	 * d'automail quand fmab est là (ils n'existent pas sans eux).
+	 */
 	static List<String> families() {
-		if (!com.ajustor.minecities.compat.CreateCompat.loaded()) {
-			return FAMILIES;
-		}
 		List<String> all = new java.util.ArrayList<>(FAMILIES);
-		all.add("engineering");
+		if (com.ajustor.minecities.compat.CreateCompat.loaded()) {
+			all.add("engineering");
+		}
+		if (com.ajustor.minecities.compat.FmabCompat.loaded()) {
+			all.add("alchemy");
+			all.add("automail");
+		}
 		return all;
 	}
 

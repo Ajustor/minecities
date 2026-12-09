@@ -15,11 +15,12 @@ public enum Specialty {
 	NONE("none", EnumSet.noneOf(Job.class)),
 	/** Agricole : les champs, les bêtes, la pêche et les fourneaux. */
 	FARMING("farming", EnumSet.of(Job.FARMER, Job.BREEDER, Job.FISHERMAN, Job.COOK, Job.BAKER, Job.BEEKEEPER)),
-	/** Minière : la mine, la forge, la pierre, les bijoux et le verre. */
-	MINING("mining", EnumSet.of(Job.MINER, Job.SMITH, Job.MASON, Job.JEWELER, Job.GLASSBLOWER)),
-	/** Artisanale : le bois, la laine, le cuir, les livres, les chantiers et les machines. */
+	/** Minière : la mine, la forge, la pierre, les bijoux, le verre et l'automail. */
+	MINING("mining", EnumSet.of(Job.MINER, Job.SMITH, Job.MASON, Job.JEWELER, Job.GLASSBLOWER,
+			Job.AUTOMAIL_MECHANIC)),
+	/** Artisanale : le bois, la laine, le cuir, les livres, les chantiers, les machines et l'alchimie. */
 	CRAFTS("crafts", EnumSet.of(Job.LUMBERJACK, Job.CARPENTER, Job.WEAVER, Job.TANNER, Job.LIBRARIAN, Job.BUILDER,
-			Job.ENGINEER)),
+			Job.ENGINEER, Job.ALCHEMIST)),
 	/**
 	 * Marchande : le marchand gagne deux fois plus par jour et les caravanes partent deux fois plus
 	 * souvent ; pas de métier plus rapide, mais la production ralentit quand même.

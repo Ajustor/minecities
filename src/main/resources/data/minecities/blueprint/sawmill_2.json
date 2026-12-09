@@ -17,22 +17,22 @@
    ".PWWDWWPWP.βββ.",
    ".Wt     CW.βββ.",
    ".W¦      W...P.",
-   "§W¦      W§αα..",
+   ".W¦      W.αα..",
    ".W2      W.ααP.",
    "OW    l lW.αα..",
    ".PWWPWWPWP...P.",
-   "...§..§........"
+   "..............."
   ],
   [
    "...£...........",
    ".PGWdWWPGP.αα..",
    ".W      +W.αα..",
-   "(W       W)..P.",
+   ".W       W...P.",
    ".G       G.α...",
-   "(W       W)αβP.",
+   ".W       W.αβP.",
    "OW       W.αβ..",
    ".PWGPWGPWP...P.",
-   "..=.==.=......."
+   "..............."
   ],
   [
    ".....J.........",
@@ -125,14 +125,11 @@
  ],
  "key": {
   " ": "minecraft:air",
-  "(": "{trapdoor}[facing=west,half=top,open=true]",
-  ")": "{trapdoor}[facing=east,half=top,open=true]",
   "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
   "+": "minecraft:potted_poppy",
   "2": "minecraft:decorated_pot",
   ":": "{roof_slab}[type=top]",
   "<": "{roof_stairs}[facing=east,half=bottom,shape=straight]",
-  "=": "{trapdoor}[facing=south,half=top,open=true]",
   ">": "{roof_stairs}[facing=west,half=bottom,shape=straight]",
   "C": "minecraft:chest[facing=south]",
   "D": "{door}[facing=north,half=lower,hinge=left]",
@@ -152,7 +149,6 @@
   "|": "{frame}[axis=x]",
   "£": "minecities:house_plaque[facing=north]",
   "¦": "minecraft:oak_log[axis=y]",
-  "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:spruce_log[axis=z]",
   "β": "minecraft:oak_log[axis=z]",
   "η": "{roof_stairs}[facing=west,half=bottom,shape=straight]"

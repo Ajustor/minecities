@@ -126,6 +126,43 @@ public class FieldScenes implements Scene {
 			}
 			return null;
 		}));
+
+		// Un champ tout planté de buissons de baies mûrs, loin de la ferme : il les cueille tous, ceux du
+		// milieu compris, sans s'empêtrer dans les buissons.
+		stage.run(server -> {
+			ServerLevel level = server.overworld();
+			for (BlockPos pos : BlockPos.betweenClosed(BERRY_A.above(), BERRY_B.above())) {
+				level.setBlockAndUpdate(pos, Blocks.SWEET_BERRY_BUSH.defaultBlockState()
+						.setValue(net.minecraft.world.level.block.SweetBerryBushBlock.AGE, 3));
+			}
+			town(server).addField(Field.between(BERRY_A, BERRY_B, Field.Crop.ANY));
+		});
+		waitOrExplain(stage, server -> ripeBushes(server) == 0, 4800, "le fermier n'a pas cueilli le champ de baies",
+				server -> ripeBushes(server) + " buissons mûrs sur 25 " + java.util.stream.StreamSupport.stream(
+						BlockPos.betweenClosed(BERRY_A.above(), BERRY_B.above()).spliterator(), false)
+						.filter(p -> server.overworld().getBlockState(p).is(Blocks.SWEET_BERRY_BUSH)
+								&& server.overworld().getBlockState(p).getValue(net.minecraft.world.level.block.SweetBerryBushBlock.AGE) == 3)
+						.map(p -> p.immutable() + (town(server).contains(server.overworld().dimension(), p) ? "" : " hors du territoire"))
+						.toList() + " ; fermier " + com.ajustor.minecities.gametest.CityScenes
+						.citizens(server).stream().filter(c -> c.job().isPresent())
+						.map(c -> c.blockPosition() + " pv " + c.getHealth() + " main " + c.getMainHandItem())
+						.toList() + " ;");
+	}
+
+	/** Le champ de baies : 5 x 5, plein, à l'est, hors du rayon de la ferme. */
+	private static final BlockPos BERRY_A = new BlockPos(14, Y - 1, -24);
+	private static final BlockPos BERRY_B = new BlockPos(18, Y - 1, -20);
+
+	private static int ripeBushes(MinecraftServer server) {
+		int count = 0;
+		for (BlockPos pos : BlockPos.betweenClosed(BERRY_A.above(), BERRY_B.above())) {
+			net.minecraft.world.level.block.state.BlockState state = server.overworld().getBlockState(pos);
+			if (state.is(Blocks.SWEET_BERRY_BUSH)
+					&& state.getValue(net.minecraft.world.level.block.SweetBerryBushBlock.AGE) == 3) {
+				count++;
+			}
+		}
+		return count;
 	}
 
 	private static int carrots(MinecraftServer server) {

@@ -17,7 +17,7 @@
    ".PPPDPPPOO",
    ".Pt   CPOO",
    ".P;    P..",
-   ".P;    P§:",
+   ".P;    P.:",
    ".P     P.:",
    "OP    sP.:",
    ".PPPPPPP..",
@@ -27,12 +27,12 @@
    "...£......",
    ".PPPdPPPOO",
    ".P    +POO",
-   "(P     P).",
-   ".E     Eαβ",
-   "(P     P)γ",
+   ".P     P..",
+   ".E     E.β",
+   ".P     P.γ",
    "OP     P.δ",
    ".PPEPPPP..",
-   "..=.=....."
+   ".........."
   ],
   [
    ".....J....",
@@ -81,13 +81,10 @@
  ],
  "key": {
   " ": "minecraft:air",
-  "(": "{trapdoor}[facing=west,half=top,open=true]",
-  ")": "{trapdoor}[facing=east,half=top,open=true]",
   "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
   "+": "minecraft:potted_poppy",
   ":": "{roof_slab}[type=top]",
   ";": "minecraft:smooth_stone_slab[type=top]",
-  "=": "{trapdoor}[facing=south,half=top,open=true]",
   "C": "minecraft:chest[facing=south]",
   "D": "{door}[facing=north,half=lower,hinge=left]",
   "E": "{fence}",
@@ -101,8 +98,6 @@
   "s": "minecraft:smoker[facing=north]",
   "t": "minecraft:torch",
   "£": "minecities:house_plaque[facing=north]",
-  "§": "{trapdoor}[facing=north,half=top,open=false]",
-  "α": "minecraft:potted_fern",
   "β": "minecraft:potted_azalea_bush",
   "γ": "minecraft:potted_flowering_azalea_bush",
   "δ": "minecraft:potted_cornflower"

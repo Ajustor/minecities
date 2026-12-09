@@ -17,22 +17,22 @@
    ".VWWDWWVWWVWWV.......",
    ".W          CW.......",
    ".Wn         AW..εααγε",
-   "§W2         2W§......",
+   ".W2         2W.......",
    ".WE         nW.......",
    "KW@@  Ж Ж Ж ЖW.......",
    ".VWWVWWVWWVWWV.......",
-   "...§..§..§..........."
+   "....................."
   ],
   [
    "...£.................",
    ".VHWdWWVWWVWHV.......",
    ".W          +W.......",
-   "(W           W).ε . ε",
+   ".W           W..ε . ε",
    ".H           H.......",
-   "(W1          W)......",
+   ".W1          W.......",
    "KW           W.......",
    ".VWHVWHVWHVWWV.......",
-   "..=.==.==.=.........."
+   "....................."
   ],
   [
    ".....J...............",
@@ -148,14 +148,11 @@
  "key": {
   " ": "minecraft:air",
   "$": "minecraft:gold_block",
-  "(": "{trapdoor}[facing=west,half=top,open=true]",
-  ")": "{trapdoor}[facing=east,half=top,open=true]",
   "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
   "+": "minecraft:potted_poppy",
   "1": "minecraft:candle[candles=3,lit=true]",
   "2": "minecraft:decorated_pot",
   ":": "{roof_slab}[type=top]",
-  "=": "{trapdoor}[facing=south,half=top,open=true]",
   "@": "minecraft:potted_oak_sapling",
   "A": "minecraft:crafting_table",
   "C": "minecraft:chest[facing=south]",
@@ -179,7 +176,6 @@
   "|": "{frame}[axis=x]",
   "}": "{fine_roof_stairs}[facing=west,half=bottom,shape=straight]",
   "£": "minecities:house_plaque[facing=north]",
-  "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "create:depot",
   "β": "create:mechanical_press[facing=north]",
   "γ": "create:basin[facing=down]",
