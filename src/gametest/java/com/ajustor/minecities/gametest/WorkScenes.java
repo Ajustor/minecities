@@ -37,7 +37,7 @@ import static com.ajustor.minecities.gametest.CityScenes.waitOrExplain;
  * et un coffre, et un champ mûr à côté. Les deux citoyens sont embauchés ; le fermier attend sa
  * houe, puis récolte et replante le champ et porte la récolte au grenier ; il coupe la canne à sucre
  * en laissant le pied, cueille citrouilles et pastèques sans toucher aux tiges ni semer là où pousse
- * le fruit ; le cuisinier cuit la viande crue du grenier, fait du pain avec le blé, et une tarte à la
+ * le fruit ; il cueille les baies des buissons et d'une liane des cavernes sans les arracher ; le cuisinier cuit la viande crue du grenier, fait du pain avec le blé, et une tarte à la
  * citrouille avec le sucre de la canne.
  *
  * <p>{@code ./gradlew runClientGameTest -Dminecities.gametest=work}
@@ -55,6 +55,9 @@ public class WorkScenes implements Scene {
 	private static final int CANE_X = 16, CANE_Z0 = -6, CANE_Z1 = -4;
 	/** Les tiges, en z = -1 : citrouilles en x = 10 et 12, pastèque en x = 14 ; le fruit en z = 0. */
 	private static final int STEM_Z = -1;
+	/** Les buissons de baies, en z = -8 (x = 10, 12, 14) ; la liane des cavernes en x = 16, sous un bloc. */
+	private static final int BERRY_Z = -8;
+	private static final BlockPos VINE = new BlockPos(16, Y + 1, BERRY_Z);
 
 	@Override
 	public String name() {
@@ -146,6 +149,21 @@ public class WorkScenes implements Scene {
 			}
 			return null;
 		}));
+		// Les baies cueillies : les buissons et la liane restent, sans baies.
+		waitOrExplain(stage, server -> berries(server) == 0, 2400, "les baies n'ont pas été cueillies",
+				server -> "baies restantes " + berries(server) + " ;");
+		check(stage.compute(server -> {
+			ServerLevel level = server.overworld();
+			for (int x = 10; x <= 14; x += 2) {
+				if (!level.getBlockState(new BlockPos(x, Y, BERRY_Z)).is(Blocks.SWEET_BERRY_BUSH)) {
+					return "le buisson en x = " + x + " a été arraché";
+				}
+			}
+			return level.getBlockState(VINE).is(Blocks.CAVE_VINES) ? null : "la liane a été arrachée";
+		}));
+		waitOrExplain(stage, server -> granary(server, Items.SWEET_BERRIES) > 0 && granary(server, Items.GLOW_BERRIES) > 0,
+				2400, "les baies ne sont pas arrivées au grenier", server -> "baies sucrées "
+						+ granary(server, Items.SWEET_BERRIES) + ", lumineuses " + granary(server, Items.GLOW_BERRIES) + " ;");
 		waitOrExplain(stage, server -> granary(server, Items.CARROT) > 0 || granary(server, Items.WHEAT) > 0
 				|| granary(server, Items.BREAD) > 16, 2400, "la récolte n'est pas arrivée au grenier");
 		stage.look(6, Y + 9, -14, 9, Y, -1);
@@ -201,6 +219,21 @@ public class WorkScenes implements Scene {
 			}
 		}
 		return count;
+	}
+
+	/** Les buissons mûrs et la liane qui porte encore des baies. */
+	private static int berries(MinecraftServer server) {
+		ServerLevel level = server.overworld();
+		int count = 0;
+		for (int x = 10; x <= 14; x += 2) {
+			BlockState bush = level.getBlockState(new BlockPos(x, Y, BERRY_Z));
+			if (bush.is(Blocks.SWEET_BERRY_BUSH) && bush.getValue(net.minecraft.world.level.block.SweetBerryBushBlock.AGE) == 3) {
+				count++;
+			}
+		}
+		BlockState vine = level.getBlockState(VINE);
+		return count + (vine.getBlock() instanceof net.minecraft.world.level.block.CaveVines
+				&& net.minecraft.world.level.block.CaveVines.hasGlowBerries(vine) ? 1 : 0);
 	}
 
 	/** Les citrouilles et pastèques au bout des tiges. */
@@ -301,6 +334,15 @@ public class WorkScenes implements Scene {
 						.defaultBlockState());
 			}
 		}
+		// Les baies : trois buissons mûrs sur l'herbe ; une liane chargée, pendue sous un bloc de pierre.
+		for (int x = 10; x <= 14; x += 2) {
+			level.setBlockAndUpdate(new BlockPos(x, Y - 1, BERRY_Z), Blocks.GRASS_BLOCK.defaultBlockState());
+			level.setBlockAndUpdate(new BlockPos(x, Y, BERRY_Z), Blocks.SWEET_BERRY_BUSH.defaultBlockState()
+					.setValue(net.minecraft.world.level.block.SweetBerryBushBlock.AGE, 3));
+		}
+		level.setBlockAndUpdate(VINE.above(), Blocks.STONE.defaultBlockState());
+		level.setBlockAndUpdate(VINE, Blocks.CAVE_VINES.defaultBlockState()
+				.setValue(net.minecraft.world.level.block.CaveVines.BERRIES, true));
 		command(server, "setblock 0 %d 0 minecities:town_hall[facing=north]".formatted(Y));
 		if (level.getBlockEntity(HALL) instanceof TownHallBlockEntity hall) {
 			hall.setItem(0, new ItemStack(Items.BREAD, 16));
