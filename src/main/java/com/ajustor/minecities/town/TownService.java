@@ -1154,6 +1154,8 @@ public final class TownService {
 		BlockPos from = resident.home().orElse(town.hall());
 		town.activeAnnexes().stream().filter(a -> a.distSqr(from) < town.hall().distSqr(from)).forEach(pantries::add);
 		pantries.add(town.hall());
+		// La nourriture laissée à l'entrepôt se mange aussi (un livreur la porte au grenier, s'il y en a un).
+		pantries.addAll(town.warehouseContainers());
 		return pantries.stream().filter(p -> Storage.container(level, p).filter(c -> hasFood(c, desperate)).isPresent())
 				.toList();
 	}

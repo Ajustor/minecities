@@ -9,7 +9,6 @@ import com.ajustor.minecities.build.Construction;
 import com.ajustor.minecities.registry.McBlocks;
 import com.ajustor.minecities.town.House;
 import com.ajustor.minecities.town.HouseScanner;
-import com.ajustor.minecities.town.Stock;
 import com.ajustor.minecities.town.Town;
 import com.ajustor.minecities.town.TownService;
 import com.ajustor.minecities.town.Towns;
@@ -153,14 +152,16 @@ public final class BuildingNetwork {
 				built.filter(c -> site.isEmpty()).map(c -> Builds.damage(level, c)).orElse(0)));
 	}
 
-	/** Les matériaux d'un plan, les plus nombreux d'abord, face à ce que le grenier en a. */
+	/**
+	 * Les matériaux d'un plan, les plus nombreux d'abord, face à ce que les réserves où se servent les
+	 * bâtisseurs (entrepôt, grenier) en ont.
+	 */
 	private static void materials(ServerLevel level, Town town, List<BuildPlan.Placement> plan,
 			List<BuildingSnapshot.Material> out) {
 		Map<Item, Integer> needs = BuildPlan.materials(plan);
-		Optional<com.ajustor.minecities.block.TownHallBlockEntity> granary = TownService.granary(level, town);
 		needs.entrySet().stream().sorted(Map.Entry.<Item, Integer>comparingByValue(Comparator.reverseOrder()))
 				.limit(MATERIALS).forEach(e -> out.add(new BuildingSnapshot.Material(new ItemStack(e.getKey()),
-						e.getValue(), granary.map(g -> Stock.count(g, s -> s.is(e.getKey()))).orElse(0))));
+						e.getValue(), com.ajustor.minecities.town.Storage.count(level, town, BuildPlan.accepts(e.getKey())))));
 	}
 
 	private static void act(ServerPlayer player, ActionPayload payload) {

@@ -16,8 +16,8 @@ import java.util.Optional;
 /**
  * Ce que l'interface d'un bâtiment montre (sa plaque, ou « Détails » dans l'onglet Bâtiments) : ce
  * qu'il est, son niveau, ses lits et ses postes, s'il est enregistré (et sinon pourquoi), le chantier
- * en cours à sa place, et son amélioration : le niveau suivant, ce qu'il coûte et ce que le grenier
- * en a, ou ce qui l'empêche.
+ * en cours à sa place, et son amélioration : le niveau suivant, ce qu'il coûte et ce que les réserves
+ * en ont, ou ce qui l'empêche.
  *
  * @param kind     {@code home}, {@code workshop}, {@code both}, {@code village}, {@code warehouse}
  * @param status   la clé de son dernier relevé (« enregistré », ou la raison du refus)
@@ -36,7 +36,7 @@ public record BuildingSnapshot(BlockPos plaque, String town, String kind, boolea
 		implements CustomPacketPayload {
 	public static final Type<BuildingSnapshot> TYPE = new Type<>(MineCities.id("open_building"));
 
-	/** Un matériau de l'amélioration : l'objet, combien il en faut, combien le grenier en a. */
+	/** Un matériau de l'amélioration : l'objet, combien il en faut, combien les réserves en ont. */
 	public record Material(ItemStack item, int needed, int stocked) {
 	}
 
