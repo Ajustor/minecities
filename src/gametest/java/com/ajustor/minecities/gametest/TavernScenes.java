@@ -72,9 +72,15 @@ public class TavernScenes implements Scene {
 			RaidScenes.plaque(level, HOUSE).ifPresent(p -> TownService.declareHouse(level, p, player));
 			RaidScenes.plaque(level, TAVERN).ifPresent(p -> TownService.declareHouse(level, p, player));
 			if (level.getBlockEntity(HALL) instanceof TownHallBlockEntity hall) {
-				Stock.insert(hall, new ItemStack(Items.HONEY_BOTTLE, 8));
 				Stock.insert(hall, new ItemStack(Items.BREAD, 16));
 			}
+			// Le miel est dans le coffre de la taverne, pas au grenier : le tavernier doit l'y trouver.
+			java.util.List<BlockPos> chests = RaidScenes.plaque(level, TAVERN).flatMap(town::house)
+					.map(h -> h.containers()).orElse(java.util.List.of());
+			if (chests.isEmpty() || !(level.getBlockEntity(chests.getFirst()) instanceof net.minecraft.world.Container chest)) {
+				return "la taverne n'a pas de coffre : " + town.houses();
+			}
+			Stock.insert(chest, new ItemStack(Items.HONEY_BOTTLE, 8));
 			return town.workers(Job.TAVERNER) == 1 ? null : "pas de tavernier : " + town.houses();
 		}));
 

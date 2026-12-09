@@ -14,11 +14,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.AttachedStemBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CaveVines;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.StemBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.LinkedHashSet;
@@ -32,7 +35,8 @@ import java.util.Set;
  * restée nue, et porte la récolte au grenier quand ses poches sont pleines ou que le soir vient.
  * Il coupe aussi la canne à sucre (en laissant le pied, qui repousse) et cueille les citrouilles et
  * les pastèques au bout de leurs tiges ; il ne sème rien à côté d'une tige, où pousse le fruit.
- * Il lui faut une houe, qui s'use à chaque récolte.
+ * Il cueille les baies des buissons mûrs et des lianes des cavernes, sans les arracher : elles
+ * repoussent. Il lui faut une houe, qui s'use à chaque récolte (pas à la cueillette).
  *
  * <p>Il travaille aussi les champs que le maire a tracés au piquet de champ ({@link Field}), où qu'ils
  * soient dans la ville : il y arrache l'herbe, laboure la terre nue et y sème la culture choisie (une
@@ -146,13 +150,16 @@ class FarmerGoal extends WorkGoal {
 	}
 
 	/**
-	 * Ce qui se récolte en {@code pos} : une culture mûre, une canne à sucre au-dessus de son pied, ou
-	 * une citrouille (une pastèque) qu'une tige a fait pousser.
+	 * Ce qui se récolte en {@code pos} : une culture mûre, une canne à sucre au-dessus de son pied, une
+	 * citrouille (une pastèque) qu'une tige a fait pousser, ou des baies à cueillir.
 	 */
 	private boolean ripe(BlockPos pos) {
 		BlockState state = level().getBlockState(pos);
 		if (state.getBlock() instanceof CropBlock crop) {
 			return crop.isMaxAge(state);
+		}
+		if (berries(state)) {
+			return true;
 		}
 		if (state.is(Blocks.SUGAR_CANE)) {
 			return level().getBlockState(pos.below()).is(Blocks.SUGAR_CANE);
@@ -167,6 +174,31 @@ class FarmerGoal extends WorkGoal {
 			}
 		}
 		return false;
+	}
+
+	/** Un buisson de baies sucrées mûr, ou une liane des cavernes qui porte des baies lumineuses. */
+	private static boolean berries(BlockState state) {
+		return state.is(Blocks.SWEET_BERRY_BUSH) && state.getValue(SweetBerryBushBlock.AGE) == SweetBerryBushBlock.MAX_AGE
+				|| state.getBlock() instanceof CaveVines && CaveVines.hasGlowBerries(state);
+	}
+
+	/**
+	 * Cueille les baies, comme un joueur : le buisson garde ses branches et la liane sa tige, elles
+	 * repoussent ; la houe ne s'use pas.
+	 */
+	private void pick(BlockPos pos, BlockState state) {
+		ServerLevel level = level();
+		if (state.is(Blocks.SWEET_BERRY_BUSH)) {
+			citizen.carry(new ItemStack(Items.SWEET_BERRIES, 2 + level.getRandom().nextInt(2)));
+			level.setBlock(pos, state.setValue(SweetBerryBushBlock.AGE, 1), Block.UPDATE_CLIENTS);
+			level.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0f,
+					0.8f + level.getRandom().nextFloat() * 0.4f);
+		} else {
+			citizen.carry(new ItemStack(Items.GLOW_BERRIES));
+			level.setBlock(pos, state.setValue(CaveVines.BERRIES, false), Block.UPDATE_CLIENTS);
+			level.playSound(null, pos, SoundEvents.CAVE_VINES_PICK_BERRIES, SoundSource.BLOCKS, 1.0f,
+					0.8f + level.getRandom().nextFloat() * 0.4f);
+		}
 	}
 
 	/** Une case voisine d'une tige de citrouille ou de pastèque : c'est là que pousse le fruit. */
@@ -266,7 +298,9 @@ class FarmerGoal extends WorkGoal {
 		Block wanted = wanted(field);
 		EntityCompat.swing(citizen, InteractionHand.MAIN_HAND);
 		citizen.act(Action.HOE, 15);
-		if (state.is(Blocks.SUGAR_CANE) && ripe(pos)) {
+		if (berries(state)) {
+			pick(pos, state);
+		} else if (state.is(Blocks.SUGAR_CANE) && ripe(pos)) {
 			// Toute la tige au-dessus du pied, du haut vers le bas : rien ne tombe par terre.
 			BlockPos top = pos;
 			while (level.getBlockState(top.above()).is(Blocks.SUGAR_CANE)) {
