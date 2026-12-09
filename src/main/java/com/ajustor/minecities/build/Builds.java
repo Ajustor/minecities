@@ -31,6 +31,42 @@ public final class Builds {
 	}
 
 	/**
+	 * Le chantier est fini : la plaque d'un bâtiment remplacé, restée dans la pièce, cède la place à
+	 * la nouvelle ; la maison est déclarée et la ville apprend qui l'a bâtie (un bâtisseur, ou un
+	 * alchimiste, voir {@link com.ajustor.minecities.api.MineCitiesApi}).
+	 */
+	public static void complete(ServerLevel level, Town town, Construction construction,
+			List<BuildPlan.Placement> plan, Component builder) {
+		construction.finish();
+		// Un bâtiment bâti avant la plaque dehors garde sa plaque dans la pièce, que le bâtisseur ne
+		// casse pas : à l'agrandissement, elle cède la place à la nouvelle, dehors à côté de la porte.
+		for (BuildPlan.Placement p : plan) {
+			if (p.state().isAir() && level.getBlockState(p.pos()).is(com.ajustor.minecities.registry.McBlocks.HOUSE_PLAQUE)
+					&& town.house(p.pos()).filter(h -> within(h, construction))
+							.isPresent()) {
+				town.removeHouse(p.pos());
+				level.setBlock(p.pos(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+						net.minecraft.world.level.block.Block.UPDATE_ALL);
+			}
+		}
+		plan.stream().filter(p -> p.state().is(com.ajustor.minecities.registry.McBlocks.HOUSE_PLAQUE)).findFirst()
+				.ifPresent(p -> com.ajustor.minecities.town.TownService.declareBuilt(level, town, p.pos()));
+		Optional<Blueprint> blueprint = Blueprints.get(level.getServer(), construction.blueprint());
+		com.ajustor.minecities.town.TownService.notify(level.getServer(), town,
+				Component.translatable("message.minecities.builder.done", builder, blueprint.map(Blueprint::displayName)
+						.orElse(Component.literal(construction.blueprint().toString()))));
+		Towns.get(level.getServer()).changed();
+	}
+
+	/** Cette maison tient-elle tout entière dans l'emprise du chantier (c'est celle qu'il remplace) ? */
+	static boolean within(com.ajustor.minecities.town.House house, Construction construction) {
+		return house.min().isPresent() && house.max().isPresent()
+				&& house.min().get().getX() >= construction.min().getX() && house.max().get().getX() <= construction.max().getX()
+				&& house.min().get().getY() >= construction.min().getY() && house.max().get().getY() <= construction.max().getY()
+				&& house.min().get().getZ() >= construction.min().getZ() && house.max().get().getZ() <= construction.max().getZ();
+	}
+
+	/**
 	 * Commande un chantier. Renvoie le refus, s'il y en a un : emprise hors du territoire, ou sur
 	 * un chantier pas encore fini.
 	 */
