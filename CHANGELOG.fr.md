@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 1.27.0 — 2026-12-09
+
+### Nouveautés
+
+- Le fermier cueille les baies sucrées et les baies lumineuses autour de sa ferme, sans arracher buissons ni lianes
+
+### Corrections
+
+- Le livreur garnit les ateliers de leurs matières même dans une ville qui produit beaucoup (il ne faisait plus que vider leurs coffres)
 ## 1.26.0 — 2026-12-09
 
 ### Nouveautés

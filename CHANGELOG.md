@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.27.0 — 2026-12-09
+
+### New features
+
+- The farmer picks sweet berries and glow berries around the farm, without uprooting bushes or vines
+
+### Fixes
+
+- The courier stocks workshops with their materials even in a busy town (it only kept emptying their chests)
 ## 1.26.0 — 2026-12-09
 
 ### New features
