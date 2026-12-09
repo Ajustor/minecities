@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.28.0 — 2026-12-09
+
+### Nouveautés
+
+- Les autres mods peuvent bâtir les chantiers de la ville (l'alchimie de FMAB bâtit d'un coup le bâtiment proposé ou le chantier en cours).
 ## 1.27.0 — 2026-12-09
 
 ### Nouveautés

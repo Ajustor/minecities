@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.28.0 — 2026-12-09
+
+### New features
+
+- Other mods can build town constructions (FMAB's alchemy builds the proposed building or the current construction at once).
 ## 1.27.0 — 2026-12-09
 
 ### New features
