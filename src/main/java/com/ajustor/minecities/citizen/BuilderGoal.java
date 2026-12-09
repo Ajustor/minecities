@@ -881,14 +881,6 @@ class BuilderGoal extends WorkGoal {
 		return true;
 	}
 
-	/** Cette maison tient-elle tout entière dans l'emprise du chantier (c'est celle qu'il remplace) ? */
-	public static boolean within(com.ajustor.minecities.town.House house, Construction construction) {
-		return house.min().isPresent() && house.max().isPresent()
-				&& house.min().get().getX() >= construction.min().getX() && house.max().get().getX() <= construction.max().getX()
-				&& house.min().get().getY() >= construction.min().getY() && house.max().get().getY() <= construction.max().getY()
-				&& house.min().get().getZ() >= construction.min().getZ() && house.max().get().getZ() <= construction.max().getZ();
-	}
-
 	private void finish(Construction construction) {
 		com.ajustor.minecities.build.Builds.complete(level(), town(), construction, plan, citizen.getName());
 		planFor = null;

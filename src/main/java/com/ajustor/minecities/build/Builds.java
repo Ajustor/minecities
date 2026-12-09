@@ -42,7 +42,7 @@ public final class Builds {
 		// casse pas : à l'agrandissement, elle cède la place à la nouvelle, dehors à côté de la porte.
 		for (BuildPlan.Placement p : plan) {
 			if (p.state().isAir() && level.getBlockState(p.pos()).is(com.ajustor.minecities.registry.McBlocks.HOUSE_PLAQUE)
-					&& town.house(p.pos()).filter(h -> com.ajustor.minecities.citizen.BuilderGoal.within(h, construction))
+					&& town.house(p.pos()).filter(h -> within(h, construction))
 							.isPresent()) {
 				town.removeHouse(p.pos());
 				level.setBlock(p.pos(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
@@ -56,6 +56,14 @@ public final class Builds {
 				Component.translatable("message.minecities.builder.done", builder, blueprint.map(Blueprint::displayName)
 						.orElse(Component.literal(construction.blueprint().toString()))));
 		Towns.get(level.getServer()).changed();
+	}
+
+	/** Cette maison tient-elle tout entière dans l'emprise du chantier (c'est celle qu'il remplace) ? */
+	static boolean within(com.ajustor.minecities.town.House house, Construction construction) {
+		return house.min().isPresent() && house.max().isPresent()
+				&& house.min().get().getX() >= construction.min().getX() && house.max().get().getX() <= construction.max().getX()
+				&& house.min().get().getY() >= construction.min().getY() && house.max().get().getY() <= construction.max().getY()
+				&& house.min().get().getZ() >= construction.min().getZ() && house.max().get().getZ() <= construction.max().getZ();
 	}
 
 	/**
