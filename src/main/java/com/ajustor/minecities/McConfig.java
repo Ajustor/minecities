@@ -70,6 +70,12 @@ public final class McConfig {
 	/** Les catastrophes (incendie par orage, disette, tremblement de terre) frappent-elles les villes ? */
 	@SerializedName("disasters")
 	public boolean disasters = true;
+	/**
+	 * Les monstres n'apparaissent-ils plus d'eux-mêmes sur le territoire d'une ville (ni dans les maisons
+	 * ni dans les rues) ? Ils peuvent toujours y entrer depuis dehors ; les raids ne changent pas.
+	 */
+	@SerializedName("no_monster_spawns_in_towns")
+	public boolean noMonsterSpawnsInTowns = true;
 	/** Pas plus d'une catastrophe par ville en tant de jours de jeu (le tremblement de terre : le double). */
 	@SerializedName("disaster_spacing_days")
 	public int disasterSpacingDays = 10;

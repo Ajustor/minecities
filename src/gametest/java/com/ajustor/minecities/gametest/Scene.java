@@ -18,7 +18,7 @@ public interface Scene {
 			new MonumentScenes(), new HealthScenes(), new MapScenes(), new ChestScenes(), new DisasterScenes(),
 			new StationScenes(), new YardScenes(), new MineScenes(), new BudgetScenes(), new ShortageScenes(),
 			new TavernScenes(), new LanguageScenes(), new SignatureScenes(), new FieldScenes(), new WishScenes(),
-			new SpecialtyScenes(), new OrderScenes(), new EngineeringScenes(), new ApiScenes(), new FmabScenes());
+			new SpecialtyScenes(), new OrderScenes(), new EngineeringScenes(), new ApiScenes(), new FmabScenes(), new SpawnScenes());
 
 	/** Son nom, pour {@code -PminecitiesGametest}. */
 	String name();
