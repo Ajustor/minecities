@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.26.0 — 2026-12-09
+
+### New features
+
+- A house plaque's screen lists the names of the people living there
+- The plan lets you choose the level of the building to construct (Level button), within the town's tier
+
+### Fixes
+
+- The courier tidies the stores: blocks and tools left in the granary go to the warehouse, food and emeralds left in the warehouse go to the granary; food in the warehouse is eaten, and warehouse materials count in a building site's displayed cost
 ## 1.25.0 — 2026-12-08
 
 ### New features

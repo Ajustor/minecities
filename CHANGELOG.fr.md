@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## 1.26.0 — 2026-12-09
+
+### Nouveautés
+
+- L'écran de la plaque d'une maison donne le nom de ceux qui y vivent
+- Le plan laisse choisir le niveau du bâtiment à construire (bouton Niveau), dans la limite du palier de la ville
+
+### Corrections
+
+- Le livreur range les réserves : les blocs et outils posés au grenier vont à l'entrepôt, la nourriture et les émeraudes laissées à l'entrepôt vont au grenier ; la nourriture de l'entrepôt se mange, et les matériaux de l'entrepôt comptent dans le coût affiché d'un chantier
 ## 1.25.0 — 2026-12-08
 
 ### Nouveautés
