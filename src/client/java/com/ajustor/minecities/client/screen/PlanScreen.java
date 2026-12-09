@@ -1,5 +1,6 @@
 package com.ajustor.minecities.client.screen;
 
+import com.ajustor.minecities.build.Blueprint;
 import com.ajustor.minecities.network.PlanNetwork;
 import com.ajustor.minecities.network.TownSnapshot;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -7,12 +8,14 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
 
 /**
- * L'interface du plan (MC-23) : le bâtiment choisi, le choix du style, la liste des schémas de la
- * ville (les fermés grisés, avec le palier qu'ils attendent) ; puis, une fois le plan posé au sol,
+ * L'interface du plan (MC-23) : le bâtiment choisi, le choix du style et du niveau (on peut bâtir
+ * d'emblée une maison de niveau 3), la liste des schémas de la ville (les fermés grisés, avec le palier
+ * qu'ils attendent) ; puis, une fois le plan posé au sol,
  * tourner, valider ou abandonner le chantier proposé. Le serveur revérifie chaque demande.
  */
 public class PlanScreen extends Screen {
@@ -31,6 +34,11 @@ public class PlanScreen extends Screen {
 
 	private final PlanNetwork.PlanSnapshot plan;
 	private int style;
+	/** Le niveau des bâtiments proposés (1 à 4). */
+	private int level;
+	private final int levels;
+	/** Les bâtiments de la liste, chacun à son premier niveau. */
+	private final List<TownSnapshot.PlanRow> firsts;
 	private int page;
 	private int left;
 	private int top;
@@ -39,12 +47,37 @@ public class PlanScreen extends Screen {
 		super(Component.translatable("item.minecities.plan"));
 		this.plan = plan;
 		this.style = Math.max(0, List.of(STYLES).indexOf(plan.style()));
+		this.firsts = plan.plans().stream().filter(p -> level(p) == 1).toList();
+		this.levels = plan.plans().stream().mapToInt(PlanScreen::level).max().orElse(1);
+		Identifier chosen = Identifier.tryParse(plan.blueprint());
+		this.level = chosen == null || plan.blueprint().isEmpty() ? 1 : Math.min(levels, Blueprint.level(chosen));
 		// La page du bâtiment choisi.
-		for (int i = 0; i < plan.plans().size(); i++) {
-			if (plan.plans().get(i).id().equals(plan.blueprint())) {
+		for (int i = 0; i < firsts.size(); i++) {
+			if (shown(firsts.get(i)).id().equals(plan.blueprint())) {
 				page = i / ROWS;
 			}
 		}
+	}
+
+	private static int level(TownSnapshot.PlanRow row) {
+		Identifier id = Identifier.tryParse(row.id());
+		return id == null ? 1 : Blueprint.level(id);
+	}
+
+	/**
+	 * Ce bâtiment au niveau choisi : le schéma de même famille à ce niveau, ou le plus haut en dessous
+	 * (un bâtiment qui n'a pas autant de niveaux).
+	 */
+	private TownSnapshot.PlanRow shown(TownSnapshot.PlanRow first) {
+		String family = first.id().endsWith("_1") ? first.id().substring(0, first.id().length() - 2) : first.id();
+		TownSnapshot.PlanRow best = first;
+		for (TownSnapshot.PlanRow row : plan.plans()) {
+			int at = level(row);
+			if (row.id().equals(family + "_" + at) && at <= level && at > level(best)) {
+				best = row;
+			}
+		}
+		return best;
 	}
 
 	@Override
@@ -56,8 +89,15 @@ public class PlanScreen extends Screen {
 			style = (style + 1) % STYLES.length;
 			rebuildWidgets();
 		}).bounds(left + 10, top + 44, 130, 16).build());
+		if (levels > 1) {
+			addRenderableWidget(Button.builder(Component.translatable("screen.minecities.plan.level", level), b -> {
+				level = level % levels + 1;
+				rebuildWidgets();
+			}).bounds(left + 146, top + 44, 90, 16).build());
+		}
 		int y = top + 66;
-		for (TownSnapshot.PlanRow row : visible()) {
+		for (TownSnapshot.PlanRow first : visible()) {
+			TownSnapshot.PlanRow row = shown(first);
 			Button choose = addRenderableWidget(Button.builder(Component.translatable("screen.minecities.plan.choose"),
 					b -> send("select:" + STYLES[style] + ":" + row.id(), true))
 					.bounds(left + WIDTH - 74, y, 64, 16).build());
@@ -72,7 +112,7 @@ public class PlanScreen extends Screen {
 					b -> send(action, !action.equals("rotate"))).bounds(left + 10 + i * 76, bottom, 72, 18).build());
 			button.active = plan.proposal() && plan.manager();
 		}
-		int pages = Math.max(1, (plan.plans().size() + ROWS - 1) / ROWS);
+		int pages = Math.max(1, (firsts.size() + ROWS - 1) / ROWS);
 		if (pages > 1) {
 			Button previous = addRenderableWidget(Button.builder(Component.literal("<"), b -> {
 				page--;
@@ -88,7 +128,7 @@ public class PlanScreen extends Screen {
 	}
 
 	private List<TownSnapshot.PlanRow> visible() {
-		List<TownSnapshot.PlanRow> all = plan.plans();
+		List<TownSnapshot.PlanRow> all = firsts;
 		return all.subList(Math.min(all.size(), page * ROWS), Math.min(all.size(), (page + 1) * ROWS));
 	}
 
@@ -115,7 +155,8 @@ public class PlanScreen extends Screen {
 		graphics.text(font, current, left + 10, top + 24, chosen == null ? FADED : ACCENT, false);
 		graphics.fill(left + 8, top + 36, left + WIDTH - 8, top + 37, EDGE);
 		int y = top + 68;
-		for (TownSnapshot.PlanRow row : visible()) {
+		for (TownSnapshot.PlanRow first : visible()) {
+			TownSnapshot.PlanRow row = shown(first);
 			if (row.id().equals(plan.blueprint())) {
 				graphics.fill(left + 8, y - 4, left + WIDTH - 8, y + ROW - 4, CHOSEN);
 			}

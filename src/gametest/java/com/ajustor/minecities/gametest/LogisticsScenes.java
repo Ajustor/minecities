@@ -28,7 +28,9 @@ import static com.ajustor.minecities.gametest.CityScenes.waitOrExplain;
 /**
  * L'entrepôt et la logistique (v1.4), dans le vrai jeu. Sans livreur, le charpentier va lui-même
  * chercher ses bûches à l'entrepôt et y rapporte ses planches. Avec un livreur, le maçon laisse ses
- * briques dans le coffre de son atelier, et le livreur les porte à l'entrepôt.
+ * briques dans le coffre de son atelier, et le livreur les porte à l'entrepôt. Puis il garnit d'argile
+ * une seconde taillerie, et range les réserves : les pavés du grenier à l'entrepôt, le pain et les
+ * émeraudes de l'entrepôt au grenier.
  *
  * <p>{@code ./gradlew runClientGameTest -PminecitiesGametest=logistics}
  */
@@ -40,6 +42,7 @@ public class LogisticsScenes implements Scene {
 	private static final BlockPos MASONRY = new BlockPos(4, Y, -18);
 	private static final BlockPos COURIER_HUT = new BlockPos(16, Y, -18);
 	private static final BlockPos HOUSE = new BlockPos(-6, Y, 10);
+	private static final BlockPos MASONRY_2 = new BlockPos(10, Y, 8);
 
 	@Override
 	public String name() {
@@ -83,6 +86,18 @@ public class LogisticsScenes implements Scene {
 						+ granary(server, Items.OAK_PLANKS) + ".");
 		check(stage.compute(server -> granary(server, Items.OAK_PLANKS) == 0 ? null
 				: "les planches sont allées au grenier, pas à l'entrepôt"));
+		// La plaque de la maison dit qui y vit.
+		check(stage.compute(server -> {
+			ServerLevel level = server.overworld();
+			BlockPos plaque = RaidScenes.plaque(level, HOUSE).orElseThrow();
+			java.util.List<String> living = town(server).residents().values().stream()
+					.filter(r -> r.home().filter(plaque::equals).isPresent())
+					.map(com.ajustor.minecities.town.Resident::name).sorted().toList();
+			java.util.List<String> shown = com.ajustor.minecities.network.BuildingNetwork.snapshot(level, plaque,
+					server.getPlayerList().getPlayers().getFirst()).orElseThrow().dwellers();
+			return !living.isEmpty() && living.equals(shown) ? null
+					: "la plaque montre " + shown + ", y vivent " + living;
+		}));
 		stage.look(WAREHOUSE.getX() + 5.5, Y + 2.6, WAREHOUSE.getZ() + 2.5, WAREHOUSE.getX() + 5, Y + 1, WAREHOUSE.getZ() + 7);
 		stage.client(mc -> hideGui(mc, true));
 		stage.waitTicks(20);
@@ -114,6 +129,54 @@ public class LogisticsScenes implements Scene {
 				server -> "briques à l'entrepôt " + warehouse(server, Items.BRICKS) + ", à la taillerie "
 						+ masonry(server, Items.BRICKS) + ", argile à la taillerie " + masonry(server, Items.CLAY_BALL)
 						+ ".");
+
+		// Le livreur garnit d'argile les tailleries, prise à l'entrepôt : on le voit la porter (les maçons
+		// vont aussi en chercher eux-mêmes, et la seconde taillerie a peut-être trouvé son maçon).
+		check(stage.compute(server -> {
+			ServerLevel level = server.overworld();
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			Town town = town(server);
+			RaidScenes.plaque(level, MASONRY_2).ifPresent(p -> TownService.declareHouse(level, p, player));
+			if (RaidScenes.plaque(level, MASONRY_2).flatMap(town::house).isEmpty()) {
+				return "la seconde taillerie n'est pas déclarée : " + town.houses();
+			}
+			if (masonry(server, MASONRY_2, Items.CLAY_BALL) != 0) {
+				return "la seconde taillerie a déjà de l'argile";
+			}
+			boolean stored = level.getBlockEntity(town.warehouseContainers().getFirst()) instanceof Container chest;
+			for (int i = 0; i < 3 && stored; i++) {
+				stored = Stock.insert((Container) level.getBlockEntity(town.warehouseContainers().getFirst()),
+						new ItemStack(Items.CLAY_BALL, 64)).isEmpty();
+			}
+			return stored ? null : "l'entrepôt est plein";
+		}));
+		waitOrExplain(stage, server -> courierCarries(server, Items.CLAY_BALL), 4800,
+				"le livreur n'a pas porté d'argile aux tailleries",
+				server -> "argile à l'entrepôt " + warehouse(server, Items.CLAY_BALL) + ", aux tailleries "
+						+ masonry(server, Items.CLAY_BALL) + " et " + masonry(server, MASONRY_2, Items.CLAY_BALL) + ".");
+
+		// Il range les réserves : les pavés posés au grenier vont à l'entrepôt ; le pain et les émeraudes
+		// laissés à l'entrepôt vont au grenier (ou sont mangés, pour le pain).
+		int[] emeralds = new int[1];
+		check(stage.compute(server -> {
+			ServerLevel level = server.overworld();
+			Town town = town(server);
+			emeralds[0] = granary(server, Items.EMERALD);
+			if (!(level.getBlockEntity(HALL) instanceof TownHallBlockEntity hall)
+					|| !Stock.insert(hall, new ItemStack(Items.COBBLESTONE, 32)).isEmpty()) {
+				return "le grenier est plein";
+			}
+			return level.getBlockEntity(town.warehouseContainers().getFirst()) instanceof Container chest
+					&& Stock.insert(chest, new ItemStack(Items.BREAD, 8)).isEmpty()
+					&& Stock.insert(chest, new ItemStack(Items.EMERALD, 5)).isEmpty() ? null : "l'entrepôt est plein";
+		}));
+		waitOrExplain(stage, server -> granary(server, Items.COBBLESTONE) == 0 && warehouse(server, Items.BREAD) == 0
+				&& warehouse(server, Items.EMERALD) == 0 && granary(server, Items.EMERALD) >= emeralds[0] + 5, 6000,
+				"le livreur n'a pas rangé les réserves",
+				server -> "pavés au grenier " + granary(server, Items.COBBLESTONE) + ", à l'entrepôt "
+						+ warehouse(server, Items.COBBLESTONE) + " ; pain à l'entrepôt " + warehouse(server, Items.BREAD)
+						+ " ; émeraudes à l'entrepôt " + warehouse(server, Items.EMERALD) + ", au grenier "
+						+ granary(server, Items.EMERALD) + " (avant : " + emeralds[0] + ").");
 	}
 
 	private static Town town(MinecraftServer server) {
@@ -138,8 +201,21 @@ public class LogisticsScenes implements Scene {
 		return count(server, java.util.List.of(HALL), item);
 	}
 
+	/** Un livreur de la ville a-t-il cette marchandise en main ou dans ses poches ? */
+	private static boolean courierCarries(MinecraftServer server, Item item) {
+		Town town = town(server);
+		return server.overworld().getEntitiesOfClass(com.ajustor.minecities.citizen.CitizenEntity.class,
+				new net.minecraft.world.phys.AABB(HALL).inflate(48), c -> town.residents().containsKey(c.getUUID())
+						&& town.residents().get(c.getUUID()).job().filter(j -> j.job() == Job.COURIER).isPresent())
+				.stream().anyMatch(c -> c.getMainHandItem().is(item) || c.inventory().stream().anyMatch(s -> s.is(item)));
+	}
+
 	private static int masonry(MinecraftServer server, Item item) {
-		return RaidScenes.plaque(server.overworld(), MASONRY).flatMap(p -> town(server).house(p))
+		return masonry(server, MASONRY, item);
+	}
+
+	private static int masonry(MinecraftServer server, BlockPos origin, Item item) {
+		return RaidScenes.plaque(server.overworld(), origin).flatMap(p -> town(server).house(p))
 				.map(h -> count(server, h.containers(), item)).orElse(-1);
 	}
 
@@ -158,6 +234,7 @@ public class LogisticsScenes implements Scene {
 		RaidScenes.paste(level, "warehouse_1", WAREHOUSE);
 		RaidScenes.paste(level, "carpentry_1", CARPENTRY);
 		RaidScenes.paste(level, "masonry_1", MASONRY);
+		RaidScenes.paste(level, "masonry_1", MASONRY_2);
 		RaidScenes.paste(level, "builder_hut_1", COURIER_HUT);
 		RaidScenes.paste(level, "house_2", HOUSE);
 		// La hutte du livreur : une table de cartographie à la place de la table d'artisan.

@@ -4,7 +4,6 @@ import com.ajustor.minecities.town.Job;
 import com.ajustor.minecities.town.Stock;
 import com.ajustor.minecities.town.Storage;
 import com.ajustor.minecities.town.Town;
-import com.ajustor.minecities.town.TownService;
 import com.ajustor.minecities.town.Towns;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -320,18 +319,18 @@ public final class Builds {
 				Optional.of(new BlockPos[]{built.get().min(), built.get().max()}));
 	}
 
-	/** Dit au joueur ce que coûte le plan, et ce que le grenier en a déjà. */
+	/** Dit au joueur ce que coûte le plan, et ce que les réserves (entrepôt, grenier) en ont déjà. */
 	public static void describeMaterials(ServerLevel level, Town town, List<BuildPlan.Placement> plan,
 			ServerPlayer player) {
 		Map<Item, Integer> needs = BuildPlan.materials(plan);
 		player.sendSystemMessage(Component.translatable("message.minecities.build.materials")
 				.withStyle(ChatFormatting.GRAY));
-		TownService.granary(level, town).ifPresent(granary -> needs.forEach((item, count) -> {
-			int stocked = Stock.count(granary, BuildPlan.accepts(item));
+		needs.forEach((item, count) -> {
+			int stocked = Storage.count(level, town, BuildPlan.accepts(item));
 			player.sendSystemMessage(Component.translatable("message.minecities.build.material", count,
 					BuildPlan.name(item), Math.min(stocked, count))
 					.withStyle(stocked >= count ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
-		}));
+		});
 	}
 
 	/**

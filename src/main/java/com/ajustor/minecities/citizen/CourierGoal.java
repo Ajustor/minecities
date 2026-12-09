@@ -21,7 +21,9 @@ import java.util.UUID;
  * prend le matériau dans les réserves, rejoint le bâtisseur sur son chantier et le lui remet en main
  * propre. Le reste du temps, il fait la navette (brief 12) : il vide les coffres des ateliers de leur
  * production vers l'entrepôt (la nourriture au grenier), et garnit à l'avance les coffres des ateliers
- * de ce que leur métier consomme, pour que personne n'ait à courir aux réserves.
+ * de ce que leur métier consomme, pour que personne n'ait à courir aux réserves. Enfin, il range les
+ * réserves : ce qui n'est pas nourriture ni émeraude quitte le grenier pour l'entrepôt, et la nourriture
+ * et les émeraudes laissées à l'entrepôt vont au grenier, où l'on mange et où l'on paie.
  */
 class CourierGoal extends WorkGoal {
 	/** Il porte au plus une pile par livraison. */
@@ -153,7 +155,8 @@ class CourierGoal extends WorkGoal {
 
 	/**
 	 * La prochaine course : d'abord vider un atelier de ce qu'il a produit (vers la réserve qui lui
-	 * revient), sinon garnir un atelier de ce que son métier consomme (pris dans les réserves).
+	 * revient), sinon garnir un atelier de ce que son métier consomme (pris dans les réserves), sinon
+	 * ranger les réserves (le grenier pour la nourriture et les émeraudes, l'entrepôt pour le reste).
 	 */
 	private Optional<Haul> nextHaul() {
 		com.ajustor.minecities.town.Town town = town();
@@ -181,20 +184,69 @@ class CourierGoal extends WorkGoal {
 			}
 		}
 		for (com.ajustor.minecities.town.House house : workshops) {
-			BlockPos chest = house.containers().getFirst();
-			Optional<net.minecraft.world.Container> c = container(chest);
-			if (c.isEmpty()) {
-				continue;
-			}
+			java.util.List<net.minecraft.world.Container> chests = pool(house.containers());
 			for (com.ajustor.minecities.town.House.Workstation station : house.workstations()) {
 				Optional<java.util.function.Predicate<ItemStack>> inputs = Needs.inputs(station.job(), town);
-				if (inputs.isEmpty() || Stock.count(c.get(), inputs.get()) >= STOCKED) {
+				if (inputs.isEmpty() || count(chests, inputs.get()) >= STOCKED) {
 					continue;
 				}
 				Optional<BlockPos> source = com.ajustor.minecities.town.Storage.find(level(), town, inputs.get());
-				if (source.isPresent() && !source.get().equals(chest)) {
-					return Optional.of(new Haul(source.get(), inputs.get(), load() / 2, chest));
+				Optional<ItemStack> goods = source.flatMap(this::container).flatMap(c -> first(c, inputs.get()));
+				if (goods.isEmpty()) {
+					continue;
 				}
+				// Un coffre de l'atelier qui a de la place pour ce qu'il apporte : sans quoi il ferait l'aller
+				// et retour pour rien, encore et encore.
+				Item item = goods.get().getItem();
+				for (BlockPos chest : house.containers()) {
+					if (container(chest).filter(c -> com.ajustor.minecities.town.Storage.room(c, goods.get())).isPresent()) {
+						return Optional.of(new Haul(source.get(), s -> s.is(item), load() / 2, chest));
+					}
+				}
+			}
+		}
+		return tidy(town);
+	}
+
+	/**
+	 * Une course de rangement des réserves : la nourriture et les émeraudes laissées à l'entrepôt vont
+	 * au grenier (s'il a de la place), le reste du grenier va à l'entrepôt (s'il en a).
+	 */
+	private Optional<Haul> tidy(com.ajustor.minecities.town.Town town) {
+		BlockPos hall = town.hall();
+		Optional<net.minecraft.world.Container> granary = container(hall);
+		if (granary.isEmpty()) {
+			return Optional.empty();
+		}
+		for (BlockPos chest : town.warehouseContainers()) {
+			Optional<ItemStack> goods = container(chest).flatMap(c -> first(c, s ->
+					com.ajustor.minecities.town.Storage.granaryGoods(s)
+							&& com.ajustor.minecities.town.Storage.room(granary.get(), s)));
+			if (goods.isPresent()) {
+				Item item = goods.get().getItem();
+				return Optional.of(new Haul(chest, s -> s.is(item), load(), hall));
+			}
+		}
+		for (int i = 0; i < granary.get().getContainerSize(); i++) {
+			ItemStack stack = granary.get().getItem(i);
+			if (stack.isEmpty() || com.ajustor.minecities.town.Storage.granaryGoods(stack)) {
+				continue;
+			}
+			BlockPos to = com.ajustor.minecities.town.Storage.depot(level(), town, stack);
+			if (!to.equals(hall)) {
+				Item item = stack.getItem();
+				return Optional.of(new Haul(hall, s -> s.is(item), load(), to));
+			}
+		}
+		return Optional.empty();
+	}
+
+	/** La première pile de ce contenant qui répond à ce filtre. */
+	private static Optional<ItemStack> first(net.minecraft.world.Container c, java.util.function.Predicate<ItemStack> filter) {
+		for (int i = 0; i < c.getContainerSize(); i++) {
+			ItemStack stack = c.getItem(i);
+			if (!stack.isEmpty() && filter.test(stack)) {
+				return Optional.of(stack);
 			}
 		}
 		return Optional.empty();

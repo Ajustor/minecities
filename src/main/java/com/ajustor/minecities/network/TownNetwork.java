@@ -248,8 +248,13 @@ public final class TownNetwork {
 
 	/** Les bâtiments qu'on peut commander, chacun à son premier niveau : les ouverts d'abord. */
 	public static List<TownSnapshot.PlanRow> plans(ServerLevel level, Town town) {
+		return plans(level, town, false);
+	}
+
+	/** De même ; avec {@code everyLevel}, chacun à tous ses niveaux (le plan laisse choisir le niveau). */
+	public static List<TownSnapshot.PlanRow> plans(ServerLevel level, Town town, boolean everyLevel) {
 		return com.ajustor.minecities.build.Blueprints.all(level.getServer()).values().stream()
-				.filter(b -> !b.legacy() && b.level() == 1)
+				.filter(b -> !b.legacy() && (everyLevel || b.level() == 1))
 				.sorted(java.util.Comparator.comparingInt((com.ajustor.minecities.build.Blueprint b) -> b.tier().ordinal())
 						.thenComparing(b -> b.id().toString()))
 				.map(b -> new TownSnapshot.PlanRow(b.id().toString(), b.translationKey(), b.id().getPath(), b.width(),

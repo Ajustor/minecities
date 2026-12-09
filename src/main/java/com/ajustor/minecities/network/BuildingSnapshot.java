@@ -16,11 +16,12 @@ import java.util.Optional;
 /**
  * Ce que l'interface d'un bâtiment montre (sa plaque, ou « Détails » dans l'onglet Bâtiments) : ce
  * qu'il est, son niveau, ses lits et ses postes, s'il est enregistré (et sinon pourquoi), le chantier
- * en cours à sa place, et son amélioration : le niveau suivant, ce qu'il coûte et ce que le grenier
- * en a, ou ce qui l'empêche.
+ * en cours à sa place, et son amélioration : le niveau suivant, ce qu'il coûte et ce que les réserves
+ * en ont, ou ce qui l'empêche.
  *
  * @param kind     {@code home}, {@code workshop}, {@code both}, {@code village}, {@code warehouse}
  * @param status   la clé de son dernier relevé (« enregistré », ou la raison du refus)
+ * @param dwellers les noms de ceux qui y vivent (un lit à eux, ou un enfant de la maison)
  * @param jobs     les clés des métiers de ses postes
  * @param placed   les blocs posés du chantier en cours ici (-1 s'il n'y en a pas)
  * @param next     le nom du niveau suivant (vide s'il n'y en a pas)
@@ -30,13 +31,13 @@ import java.util.Optional;
  * @param damage   les blocs qui manquent au bâtiment de la ville (0 s'il est intact ou déjà en chantier)
  */
 public record BuildingSnapshot(BlockPos plaque, String town, String kind, boolean valid, Component status, int level,
-		int beds, int sleepers, List<String> jobs, int placed, int total, Optional<Component> next,
+		int beds, int sleepers, List<String> dwellers, List<String> jobs, int placed, int total, Optional<Component> next,
 		Optional<Component> refusal, List<Material> materials, boolean manager, boolean rebuild,
 		int damage)
 		implements CustomPacketPayload {
 	public static final Type<BuildingSnapshot> TYPE = new Type<>(MineCities.id("open_building"));
 
-	/** Un matériau de l'amélioration : l'objet, combien il en faut, combien le grenier en a. */
+	/** Un matériau de l'amélioration : l'objet, combien il en faut, combien les réserves en ont. */
 	public record Material(ItemStack item, int needed, int stocked) {
 	}
 
@@ -56,6 +57,8 @@ public record BuildingSnapshot(BlockPos plaque, String town, String kind, boolea
 		buf.writeVarInt(s.level);
 		buf.writeVarInt(s.beds);
 		buf.writeVarInt(s.sleepers);
+		buf.writeVarInt(s.dwellers.size());
+		s.dwellers.forEach(buf::writeUtf);
 		buf.writeVarInt(s.jobs.size());
 		s.jobs.forEach(buf::writeUtf);
 		buf.writeVarInt(s.placed + 1);
@@ -82,6 +85,11 @@ public record BuildingSnapshot(BlockPos plaque, String town, String kind, boolea
 		int level = buf.readVarInt();
 		int beds = buf.readVarInt();
 		int sleepers = buf.readVarInt();
+		int dwellerCount = buf.readVarInt();
+		List<String> dwellers = new ArrayList<>(dwellerCount);
+		for (int i = 0; i < dwellerCount; i++) {
+			dwellers.add(buf.readUtf());
+		}
 		int jobCount = buf.readVarInt();
 		List<String> jobs = new ArrayList<>(jobCount);
 		for (int i = 0; i < jobCount; i++) {
@@ -96,8 +104,8 @@ public record BuildingSnapshot(BlockPos plaque, String town, String kind, boolea
 		for (int i = 0; i < count; i++) {
 			materials.add(new Material(ItemStack.STREAM_CODEC.decode(buf), buf.readVarInt(), buf.readVarInt()));
 		}
-		return new BuildingSnapshot(plaque, town, kind, valid, status, level, beds, sleepers, jobs, placed, total, next,
-				refusal, materials, buf.readBoolean(), buf.readBoolean(), buf.readVarInt());
+		return new BuildingSnapshot(plaque, town, kind, valid, status, level, beds, sleepers, dwellers, jobs, placed,
+				total, next, refusal, materials, buf.readBoolean(), buf.readBoolean(), buf.readVarInt());
 	}
 
 	@Override

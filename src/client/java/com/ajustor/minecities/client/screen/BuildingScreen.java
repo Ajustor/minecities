@@ -84,6 +84,10 @@ public class BuildingScreen extends Screen {
 			y = wrap(graphics, Component.translatable("screen.minecities.building.beds", building.sleepers(),
 					building.beds()), y, INK);
 		}
+		if (!building.dwellers().isEmpty()) {
+			y = wrap(graphics, Component.translatable("screen.minecities.building.dwellers",
+					String.join(", ", building.dwellers())), y, INK);
+		}
 		if (!building.jobs().isEmpty()) {
 			MutableComponent jobs = Component.empty();
 			for (String job : building.jobs()) {
