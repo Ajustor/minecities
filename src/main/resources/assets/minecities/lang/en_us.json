@@ -314,6 +314,7 @@
   "screen.minecities.building.home": "House",
   "screen.minecities.building.workshop": "Workshop",
   "screen.minecities.building.beds": "Beds: %s taken of %s",
+  "screen.minecities.building.dwellers": "Living here: %s",
   "message.minecities.locate": "%s is at %s, glowing for a few seconds.",
   "message.minecities.locate.away": "%s is far away (outside loaded areas).",
   "info.minecities.mood": "Average happiness: %s/10",

@@ -86,6 +86,18 @@ public class LogisticsScenes implements Scene {
 						+ granary(server, Items.OAK_PLANKS) + ".");
 		check(stage.compute(server -> granary(server, Items.OAK_PLANKS) == 0 ? null
 				: "les planches sont allées au grenier, pas à l'entrepôt"));
+		// La plaque de la maison dit qui y vit.
+		check(stage.compute(server -> {
+			ServerLevel level = server.overworld();
+			BlockPos plaque = RaidScenes.plaque(level, HOUSE).orElseThrow();
+			java.util.List<String> living = town(server).residents().values().stream()
+					.filter(r -> r.home().filter(plaque::equals).isPresent())
+					.map(com.ajustor.minecities.town.Resident::name).sorted().toList();
+			java.util.List<String> shown = com.ajustor.minecities.network.BuildingNetwork.snapshot(level, plaque,
+					server.getPlayerList().getPlayers().getFirst()).orElseThrow().dwellers();
+			return !living.isEmpty() && living.equals(shown) ? null
+					: "la plaque montre " + shown + ", y vivent " + living;
+		}));
 		stage.look(WAREHOUSE.getX() + 5.5, Y + 2.6, WAREHOUSE.getZ() + 2.5, WAREHOUSE.getX() + 5, Y + 1, WAREHOUSE.getZ() + 7);
 		stage.client(mc -> hideGui(mc, true));
 		stage.waitTicks(20);

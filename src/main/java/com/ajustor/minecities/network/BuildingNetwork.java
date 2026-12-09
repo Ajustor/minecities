@@ -99,6 +99,10 @@ public final class BuildingNetwork {
 		int beds = house.map(h -> h.beds().size()).orElse(0);
 		int sleepers = house.map(h -> (int) town.residents().values().stream()
 				.filter(r -> r.bed().filter(h.beds()::contains).isPresent()).count()).orElse(0);
+		// Qui y vit : ceux qui y ont leur lit, et les enfants de la maison (qui n'en ont pas toujours un).
+		List<String> dwellers = house.map(h -> town.residents().values().stream()
+				.filter(r -> r.bed().filter(h.beds()::contains).isPresent() || r.home().filter(plaque::equals).isPresent())
+				.map(com.ajustor.minecities.town.Resident::name).sorted().toList()).orElse(List.of());
 		List<String> jobs = house.map(h -> h.workstations().stream().map(w -> w.job().translationKey()).toList())
 				.orElse(List.of());
 		Component status = house.isPresent() ? Component.translatable("screen.minecities.building.registered")
@@ -147,7 +151,7 @@ public final class BuildingNetwork {
 			}
 		}
 		return Optional.of(new BuildingSnapshot(plaque, town.name(), kind, house.isPresent(), status,
-				town.buildingLevel(plaque), beds, sleepers, jobs, placed, total, next, refusal, materials,
+				town.buildingLevel(plaque), beds, sleepers, dwellers, jobs, placed, total, next, refusal, materials,
 				town.canManage(player.getUUID()), rebuild,
 				built.filter(c -> site.isEmpty()).map(c -> Builds.damage(level, c)).orElse(0)));
 	}
