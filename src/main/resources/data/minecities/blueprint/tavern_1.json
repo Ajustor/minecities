@@ -27,12 +27,12 @@
    "...£.........",
    ".PPPdPPP.....",
    ".P    +P.....",
-   "(P     P)....",
+   ".P     P.....",
    ".E1    E...-.",
-   "(P     P)....",
+   ".P     P.....",
    "OP     P.....",
    ".PPEPPPP.....",
-   "..=.=........"
+   "............."
   ],
   [
    ".....J.......",
@@ -70,14 +70,11 @@
  ],
  "key": {
   " ": "minecraft:air",
-  "(": "{trapdoor}[facing=west,half=top,open=true]",
-  ")": "{trapdoor}[facing=east,half=top,open=true]",
   "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
   "+": "minecraft:potted_poppy",
   "-": "{carpet}",
   "1": "minecraft:candle[candles=3,lit=true]",
   "4": "minecities:taverner_station[facing=north]",
-  "=": "{trapdoor}[facing=south,half=top,open=true]",
   "C": "minecraft:chest[facing=south]",
   "D": "{door}[facing=north,half=lower,hinge=left]",
   "E": "{fence}",

@@ -43,7 +43,3 @@ def apply(b):
         # Une lanterne posée au bout de l'établi.
         b.set(out, 1, last + 1, "E")
         b.set(out, 2, last + 1, "]")
-    # La jardinière : un pot de basilic (une fougère) sur l'appui de la fenêtre est.
-    middle = b.d // 2
-    b.set(east, 1, middle, "§")
-    b.set(east, 2, middle, "α")

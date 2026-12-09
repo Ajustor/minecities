@@ -1,5 +1,5 @@
 """
-La bibliothèque : de hautes fenêtres, du plancher au plafond, entre de hauts volets (on voit les
+La bibliothèque : de hautes fenêtres, du plancher au plafond (on voit les
 rayonnages par les vitres), et une tour de pierre carrée à l'angle nord-est, qui dépasse du toit, un
 chapeau pointu dessus.
 
@@ -23,20 +23,13 @@ def apply(b):
 
 
 def windows(b):
-    """Les fenêtres du milieu des côtés montent du plancher au plafond, leurs volets aussi."""
+    """Les fenêtres du milieu des côtés montent du plancher au plafond."""
     w, d, m = b.w, b.d, b.m
     mid = d // 2
     glass = m["window"]
     for y in (1, 3):
         b.set(1, y, mid, glass)
         b.set(w, y, mid, glass)
-    # Plus d'appui sous une fenêtre qui descend au plancher ; des volets sur toute la hauteur.
-    b.set(0, 1, mid, ".")
-    b.set(w + 1, 1, mid, ".")
-    for y in (1, 3):
-        for dz in (-1, 1):
-            b.set(0, y, mid + dz, "(")
-            b.set(w + 1, y, mid + dz, ")")
     if b.level >= 2:
         # Sur la façade aussi, les deux fenêtres de part et d'autre de la porte.
         for x in (2, w - 1):

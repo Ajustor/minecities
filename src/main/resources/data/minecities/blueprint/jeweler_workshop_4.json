@@ -17,22 +17,22 @@
    ".VWWDGGVGGVGGV.....",
    ".W          CW.ααβα",
    ".WE         EW.....",
-   "§W2         2W§....",
+   ".W2         2W.....",
    ".W@          W.....",
    "KWA@ Cj j j jW.....",
    ".VWWVWWVWWVWWV.....",
-   "...§..§..§........."
+   "..................."
   ],
   [
    "...£...............",
    ".VHWdGGVGGVGGV.....",
    ".W          +W.αδ$δ",
-   "(W1         1W)....",
+   ".W1         1W.....",
    ".H           H.....",
-   "(W           W)....",
+   ".W           W.....",
    "KW           W.....",
    ".VWHVWHVWHVWWV.....",
-   "..=.==.==.=........"
+   "..................."
   ],
   [
    ".....J.............",
@@ -148,14 +148,11 @@
  "key": {
   " ": "minecraft:air",
   "$": "minecraft:gold_block",
-  "(": "{trapdoor}[facing=west,half=top,open=true]",
-  ")": "{trapdoor}[facing=east,half=top,open=true]",
   "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
   "+": "minecraft:potted_poppy",
   "1": "minecraft:candle[candles=3,lit=true]",
   "2": "minecraft:decorated_pot",
   ":": "{roof_slab}[type=top]",
-  "=": "{trapdoor}[facing=south,half=top,open=true]",
   "@": "minecraft:potted_oak_sapling",
   "A": "minecraft:crafting_table",
   "C": "minecraft:chest[facing=south]",
@@ -179,7 +176,6 @@
   "|": "{frame}[axis=x]",
   "}": "{fine_roof_stairs}[facing=west,half=bottom,shape=straight]",
   "£": "minecities:house_plaque[facing=north]",
-  "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:polished_blackstone",
   "β": "minecraft:gilded_blackstone",
   "γ": "minecraft:yellow_wall_banner[facing=north]",

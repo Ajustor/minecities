@@ -17,22 +17,22 @@
    ".PWWDWWPWP.",
    ".Wt -   CW.",
    ".WA -   EW.",
-   "§W  -    W§",
+   ".W  -    W.",
    ".Wb b b bW.",
    "OWB2B B BW.",
    ".PWWPWWPWP.",
-   "...§..§...."
+   "..........."
   ],
   [
    "...£.......",
    ".PGWdWWPGP.",
    ".W      +W.",
-   "(W      1W)",
+   ".W      1W.",
    ".G       G.",
-   "(W       W)",
+   ".W       W.",
    "OW       W.",
    ".PWGPWGPWP.",
-   "..=.==.=..."
+   "..........."
   ],
   [
    ".....J.....",
@@ -125,8 +125,6 @@
  ],
  "key": {
   " ": "minecraft:air",
-  "(": "{trapdoor}[facing=west,half=top,open=true]",
-  ")": "{trapdoor}[facing=east,half=top,open=true]",
   "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
   "+": "minecraft:potted_poppy",
   "-": "{carpet}",
@@ -134,7 +132,6 @@
   "2": "minecraft:decorated_pot",
   ":": "{roof_slab}[type=top]",
   "<": "{roof_stairs}[facing=east,half=bottom,shape=straight]",
-  "=": "{trapdoor}[facing=south,half=top,open=true]",
   ">": "{roof_stairs}[facing=west,half=bottom,shape=straight]",
   "A": "minecraft:crafting_table",
   "B": "{bed}[facing=south,part=head]",
@@ -154,8 +151,7 @@
   "f": "{floor}",
   "t": "minecraft:torch",
   "|": "{frame}[axis=x]",
-  "£": "minecities:house_plaque[facing=north]",
-  "§": "{trapdoor}[facing=north,half=top,open=false]"
+  "£": "minecities:house_plaque[facing=north]"
  },
  "upgrade": "minecities:house_3"
 }

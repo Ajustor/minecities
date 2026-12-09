@@ -17,22 +17,22 @@
    ".VWWDWWVWWVWWVW..       ",
    ".W          CWWW.       ",
    ".W6         6WW6.       ",
-   "§W7         EW§7.       ",
+   ".W7         EW.7.       ",
    ".W@          W...       ",
    "KW27 @k k k kW.E.       ",
    ".VWWVWWVWWVWWV...       ",
-   "...§..§..§.......       "
+   ".................       "
   ],
   [
    "...£....................",
    ".VHWdWWVWWVWHVW.........",
    ".W          +WWW........",
-   "(W           WW.........",
+   ".W           WW.........",
    ".H          1H..........",
-   "(W           W)E........",
+   ".W           W.E........",
    "KW           W.h........",
    ".VWHVWHVWHVWWV.E........",
-   "..=.==.==.=............."
+   "........................"
   ],
   [
    ".....J..................",
@@ -159,8 +159,6 @@
  "key": {
   " ": "minecraft:air",
   "$": "minecraft:gold_block",
-  "(": "{trapdoor}[facing=west,half=top,open=true]",
-  ")": "{trapdoor}[facing=east,half=top,open=true]",
   "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
   "+": "minecraft:potted_poppy",
   "-": "{carpet}",
@@ -169,7 +167,6 @@
   "6": "minecraft:pumpkin",
   "7": "minecraft:melon",
   ":": "{roof_slab}[type=top]",
-  "=": "{trapdoor}[facing=south,half=top,open=true]",
   "@": "minecraft:potted_oak_sapling",
   "C": "minecraft:chest[facing=south]",
   "D": "{door}[facing=north,half=lower,hinge=left]",
@@ -195,7 +192,6 @@
   "}": "{fine_roof_stairs}[facing=west,half=bottom,shape=straight]",
   "~": "minecraft:water",
   "£": "minecities:house_plaque[facing=north]",
-  "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:carved_pumpkin[facing=north]",
   "δ": "{fine_roof_stairs}[facing=south,half=bottom,shape=straight]",
   "ε": "{fine_roof_stairs}[facing=north,half=bottom,shape=straight]",

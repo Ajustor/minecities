@@ -17,22 +17,22 @@
    ".VWWDWWVWWVWWV...0X,ζ",
    ".W          CW.Z.ε.εζ",
    ".W2         AW......ζ",
-   "§WZ         2W§....αζ",
+   ".WZ         2W.....αζ",
    ".WZ          W......ζ",
    "KWEZ @q q q qW.θθ.η.ζ",
    ".VWWVWWVWWVWWV.θθX0.ζ",
-   "...§..§..§..........."
+   "....................."
   ],
   [
    "...£.................",
    ".VHWdWWVWWVWHV....η..",
    ".W          +W.η.η...",
-   "(W           W)......",
+   ".W           W.......",
    ".H           H..0..α.",
-   "(W           W)......",
+   ".W           W.......",
    "KW1          W.......",
    ".VWHVWHVWHVWWV.θ..0..",
-   "..=.==.==.=.........."
+   "....................."
   ],
   [
    ".....J...............",
@@ -148,8 +148,6 @@
  "key": {
   " ": "minecraft:air",
   "$": "minecraft:gold_block",
-  "(": "{trapdoor}[facing=west,half=top,open=true]",
-  ")": "{trapdoor}[facing=east,half=top,open=true]",
   "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
   "+": "minecraft:potted_poppy",
   ",": "minecraft:chiseled_stone_bricks",
@@ -157,7 +155,6 @@
   "1": "minecraft:candle[candles=3,lit=true]",
   "2": "minecraft:decorated_pot",
   ":": "{roof_slab}[type=top]",
-  "=": "{trapdoor}[facing=south,half=top,open=true]",
   "@": "minecraft:potted_oak_sapling",
   "A": "minecraft:crafting_table",
   "C": "minecraft:chest[facing=south]",
@@ -182,7 +179,6 @@
   "|": "{frame}[axis=x]",
   "}": "{fine_roof_stairs}[facing=west,half=bottom,shape=straight]",
   "£": "minecities:house_plaque[facing=north]",
-  "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:spruce_log[axis=y]",
   "β": "minecraft:spruce_log[axis=x]",
   "γ": "minecraft:spruce_stairs[facing=east,half=top,shape=straight]",

@@ -17,22 +17,22 @@
    ".VWWDWWVWWVWWV...P",
    ".W          CW..PI",
    ".Wn         EW.βββ",
-   "§W3         nW§β~β",
+   ".W3         nW.β~β",
    ".WI          W.βββ",
    "KW2I 2% % % %W.ααP",
    ".VWWVWWVWWVWWV.ZZ.",
-   "...§..§..§.....ZZ."
+   "...............ZZ."
   ],
   [
    "...£..............",
    ".VHWdWWVWWVWHV...P",
    ".W          +W....",
-   "(W          1W)...",
+   ".W          1W....",
    ".H           H...γ",
-   "(W           W)..γ",
+   ".W           W...γ",
    "KW           W.α.P",
    ".VWHVWHVWHVWWV.KK.",
-   "..=.==.==.=....KK."
+   "...............KK."
   ],
   [
    ".....J............",
@@ -171,15 +171,12 @@
   " ": "minecraft:air",
   "$": "minecraft:gold_block",
   "%": "minecraft:blast_furnace[facing=north]",
-  "(": "{trapdoor}[facing=west,half=top,open=true]",
-  ")": "{trapdoor}[facing=east,half=top,open=true]",
   "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
   "+": "minecraft:potted_poppy",
   "1": "minecraft:candle[candles=3,lit=true]",
   "2": "minecraft:decorated_pot",
   "3": "minecraft:cauldron",
   ":": "{roof_slab}[type=top]",
-  "=": "{trapdoor}[facing=south,half=top,open=true]",
   ">": "{roof_stairs}[facing=west,half=bottom,shape=straight]",
   "C": "minecraft:chest[facing=south]",
   "D": "{door}[facing=north,half=lower,hinge=left]",
@@ -206,7 +203,6 @@
   "}": "{fine_roof_stairs}[facing=west,half=bottom,shape=straight]",
   "~": "minecraft:water",
   "£": "minecities:house_plaque[facing=north]",
-  "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:coal_block",
   "β": "minecraft:smooth_stone",
   "γ": "minecraft:iron_chain[axis=y]"

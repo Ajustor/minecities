@@ -17,22 +17,22 @@
    ".VWWDWWVWWVWWV.EEEgEEE",
    ".W          CW.Eζθ ζθE",
    ".W@         @W.Eβγ ηβE",
-   "§W@         2W§Eθδ θδE",
+   ".W@         2W.Eθδ θδE",
    ".W2          W.Eγε γεE",
    "KWE6 @w w w wW.Eβζ δβE",
    ".VWWVWWVWWVWWV.Eιι ιιE",
-   "...§..§..§.....EEEEEEE"
+   "...............EEEEEEE"
   ],
   [
    "...£..................",
    ".VHWdWWVWWVWHV.].....]",
    ".W          +W........",
-   "(W           W).λ...λ.",
+   ".W           W..λ...λ.",
    ".H           H........",
-   "(W           W).......",
+   ".W           W........",
    "KW1          W..β...β.",
    ".VWHVWHVWHVWWV..κκ.κκ.",
-   "..=.==.==.=....].....]"
+   "...............].....]"
   ],
   [
    ".....J................",
@@ -148,15 +148,12 @@
  "key": {
   " ": "minecraft:air",
   "$": "minecraft:gold_block",
-  "(": "{trapdoor}[facing=west,half=top,open=true]",
-  ")": "{trapdoor}[facing=east,half=top,open=true]",
   "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
   "+": "minecraft:potted_poppy",
   "1": "minecraft:candle[candles=3,lit=true]",
   "2": "minecraft:decorated_pot",
   "6": "minecraft:pumpkin",
   ":": "{roof_slab}[type=top]",
-  "=": "{trapdoor}[facing=south,half=top,open=true]",
   "@": "minecraft:potted_oak_sapling",
   "C": "minecraft:chest[facing=south]",
   "D": "{door}[facing=north,half=lower,hinge=left]",
@@ -181,7 +178,6 @@
   "|": "{frame}[axis=x]",
   "}": "{fine_roof_stairs}[facing=west,half=bottom,shape=straight]",
   "£": "minecities:house_plaque[facing=north]",
-  "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:grass_block",
   "β": "minecraft:honeycomb_block",
   "γ": "minecraft:dandelion",

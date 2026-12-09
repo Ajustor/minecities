@@ -17,22 +17,22 @@
    ".VWWDWWVWWVWWV.α αE",
    ".W          CW.α*α.",
    ".W2         2W.αααE",
-   "§W3         AW§....",
+   ".W3         AW.....",
    ".WE          W.....",
    "KW@E 2v v v vW.....",
    ".VWWVWWVWWVWWV.....",
-   "...§..§..§........."
+   "..................."
   ],
   [
    "...£...............",
    ".VHWdHHVHHVHHV.βαβλ",
    ".W          +W.ααα.",
-   "(W           W)βαβμ",
+   ".W           W.βαβμ",
    ".H           H.....",
-   "(W1          W)....",
+   ".W1          W.....",
    "KW 1         W.....",
    ".VWHVWHVWHVWWV.....",
-   "..=.==.==.=........"
+   "..................."
   ],
   [
    ".....J.............",
@@ -159,15 +159,12 @@
  "key": {
   " ": "minecraft:air",
   "$": "minecraft:gold_block",
-  "(": "{trapdoor}[facing=west,half=top,open=true]",
-  ")": "{trapdoor}[facing=east,half=top,open=true]",
   "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
   "+": "minecraft:potted_poppy",
   "1": "minecraft:candle[candles=3,lit=true]",
   "2": "minecraft:decorated_pot",
   "3": "minecraft:cauldron",
   ":": "{roof_slab}[type=top]",
-  "=": "{trapdoor}[facing=south,half=top,open=true]",
   "@": "minecraft:potted_oak_sapling",
   "A": "minecraft:crafting_table",
   "C": "minecraft:chest[facing=south]",
@@ -191,7 +188,6 @@
   "|": "{frame}[axis=x]",
   "}": "{fine_roof_stairs}[facing=west,half=bottom,shape=straight]",
   "£": "minecities:house_plaque[facing=north]",
-  "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:bricks",
   "β": "minecraft:brick_slab[type=bottom]",
   "γ": "minecraft:brick_stairs[facing=north,half=bottom,shape=straight]",

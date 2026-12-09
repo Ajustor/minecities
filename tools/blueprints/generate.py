@@ -466,8 +466,8 @@ def levelled(level, w, d, door_x=3, beds=(), extras=None):
 
 def decorate(level, layers, w, d, house):
     """
-    Habille un bâtiment de w x d (brief v1.2) : un débord de toit tout autour, des volets ouverts aux
-    fenêtres, une cheminée contre le mur ouest (et son feu de camp allumé), un pot de fleurs sur le
+    Habille un bâtiment de w x d (brief v1.2) : un débord de toit tout autour (plus de volets ni
+    d'appuis en trappes devant les fenêtres depuis la v1.29), une cheminée contre le mur ouest (et son feu de camp allumé), un pot de fleurs sur le
     coffre ; dans les maisons, un tapis de l'entrée au fond et, dès le niveau 3, une bibliothèque.
     Le bâtiment gagne une colonne de chaque côté et une rangée au fond (x + 1 dans le résultat).
     """
@@ -516,20 +516,6 @@ def decorate(level, layers, w, d, house):
             for x in range(width):
                 if out[y][d - 1][x] in ROOF_STAIRS or out[y][d - 1][x] in "RY":
                     out[y][d][x] = out[y][d - 1][x]
-    # Des volets de part et d'autre des fenêtres des côtés et du fond.
-    middle = d // 2
-    for dz in (-1, 1):
-        out[2][middle + dz][0] = "("
-        out[2][middle + dz][width - 1] = ")"
-    for wx in range(2, w - 2, 3):
-        for dx in (-1, 1):
-            if out[2][d][wx + 1 + dx] == ".":
-                out[2][d][wx + 1 + dx] = "="
-    # Des appuis sous les fenêtres des côtés et du fond (dès le niveau 2, les fenêtres vitrées).
-    if level >= 2:
-        out[1][middle][0] = out[1][middle][width - 1] = "§"
-        for wx in range(2, w - 2, 3):
-            out[1][d][wx + 1] = "§"
     # La cheminée, contre le mur ouest, jusqu'au-dessus du toit, et son feu.
     chimney = {1: "O", 2: "O", 3: "K", 4: "K"}[level]
     for y in range(len(out)):

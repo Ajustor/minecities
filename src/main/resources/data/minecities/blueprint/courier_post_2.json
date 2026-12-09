@@ -17,22 +17,22 @@
    "EPWWDWWPWP...",
    ".Wt     CW..E",
    ".WC      W..E",
-   "§W2      W§.E",
+   ".W2      W..E",
    ".WE      W..E",
    "OW    ¤ ¤W..E",
    ".PWWPWWPWP...",
-   "...§..§......"
+   "............."
   ],
   [
    "...£.........",
    "αPGWdWWPGP...",
    ".W      +W..E",
-   "(W       W)..",
+   ".W       W...",
    ".G       G...",
-   "(W1      W)..",
+   ".W1      W...",
    "OW       W..E",
    ".PWGPWGPWP...",
-   "..=.==.=....."
+   "............."
   ],
   [
    ".....J.......",
@@ -158,15 +158,12 @@
  ],
  "key": {
   " ": "minecraft:air",
-  "(": "{trapdoor}[facing=west,half=top,open=true]",
-  ")": "{trapdoor}[facing=east,half=top,open=true]",
   "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
   "+": "minecraft:potted_poppy",
   "1": "minecraft:candle[candles=3,lit=true]",
   "2": "minecraft:decorated_pot",
   ":": "{roof_slab}[type=top]",
   "<": "{roof_stairs}[facing=east,half=bottom,shape=straight]",
-  "=": "{trapdoor}[facing=south,half=top,open=true]",
   ">": "{roof_stairs}[facing=west,half=bottom,shape=straight]",
   "C": "minecraft:chest[facing=south]",
   "D": "{door}[facing=north,half=lower,hinge=left]",
@@ -185,7 +182,6 @@
   "|": "{frame}[axis=x]",
   "£": "minecities:house_plaque[facing=north]",
   "¤": "minecities:courier_station[facing=north]",
-  "§": "{trapdoor}[facing=north,half=top,open=false]",
   "α": "minecraft:barrel[facing=north]",
   "β": "minecraft:blue_banner[rotation=8]",
   "δ": "{trapdoor}[facing=north,half=bottom,open=false]",

@@ -27,12 +27,12 @@
    "...£.........",
    ".PPPdPPP.....",
    ".P    +P...E.",
-   "(P     P)δ...",
+   ".P     P.δ...",
    ".E     E.δ...",
-   "(P     P)δ...",
+   ".P     P.δ...",
    "OP     P...E.",
    ".PPEPPPP.....",
-   "..=.=........"
+   "............."
   ],
   [
    ".....J.......",
@@ -71,11 +71,8 @@
  "key": {
   " ": "minecraft:air",
   "!": "minecities:carpenter_bench[facing=north]",
-  "(": "{trapdoor}[facing=west,half=top,open=true]",
-  ")": "{trapdoor}[facing=east,half=top,open=true]",
   "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
   "+": "minecraft:potted_poppy",
-  "=": "{trapdoor}[facing=south,half=top,open=true]",
   "C": "minecraft:chest[facing=south]",
   "D": "{door}[facing=north,half=lower,hinge=left]",
   "E": "{fence}",

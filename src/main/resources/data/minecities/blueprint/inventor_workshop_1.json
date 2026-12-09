@@ -27,12 +27,12 @@
    "...£.......",
    ".PPPdPPP.PP",
    ".P    +P.PP",
-   "(P     P)..",
+   ".P     P...",
    ".E     E...",
-   "(P     P)..",
+   ".P     P...",
    "OP     P...",
    ".PPEPPPP...",
-   "..=.=......"
+   "..........."
   ],
   [
    ".....J.....",
@@ -114,11 +114,8 @@
  ],
  "key": {
   " ": "minecraft:air",
-  "(": "{trapdoor}[facing=west,half=top,open=true]",
-  ")": "{trapdoor}[facing=east,half=top,open=true]",
   "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
   "+": "minecraft:potted_poppy",
-  "=": "{trapdoor}[facing=south,half=top,open=true]",
   "A": "minecraft:crafting_table",
   "C": "minecraft:chest[facing=south]",
   "D": "{door}[facing=north,half=lower,hinge=left]",
