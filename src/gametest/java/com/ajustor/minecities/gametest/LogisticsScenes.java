@@ -129,18 +129,6 @@ public class LogisticsScenes implements Scene {
 				server -> "briques à l'entrepôt " + warehouse(server, Items.BRICKS) + ", à la taillerie "
 						+ masonry(server, Items.BRICKS) + ", argile à la taillerie " + masonry(server, Items.CLAY_BALL)
 						+ ".");
-	}
-
-	private static Town town(MinecraftServer server) {
-		return Towns.get(server).byHall(server.overworld().dimension(), HALL).orElseThrow();
-	}
-
-	private static int count(MinecraftServer server, java.util.List<BlockPos> containers, Item item) {
-		int total = 0;
-		for (BlockPos pos : containers) {
-			if (server.overworld().getBlockEntity(pos) instanceof Container c) {
-				total += Stock.count(c, s -> s.is(item));
-			}
 
 		// Le livreur garnit d'argile les tailleries, prise à l'entrepôt : on le voit la porter (les maçons
 		// vont aussi en chercher eux-mêmes, et la seconde taillerie a peut-être trouvé son maçon).
@@ -189,6 +177,18 @@ public class LogisticsScenes implements Scene {
 						+ warehouse(server, Items.COBBLESTONE) + " ; pain à l'entrepôt " + warehouse(server, Items.BREAD)
 						+ " ; émeraudes à l'entrepôt " + warehouse(server, Items.EMERALD) + ", au grenier "
 						+ granary(server, Items.EMERALD) + " (avant : " + emeralds[0] + ").");
+	}
+
+	private static Town town(MinecraftServer server) {
+		return Towns.get(server).byHall(server.overworld().dimension(), HALL).orElseThrow();
+	}
+
+	private static int count(MinecraftServer server, java.util.List<BlockPos> containers, Item item) {
+		int total = 0;
+		for (BlockPos pos : containers) {
+			if (server.overworld().getBlockEntity(pos) instanceof Container c) {
+				total += Stock.count(c, s -> s.is(item));
+			}
 		}
 		return total;
 	}
@@ -199,6 +199,15 @@ public class LogisticsScenes implements Scene {
 
 	private static int granary(MinecraftServer server, Item item) {
 		return count(server, java.util.List.of(HALL), item);
+	}
+
+	/** Un livreur de la ville a-t-il cette marchandise en main ou dans ses poches ? */
+	private static boolean courierCarries(MinecraftServer server, Item item) {
+		Town town = town(server);
+		return server.overworld().getEntitiesOfClass(com.ajustor.minecities.citizen.CitizenEntity.class,
+				new net.minecraft.world.phys.AABB(HALL).inflate(48), c -> town.residents().containsKey(c.getUUID())
+						&& town.residents().get(c.getUUID()).job().filter(j -> j.job() == Job.COURIER).isPresent())
+				.stream().anyMatch(c -> c.getMainHandItem().is(item) || c.inventory().stream().anyMatch(s -> s.is(item)));
 	}
 
 	private static int masonry(MinecraftServer server, Item item) {
@@ -217,15 +226,6 @@ public class LogisticsScenes implements Scene {
 				level.setBlockAndUpdate(new BlockPos(x, Y - 1, z), Blocks.GRASS_BLOCK.defaultBlockState());
 				for (int y = Y; y < Y + 14; y++) {
 					if (!level.getBlockState(new BlockPos(x, y, z)).isAir()) {
-	/** Un livreur de la ville a-t-il cette marchandise en main ou dans ses poches ? */
-	private static boolean courierCarries(MinecraftServer server, Item item) {
-		Town town = town(server);
-		return server.overworld().getEntitiesOfClass(com.ajustor.minecities.citizen.CitizenEntity.class,
-				new net.minecraft.world.phys.AABB(HALL).inflate(48), c -> town.residents().containsKey(c.getUUID())
-						&& town.residents().get(c.getUUID()).job().filter(j -> j.job() == Job.COURIER).isPresent())
-				.stream().anyMatch(c -> c.getMainHandItem().is(item) || c.inventory().stream().anyMatch(s -> s.is(item)));
-	}
-
 						level.setBlockAndUpdate(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState());
 					}
 				}
@@ -234,6 +234,7 @@ public class LogisticsScenes implements Scene {
 		RaidScenes.paste(level, "warehouse_1", WAREHOUSE);
 		RaidScenes.paste(level, "carpentry_1", CARPENTRY);
 		RaidScenes.paste(level, "masonry_1", MASONRY);
+		RaidScenes.paste(level, "masonry_1", MASONRY_2);
 		RaidScenes.paste(level, "builder_hut_1", COURIER_HUT);
 		RaidScenes.paste(level, "house_2", HOUSE);
 		// La hutte du livreur : une table de cartographie à la place de la table d'artisan.
@@ -246,7 +247,6 @@ public class LogisticsScenes implements Scene {
 		if (level.getBlockEntity(HALL) instanceof TownHallBlockEntity hall) {
 			hall.setItem(0, new ItemStack(Items.COOKED_BEEF, 32));
 			hall.setItem(1, new ItemStack(Items.BREAD, 32));
-		RaidScenes.paste(level, "masonry_1", MASONRY_2);
 		}
 		command(server, "gamemode spectator @p");
 	}

@@ -1008,6 +1008,7 @@
   "screen.minecities.plan.blank": "Aucun bâtiment choisi : choisissez-en un ci-dessous.",
   "screen.minecities.plan.current": "Choisi : %s (%s)",
   "screen.minecities.plan.choose": "Choisir",
+  "screen.minecities.plan.level": "Niveau : %s",
   "screen.minecities.plan.rotate": "Tourner",
   "screen.minecities.plan.confirm": "Valider",
   "screen.minecities.plan.cancel": "Abandonner",

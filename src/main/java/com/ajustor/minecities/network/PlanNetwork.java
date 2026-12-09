@@ -235,7 +235,7 @@ public final class PlanNetwork {
 		String blueprint = plan.isEmpty() ? "" : PlanItem.blueprint(plan).map(Identifier::toString).orElse("");
 		String style = (plan.isEmpty() ? BuildStyle.PLAINS : PlanItem.style(plan)).serializedName();
 		return Optional.of(new PlanSnapshot(town.get().name(), town.get().canManage(player.getUUID()), blueprint, style,
-				Proposals.of(player.getUUID()).isPresent(), TownNetwork.plans(level, town.get())));
+				Proposals.of(player.getUUID()).isPresent(), TownNetwork.plans(level, town.get(), true)));
 	}
 
 	/** Ouvre l'interface du plan ; hors des villes, dit pourquoi. */

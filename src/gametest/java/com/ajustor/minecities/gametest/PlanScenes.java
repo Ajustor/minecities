@@ -274,6 +274,27 @@ public class PlanScenes implements Scene {
 		});
 		stage.waitTicks(3);
 		stage.shot("plans_5_screen");
+
+		// Le niveau se choisit : la maison de niveau 2 d'emblée ; celle de niveau 3 attend la ville.
+		Identifier house2 = Identifier.fromNamespaceAndPath("minecities", "house_2");
+		check(stage.compute(server -> {
+			ServerPlayer player = player(server);
+			if (shown.plans().stream().noneMatch(p -> p.id().equals(house2.toString()))) {
+				return "le plan ne propose pas les niveaux supérieurs : " + shown.plans().size() + " schémas";
+			}
+			PlanNetwork.act(player, "select:plains:" + house2);
+			if (!PlanItem.blueprint(player.getMainHandItem()).filter(house2::equals).isPresent()) {
+				return "la maison de niveau 2 n'a pas été choisie : " + PlanItem.blueprint(player.getMainHandItem());
+			}
+			PlanNetwork.act(player, "select:plains:minecities:house_3");
+			return PlanItem.blueprint(player.getMainHandItem()).filter(house2::equals).isPresent() ? null
+					: "la maison de niveau 3 a été choisie avant la ville";
+		}));
+		PlanNetwork.PlanSnapshot leveled = stage.compute(server -> PlanNetwork.snapshot(server.overworld(),
+				player(server)).orElseThrow());
+		stage.client(mc -> mc.gui.setScreen(new PlanScreen(leveled)));
+		stage.waitTicks(3);
+		stage.shot("plans_6_level");
 		stage.client(mc -> {
 			mc.gui.setScreen(null);
 			hideGui(mc, true);
