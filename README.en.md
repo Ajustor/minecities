@@ -249,6 +249,23 @@ wheat for three dough, each baked into a loaf by the baker), andesite alloy (sol
 iron and copper sheets, and gravel then flint for the archers. The workshop's machines must be
 supplied. Without Create, neither the job nor the workshop exists.
 
+## fmab (Alchemy of Amestris)
+
+With [fmab](https://github.com/Ajustor/fmab-mod) (optional), the town gets two more jobs from Town tier,
+each in a four-level workshop:
+
+- the **alchemist**, at the alchemist table. Their main work: transmuting the stores' surplus into
+  what building sites ask for. They follow fmab's equivalent-exchange tables, the mod's own and those
+  added by datapacks. They never leave a matter family: stone does not become iron. Each transmutation
+  loses a little (five for four). They always keep 64 of each matter, and never touch gold, emeralds,
+  or anything a site needs. Otherwise they make alchemical chalk, ink, thread and paint, alchemy
+  treatises and cloth gloves. Their workshop's yard has a circle drawn on the ground, and Amestrian
+  bricks from level 2;
+- the **automail mechanic**, at the automail bench. They fit automail arms and legs (iron, Rush Valley
+  copper, Briggs) and wheelchairs, which the merchant sells like jewellery.
+
+The table and the bench must be supplied. Without fmab, neither the jobs nor the workshops exist.
+
 ## Commands (`/minecities` or `/town`)
 
 `info`, `list`, `citizens`, `rename <name>`, `mayor <player>`, `deputy add|remove <player>`,

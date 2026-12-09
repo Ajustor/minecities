@@ -38,6 +38,7 @@ public class MineCities implements ModInitializer {
 		McItems.register();
 		TownService.register();
 		Blueprints.register();
+		com.ajustor.minecities.compat.FmabCompat.register();
 		Raids.register();
 		com.ajustor.minecities.citizen.Prey.register();
 		Festivals.register();

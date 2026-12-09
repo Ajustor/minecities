@@ -237,6 +237,10 @@ public class CitizenEntity extends PathfinderMob {
 				net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN, net.minecraft.core.particles.ParticleTypes.ENCHANT));
 		goalSelector.addGoal(4, new CraftGoal(this, Job.ENGINEER, Engineering::recipes, 40, Action.BUILD,
 				net.minecraft.sounds.SoundEvents.GRINDSTONE_USE, net.minecraft.core.particles.ParticleTypes.CRIT));
+		goalSelector.addGoal(4, new CraftGoal(this, Job.ALCHEMIST, this::alchemy, 40, Action.BUILD,
+				net.minecraft.sounds.SoundEvents.ENCHANTMENT_TABLE_USE, net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK));
+		goalSelector.addGoal(4, new CraftGoal(this, Job.AUTOMAIL_MECHANIC, Alchemy::automail, 60, Action.BUILD,
+				net.minecraft.sounds.SoundEvents.ANVIL_USE, net.minecraft.core.particles.ParticleTypes.CRIT));
 		goalSelector.addGoal(4, new TavernerGoal(this));
 		goalSelector.addGoal(4, new LumberjackGoal(this));
 		goalSelector.addGoal(4, new BreederGoal(this));
@@ -773,6 +777,19 @@ public class CitizenEntity extends PathfinderMob {
 			town().ifPresent(t -> missingMaterials(serverLevel, t).forEach(m -> Crafts.furniture(m).ifPresent(crafts::add)));
 		}
 		crafts.addAll(Crafts.CARPENTER);
+		return crafts;
+	}
+
+	/**
+	 * Ce que fait l'alchimiste (avec fmab) : d'abord transmuter le surplus des réserves en ce qui manque
+	 * aux chantiers, puis ses ouvrages courants.
+	 */
+	private java.util.List<CraftGoal.Craft> alchemy() {
+		java.util.List<CraftGoal.Craft> crafts = new java.util.ArrayList<>();
+		if (level() instanceof ServerLevel serverLevel) {
+			town().ifPresent(t -> crafts.addAll(Alchemy.transmutations(serverLevel, t, missingMaterials(serverLevel, t))));
+		}
+		crafts.addAll(Alchemy.alchemist());
 		return crafts;
 	}
 

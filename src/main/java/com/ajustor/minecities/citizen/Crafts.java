@@ -31,6 +31,8 @@ public final class Crafts {
 			case TANNER -> TANNER;
 			case CARPENTER -> CARPENTER;
 			case ENGINEER -> Engineering.recipes();
+			case ALCHEMIST -> Alchemy.alchemist();
+			case AUTOMAIL_MECHANIC -> Alchemy.automail();
 			default -> List.of();
 		};
 	}

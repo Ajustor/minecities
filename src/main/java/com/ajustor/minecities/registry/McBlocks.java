@@ -21,12 +21,14 @@ import java.util.function.Function;
 public final class McBlocks {
 	/**
 	 * Les métiers qui ont leur poste du mod en plus du bloc vanilla (les autres ont déjà le leur ;
-	 * l'ingénieur mécanique a la meule de Create, et n'existe pas sans elle).
+	 * l'ingénieur mécanique a la meule de Create, et n'existe pas sans elle ; l'alchimiste et le mécanicien
+	 * d'automail, la table et l'établi de fmab).
 	 */
 	private static final java.util.Set<com.ajustor.minecities.town.Job> STATION_JOBS = java.util.EnumSet.complementOf(
 			java.util.EnumSet.of(com.ajustor.minecities.town.Job.MINER, com.ajustor.minecities.town.Job.JEWELER,
 					com.ajustor.minecities.town.Job.GLASSBLOWER, com.ajustor.minecities.town.Job.TANNER,
-					com.ajustor.minecities.town.Job.CARPENTER, com.ajustor.minecities.town.Job.ENGINEER));
+					com.ajustor.minecities.town.Job.CARPENTER, com.ajustor.minecities.town.Job.ENGINEER,
+					com.ajustor.minecities.town.Job.ALCHEMIST, com.ajustor.minecities.town.Job.AUTOMAIL_MECHANIC));
 
 	/** L'hôtel de ville : le poser fonde une ville ; il abrite le grenier commun. */
 	public static final Block TOWN_HALL = register("town_hall", TownHallBlock::new,

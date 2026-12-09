@@ -330,6 +330,24 @@ pâte (deux blés pour trois pâtes, que le boulanger cuit chacune en un pain), 
 (que le marchand vend), des plaques de fer et de cuivre, du gravier puis du silex pour les archers.
 Les machines de l'atelier sont à fournir. Sans Create, ni le métier ni l'atelier n'existent.
 
+### fmab (Alchemy of Amestris)
+
+Avec [fmab](https://github.com/Ajustor/fmab-mod) (facultatif), la ville a deux métiers de plus dès le
+palier ville, chacun dans un atelier à quatre niveaux :
+
+- l'**alchimiste**, à la table d'alchimiste. Son ouvrage principal : transmuter le surplus des
+  réserves en ce que réclament les chantiers. Il suit les tables d'échange équivalent de fmab, celles du
+  mod comme celles des datapacks. Il ne sort jamais d'une famille de matière : une pierre ne devient pas
+  du fer. Chaque transmutation perd un peu (cinq pour quatre), il garde toujours 64 de chaque matière,
+  ne touche ni à l'or ni aux émeraudes, ni à ce dont un chantier a besoin. Le reste du temps, il fait la
+  craie, l'encre, le fil et la peinture alchimiques, des traités d'alchimie et des gants de toile. La
+  cour de son atelier a un cercle tracé au sol, et des briques d'Amestris dès le niveau 2 ;
+- le **mécanicien d'automail**, à l'établi d'automail. Il monte des bras et des jambes d'automail (en
+  fer, version Rush Valley en cuivre, version Briggs) et des fauteuils roulants, que le marchand vend
+  comme des bijoux.
+
+La table et l'établi sont à fournir. Sans fmab, ni les métiers ni les ateliers n'existent.
+
 ### Recettes
 
 - **Hôtel de ville** : un coffre et un livre, sans forme.

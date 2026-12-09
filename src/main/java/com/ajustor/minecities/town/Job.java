@@ -2,6 +2,7 @@ package com.ajustor.minecities.town;
 
 import com.ajustor.minecities.compat.BlockCompat;
 import com.ajustor.minecities.compat.CreateCompat;
+import com.ajustor.minecities.compat.FmabCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BlockTags;
@@ -85,7 +86,15 @@ public enum Job {
 	 * L'ingénieur mécanique, à la meule de Create : il moud, pétrit, presse et mélange avec les machines
 	 * de son atelier. N'existe qu'avec Create (voir {@link CreateCompat}).
 	 */
-	ENGINEER("engineer", (level, pos, state) -> CreateCompat.is(state, "millstone"), null);
+	ENGINEER("engineer", (level, pos, state) -> CreateCompat.is(state, "millstone"), null),
+	/**
+	 * L'alchimiste, à la table d'alchimiste de fmab : il fait la craie, l'encre et le fil de l'alchimie,
+	 * et transmute le surplus des réserves en ce qui manque aux chantiers. N'existe qu'avec fmab (voir
+	 * {@link FmabCompat}).
+	 */
+	ALCHEMIST("alchemist", (level, pos, state) -> FmabCompat.is(state, "alchemist_table"), null),
+	/** Le mécanicien d'automail, à l'établi d'automail de fmab : bras, jambes et fauteuils. Avec fmab. */
+	AUTOMAIL_MECHANIC("automail_mechanic", (level, pos, state) -> FmabCompat.is(state, "automail_bench"), null);
 
 	/** Ce bloc est-il ce poste de travail du mod ? (par son nom : les registres du mod ne sont pas chargés partout.) */
 	private static boolean is(BlockState state, String name) {
@@ -98,14 +107,30 @@ public enum Job {
 	 */
 	public TownTier minTier() {
 		return switch (this) {
-			case MERCHANT, SMITH, JEWELER, LIBRARIAN, ENGINEER -> TownTier.TOWN;
+			case MERCHANT, SMITH, JEWELER, LIBRARIAN, ENGINEER, ALCHEMIST, AUTOMAIL_MECHANIC -> TownTier.TOWN;
 			default -> TownTier.VILLAGE;
 		};
 	}
 
-	/** Ce métier existe-t-il dans ce jeu ? L'ingénieur mécanique demande Create. */
+	/**
+	 * Ce métier existe-t-il dans ce jeu ? L'ingénieur mécanique demande Create ; l'alchimiste et le
+	 * mécanicien d'automail, fmab.
+	 */
 	public boolean available() {
-		return this != ENGINEER || CreateCompat.loaded();
+		return switch (this) {
+			case ENGINEER -> CreateCompat.loaded();
+			case ALCHEMIST, AUTOMAIL_MECHANIC -> FmabCompat.loaded();
+			default -> true;
+		};
+	}
+
+	/** Le mod d'un autre que ce métier demande ; vide pour les métiers du jeu. */
+	public Optional<String> requires() {
+		return switch (this) {
+			case ENGINEER -> Optional.of(CreateCompat.MOD_ID);
+			case ALCHEMIST, AUTOMAIL_MECHANIC -> Optional.of(FmabCompat.MOD_ID);
+			default -> Optional.empty();
+		};
 	}
 
 	/** Ce métier est-il ouvert à ce palier ? */

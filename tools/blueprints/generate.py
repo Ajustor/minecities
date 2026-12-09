@@ -60,6 +60,10 @@ KEY = {
     "a": "minecraft:fletching_table",
     # La meule de Create : le poste de l'ingénieur mécanique (atelier présent seulement avec Create).
     "Ж": "create:millstone",
+    # La table d'alchimiste et l'établi d'automail de fmab : les postes de l'alchimiste et du mécanicien
+    # d'automail (ateliers présents seulement avec fmab).
+    "Ѧ": "fmab:alchemist_table[facing=north]",
+    "Ѫ": "fmab:automail_bench[facing=north]",
     "i": "minecraft:smithing_table",
     "n": "minecraft:anvil[facing=east]",
     "e": "minecraft:brewing_stand",
@@ -590,6 +594,8 @@ FURNITURE = {
     "courier_post": ["C", "2", "T", "@", "C", "2", "T", "@"],
     "archery": ["I", "2", "T", "A", "I", "@", "2", "T"],
     "engineering": ["n", "2", "T", "@", "A", "2", "n", "@"],
+    "alchemy": ["#", "2", "T", "@", "u", "2", "#", "@"],
+    "automail": ["n", "2", "T", "@", "A", "2", "n", "@"],
     "warehouse": ["2", "T", "2", "@", "2", "T", "2", "@"],
 }
 # Combien de meubles à chaque niveau.
@@ -671,7 +677,7 @@ SIGNATURES = Path(__file__).resolve().parent / "signatures"
 ONLY = None
 PREVIEW = None
 # Ce qu'une signature ne doit ni ôter ni déplacer dans la pièce : plaque, coffres, lits, postes.
-VITAL = set("LCbB?skl hrcmaineu4¤¥pojqvzwxN!&%Ж".replace(" ", ""))
+VITAL = set("LCbB?skl hrcmaineu4¤¥pojqvzwxN!&%ЖѦѪ".replace(" ", ""))
 
 
 def signature(name):
@@ -790,6 +796,9 @@ def main():
     series(prints, "archery", lambda level: workshop_level(level, "¥"))
     # L'atelier de l'ingénieur mécanique : seulement avec Create (« requires »), dès la ville.
     series(prints, "engineering", lambda level: workshop_level(level, "Ж"), min_tier="town", requires="create")
+    # L'atelier d'alchimie et celui d'automail : seulement avec fmab, dès la ville.
+    series(prints, "alchemy", lambda level: workshop_level(level, "Ѧ"), min_tier="town", requires="fmab")
+    series(prints, "automail", lambda level: workshop_level(level, "Ѫ"), min_tier="town", requires="fmab")
     series(prints, "warehouse", warehouse_level)
     # La bibliothèque (dès la ville) : des bibliothèques ciselées, et des rayonnages le long des murs.
     series(prints, "library", lambda level: workshop_level(level, "x", more={(1, 1, 2): "#", (1, 1, 3): "#",
