@@ -44,6 +44,8 @@ class CourierGoal extends WorkGoal {
 
 	private Haul haul;
 	private boolean loaded;
+	/** Cette fois, garnir avant de vider (à tour de rôle). */
+	private boolean stockFirst;
 	private int plan;
 
 	CourierGoal(CitizenEntity citizen) {
@@ -154,14 +156,28 @@ class CourierGoal extends WorkGoal {
 	}
 
 	/**
-	 * La prochaine course : d'abord vider un atelier de ce qu'il a produit (vers la réserve qui lui
-	 * revient), sinon garnir un atelier de ce que son métier consomme (pris dans les réserves), sinon
-	 * ranger les réserves (le grenier pour la nourriture et les émeraudes, l'entrepôt pour le reste).
+	 * La prochaine course : vider un atelier de ce qu'il a produit (vers la réserve qui lui revient) ou
+	 * garnir un atelier de ce que son métier consomme (pris dans les réserves), l'un puis l'autre à tour
+	 * de rôle : dans une ville qui produit beaucoup, il y a toujours à vider, et les ateliers ne seraient
+	 * jamais garnis. Sinon, ranger les réserves (le grenier pour la nourriture et les émeraudes,
+	 * l'entrepôt pour le reste).
 	 */
 	private Optional<Haul> nextHaul() {
 		com.ajustor.minecities.town.Town town = town();
 		java.util.List<com.ajustor.minecities.town.House> workshops = town.houses().stream()
 				.filter(h -> !h.warehouse() && !h.workstations().isEmpty() && !h.containers().isEmpty()).toList();
+		stockFirst = !stockFirst;
+		Optional<Haul> first = stockFirst ? stock(town, workshops) : empty(town, workshops);
+		if (first.isPresent()) {
+			return first;
+		}
+		Optional<Haul> second = stockFirst ? empty(town, workshops) : stock(town, workshops);
+		return second.isPresent() ? second : tidy(town);
+	}
+
+	/** Une course pour vider un atelier de ce qu'il a produit, vers la réserve qui lui revient. */
+	private Optional<Haul> empty(com.ajustor.minecities.town.Town town,
+			java.util.List<com.ajustor.minecities.town.House> workshops) {
 		for (com.ajustor.minecities.town.House house : workshops) {
 			java.util.Set<Job> jobs = house.workstations().stream().map(com.ajustor.minecities.town.House.Workstation::job)
 					.collect(java.util.stream.Collectors.toSet());
@@ -183,6 +199,12 @@ class CourierGoal extends WorkGoal {
 				}
 			}
 		}
+		return Optional.empty();
+	}
+
+	/** Une course pour garnir un atelier de ce que son métier consomme, pris dans les réserves. */
+	private Optional<Haul> stock(com.ajustor.minecities.town.Town town,
+			java.util.List<com.ajustor.minecities.town.House> workshops) {
 		for (com.ajustor.minecities.town.House house : workshops) {
 			java.util.List<net.minecraft.world.Container> chests = pool(house.containers());
 			for (com.ajustor.minecities.town.House.Workstation station : house.workstations()) {
@@ -205,7 +227,7 @@ class CourierGoal extends WorkGoal {
 				}
 			}
 		}
-		return tidy(town);
+		return Optional.empty();
 	}
 
 	/**
