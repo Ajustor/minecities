@@ -333,10 +333,14 @@ class FarmerGoal extends WorkGoal {
 		}
 	}
 
-	/** Récolte ce bloc : il en emporte ce qu'il donne, et sa houe s'use. */
+	/**
+	 * Récolte ce bloc : il en emporte ce qu'il donne. Comme pour un joueur, une culture qui se casse d'un
+	 * coup (blé, canne, carottes…) n'use pas la houe ; un bloc dur (citrouille, melon) l'use d'un point.
+	 */
 	private void harvest(BlockPos pos, BlockState state) {
 		ServerLevel level = level();
 		ItemStack hoe = citizen.getMainHandItem();
+		boolean wears = state.getDestroySpeed(level, pos) > 0;
 		List<ItemStack> drops = Block.getDrops(state, level, pos, null, citizen,
 				masterTool(hoe, net.minecraft.world.item.enchantment.Enchantments.FORTUNE, 2));
 		if (com.ajustor.minecities.town.Disasters.blighted(town(), level.getGameTime())) {
@@ -348,7 +352,9 @@ class FarmerGoal extends WorkGoal {
 		level.levelEvent(2001, pos, Block.getId(state));
 		level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 		drops.forEach(citizen::carry);
-		hoe.hurtAndBreak(1, citizen, EquipmentSlot.MAINHAND);
+		if (wears) {
+			hoe.hurtAndBreak(1, citizen, EquipmentSlot.MAINHAND);
+		}
 	}
 
 	/** Sème en {@code pos} : la même culture si {@code crop} est donnée, sinon ce qu'il a. */

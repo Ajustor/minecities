@@ -161,6 +161,10 @@ public class WorkScenes implements Scene {
 			}
 			return level.getBlockState(VINE).is(Blocks.CAVE_VINES) ? null : "la liane a été arrachée";
 		}));
+		// Le blé, les carottes et la canne se cassent d'un coup : ils n'usent pas la houe, comme pour un
+		// joueur ; seuls la citrouille et le melon (et un éventuel labour) l'ont entamée.
+		check(stage.compute(server -> farmer(server).map(f -> f.getMainHandItem().getDamageValue())
+				.filter(d -> d > 5).map(d -> "la houe s'use à chaque récolte : " + d + " points").orElse(null)));
 		waitOrExplain(stage, server -> granary(server, Items.SWEET_BERRIES) > 0 && granary(server, Items.GLOW_BERRIES) > 0,
 				2400, "les baies ne sont pas arrivées au grenier", server -> "baies sucrées "
 						+ granary(server, Items.SWEET_BERRIES) + ", lumineuses " + granary(server, Items.GLOW_BERRIES) + " ;");
