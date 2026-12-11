@@ -3,13 +3,13 @@
  "layers": [
   [
    "....^................",
-   ".XXXXXXXXXXXXX.QQQQQ.",
-   ".XfffffffffffX.QQQQQ.",
-   ".XfffffffffffX.QQQQQ.",
-   ".XfffffffffffX.QQQQQ.",
-   ".XfffffffffffX.QQQQQ.",
-   "KXfffffffffffX.QQQQQ.",
-   ".XXXXXXXXXXXXX.QQQQQ.",
+   ".XXXXXXXXXXXXX.QQQQQQ",
+   ".XfffffffffffX.QQQQQQ",
+   ".XfffffffffffX.QQQQQQ",
+   ".XfffffffffffX.QQQQQQ",
+   ".XfffffffffffX.QQQQQQ",
+   "KXfffffffffffX.QQQQQQ",
+   ".XXXXXXXXXXXXX.QQQQQQ",
    "....................."
   ],
   [

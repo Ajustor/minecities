@@ -14,9 +14,13 @@ import net.minecraft.world.item.ItemStack;
  * clic choisit et referme. En bas, supprimer le champ. Le serveur revérifie chaque demande.
  */
 public class FieldScreen extends Screen {
-	private static final int WIDTH = 410;
+	/** La largeur voulue ; moins si la fenêtre, à l'échelle d'interface choisie, est plus étroite. */
+	private static final int MAX_WIDTH = 410;
+	private int panelWidth = MAX_WIDTH;
 	private static final int HEIGHT = 175;
-	private static final int CELL = 56;
+	private static final int MAX_CELL = 56;
+	/** La case d'une culture : plus étroite si l'écran l'est. */
+	private int cell = MAX_CELL;
 	private static final int PAPER = 0xFFEDE3C8;
 	private static final int EDGE = 0xFF5A4A33;
 	private static final int INK = 0xFF2B2B40;
@@ -34,14 +38,16 @@ public class FieldScreen extends Screen {
 
 	@Override
 	protected void init() {
-		left = (width - WIDTH) / 2;
+		panelWidth = Math.min(MAX_WIDTH, width - 8);
+		left = (width - panelWidth) / 2;
+		cell = Math.min(MAX_CELL, (panelWidth - 20) / Field.Crop.values().length);
 		top = (height - HEIGHT) / 2;
 		Field.Crop[] crops = Field.Crop.values();
-		int x0 = left + (WIDTH - crops.length * CELL) / 2;
+		int x0 = left + (panelWidth - crops.length * cell) / 2;
 		for (int i = 0; i < crops.length; i++) {
 			Field.Crop crop = crops[i];
 			addRenderableWidget(Button.builder(Component.empty(), b -> send("crop:" + crop.serializedName()))
-					.bounds(x0 + i * CELL + 14, top + 50, 28, 28)
+					.bounds(x0 + i * cell + (cell - 28) / 2, top + 50, 28, 28)
 					.tooltip(net.minecraft.client.gui.components.Tooltip.create(
 							Component.translatable("crop.minecities." + crop.serializedName() + ".desc")))
 					.build());
@@ -49,7 +55,7 @@ public class FieldScreen extends Screen {
 		addRenderableWidget(Button.builder(Component.translatable("screen.minecities.field.delete"),
 				b -> send("delete")).bounds(left + 10, top + HEIGHT - 26, 120, 18).build());
 		addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
-				.bounds(left + WIDTH - 90, top + HEIGHT - 26, 80, 18).build());
+				.bounds(left + panelWidth - 90, top + HEIGHT - 26, 80, 18).build());
 	}
 
 	private void send(String action) {
@@ -59,30 +65,36 @@ public class FieldScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		graphics.fill(left - 3, top - 3, left + WIDTH + 3, top + HEIGHT + 3, EDGE);
-		graphics.fill(left, top, left + WIDTH, top + HEIGHT, PAPER);
+		graphics.fill(left - 3, top - 3, left + panelWidth + 3, top + HEIGHT + 3, EDGE);
+		graphics.fill(left, top, left + panelWidth, top + HEIGHT, PAPER);
 		graphics.text(font, Component.translatable("screen.minecities.field.title", field.width(), field.depth(),
 				field.town()), left + 10, top + 9, INK, false);
 		graphics.text(font, Component.translatable("screen.minecities.field.question"), left + 10, top + 26, FADED,
 				false);
 		Field.Crop[] crops = Field.Crop.values();
-		int x0 = left + (WIDTH - crops.length * CELL) / 2;
+		int x0 = left + (panelWidth - crops.length * cell) / 2;
 		for (int i = 0; i < crops.length; i++) {
 			if (crops[i].serializedName().equals(field.crop())) {
-				graphics.fill(x0 + i * CELL + 2, top + 46, x0 + i * CELL + CELL - 2, top + 96, CHOSEN);
+				graphics.fill(x0 + i * cell + 2, top + 46, x0 + i * cell + cell - 2, top + 96, CHOSEN);
 			}
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 		for (int i = 0; i < crops.length; i++) {
-			int x = x0 + i * CELL;
-			graphics.item(new ItemStack(crops[i].icon()), x + 20, top + 56);
+			int x = x0 + i * cell;
+			graphics.item(new ItemStack(crops[i].icon()), x + (cell - 16) / 2, top + 56);
 			Component name = Component.translatable("crop.minecities." + crops[i].serializedName());
+			// Un nom trop large pour sa case (un écran étroit) s'écrit un peu plus petit.
 			int w = font.width(name);
-			graphics.text(font, name, x + (CELL - w) / 2, top + 84, INK, false);
+			float shrink = Math.min(1f, (cell - 2f) / w);
+			graphics.pose().pushMatrix();
+			graphics.pose().translate(x + cell / 2f, top + 84);
+			graphics.pose().scale(shrink, shrink);
+			graphics.text(font, name, -w / 2, 0, INK, false);
+			graphics.pose().popMatrix();
 		}
 		int y = top + 104;
 		for (net.minecraft.util.FormattedCharSequence line : font.split(
-				Component.translatable("screen.minecities.field.hint"), WIDTH - 20)) {
+				Component.translatable("screen.minecities.field.hint"), panelWidth - 20)) {
 			graphics.text(font, line, left + 10, y, FADED, false);
 			y += 10;
 		}

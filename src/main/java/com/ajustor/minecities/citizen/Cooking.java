@@ -95,6 +95,11 @@ final class Cooking {
 		this.master = master;
 	}
 
+	/** Ce qui sort du fumoir ou de la cuisine : une viande cuite, un plat. */
+	static boolean cooked(Item item) {
+		return COOKED.containsValue(item) || recipes().stream().anyMatch(r -> r.dish() == item);
+	}
+
 	/** Une table ordonnée objet → nombre, à partir de paires (objet, nombre). */
 	static Map<Item, Integer> ordered(Object... pairs) {
 		Map<Item, Integer> map = new LinkedHashMap<>();

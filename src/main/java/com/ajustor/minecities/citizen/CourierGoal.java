@@ -40,7 +40,8 @@ class CourierGoal extends WorkGoal {
 	private UUID client;
 	private Item cargo;
 	/** Une course de la navette : d'où, quoi, combien, et où le porter. */
-	private record Haul(BlockPos from, java.util.function.Predicate<ItemStack> goods, int count, BlockPos to) {
+	private record Haul(BlockPos from, java.util.function.Predicate<ItemStack> goods, int count, BlockPos to,
+			boolean meal) {
 	}
 
 	private Haul haul;
@@ -54,8 +55,12 @@ class CourierGoal extends WorkGoal {
 	private final java.util.Set<UUID> unreachableLitter = new java.util.HashSet<>();
 	/** Ce que les livreurs (de toutes les villes) courent déjà ramasser : deux ne visent pas le même. */
 	private static final java.util.Set<UUID> CLAIMED = java.util.concurrent.ConcurrentHashMap.newKeySet();
-	/** Cette fois, garnir avant de vider (à tour de rôle). */
-	private boolean stockFirst;
+	/** La course qu'il regarde en premier cette fois (à tour de rôle). */
+	private int turn;
+	/** Les maisons à qui un livreur vient de porter un repas (de toutes les villes), jusqu'à quand. */
+	private static final java.util.Map<BlockPos, Long> FED = new java.util.concurrent.ConcurrentHashMap<>();
+	/** Une maison livrée ne l'est pas de nouveau avant une minute. */
+	private static final long FED_DELAY = 1200;
 	private int plan;
 
 	CourierGoal(CitizenEntity citizen) {
@@ -164,7 +169,25 @@ class CourierGoal extends WorkGoal {
 			if (!goTo(haul.from())) {
 				return;
 			}
-			container(haul.from()).ifPresent(c -> citizen.carry(Stock.take(c, haul.goods(), haul.count())));
+			container(haul.from()).ifPresent(c -> {
+				if (!haul.meal()) {
+					citizen.carry(Stock.take(c, haul.goods(), haul.count()));
+					return;
+				}
+				// Un repas varié : un peu de chaque plat d'abord, puis de quoi compléter.
+				int left = haul.count();
+				for (int i = 0; i < 6 && left > 0; i++) {
+					ItemStack taken = Stock.take(c, s -> haul.goods().test(s) && !carries(s), Math.max(1, haul.count() / 3));
+					if (taken.isEmpty()) {
+						taken = Stock.take(c, haul.goods(), left);
+					}
+					if (taken.isEmpty()) {
+						break;
+					}
+					left -= taken.getCount();
+					citizen.carry(taken);
+				}
+			});
 			loaded = true;
 			if (citizen.inventory().stream().allMatch(ItemStack::isEmpty)) {
 				haul = null;
@@ -176,6 +199,9 @@ class CourierGoal extends WorkGoal {
 		}
 		container(haul.to()).ifPresent(this::unload);
 		EntityCompat.swing(citizen, InteractionHand.MAIN_HAND);
+		if (haul.meal()) {
+			citizen.say("meal", Component.translatable("speech.minecities.meal_delivered"));
+		}
 		haul = null;
 	}
 
@@ -248,13 +274,76 @@ class CourierGoal extends WorkGoal {
 		com.ajustor.minecities.town.Town town = town();
 		java.util.List<com.ajustor.minecities.town.House> workshops = town.houses().stream()
 				.filter(h -> !h.warehouse() && !h.workstations().isEmpty() && !h.containers().isEmpty()).toList();
-		stockFirst = !stockFirst;
-		Optional<Haul> first = stockFirst ? stock(town, workshops) : empty(town, workshops);
-		if (first.isPresent()) {
-			return first;
+		// À tour de rôle : un repas à livrer, un atelier à garnir, un atelier à vider ; aucune course ne
+		// prend toute sa journée.
+		turn = (turn + 1) % 3;
+		java.util.List<java.util.function.Supplier<Optional<Haul>>> rounds = java.util.List.of(
+				() -> meals(town), () -> stock(town, workshops), () -> empty(town, workshops));
+		for (int i = 0; i < rounds.size(); i++) {
+			Optional<Haul> next = rounds.get((turn + i) % rounds.size()).get();
+			if (next.isPresent()) {
+				return next;
+			}
 		}
-		Optional<Haul> second = stockFirst ? empty(town, workshops) : stock(town, workshops);
-		return second.isPresent() ? second : tidy(town);
+		return tidy(town);
+	}
+
+	/**
+	 * Une livraison de repas : à la maison habitée dont le garde-manger est le plus vide (moins de {@link
+	 * Restaurant#HOME_LOW} à manger), des plats du restaurant le plus proche qui en a.
+	 */
+	private Optional<Haul> meals(com.ajustor.minecities.town.Town town) {
+		java.util.List<com.ajustor.minecities.town.House> restaurants = Restaurant.of(town);
+		if (restaurants.isEmpty()) {
+			return Optional.empty();
+		}
+		com.ajustor.minecities.town.House hungriest = null;
+		int least = Restaurant.HOME_LOW;
+		long now = level().getGameTime();
+		FED.values().removeIf(until -> until <= now);
+		for (com.ajustor.minecities.town.House home : town.houses()) {
+			if (!home.isHome() || home.containers().isEmpty() || FED.containsKey(home.plaque())
+					|| restaurants.stream().anyMatch(r -> r.plaque().equals(home.plaque()))
+					|| town.residents().values().stream().noneMatch(r -> r.home().filter(home.plaque()::equals).isPresent())) {
+				continue;
+			}
+			int food = Restaurant.food(level(), home.containers());
+			if (food < least) {
+				least = food;
+				hungriest = home;
+			}
+		}
+		if (hungriest == null) {
+			return Optional.empty();
+		}
+		Optional<BlockPos> to = hungriest.containers().stream().filter(p -> reachable(p) && container(p)
+				.filter(c -> com.ajustor.minecities.town.Storage.room(c, new ItemStack(net.minecraft.world.item.Items.BREAD)))
+				.isPresent()).findFirst();
+		if (to.isEmpty()) {
+			return Optional.empty();
+		}
+		BlockPos home = hungriest.plaque();
+		for (com.ajustor.minecities.town.House restaurant : restaurants.stream()
+				.sorted(Comparator.comparingDouble(r -> r.plaque().distSqr(home))).toList()) {
+			// Il laisse de quoi servir ceux qui viennent manger sur place.
+			int spare = Restaurant.stock(level(), restaurant) - Restaurant.DINE_IN;
+			if (spare <= 0) {
+				continue;
+			}
+			for (BlockPos chest : restaurant.containers()) {
+				if (reachable(chest) && container(chest).flatMap(c -> first(c, Restaurant::served)).isPresent()) {
+					FED.put(home, now + FED_DELAY);
+					return Optional.of(new Haul(chest, Restaurant::served, Math.min(Restaurant.DELIVERY, spare), to.get(),
+							true));
+				}
+			}
+		}
+		return Optional.empty();
+	}
+
+	/** Il en porte déjà de cette sorte. */
+	private boolean carries(ItemStack stack) {
+		return citizen.inventory().stream().anyMatch(c -> ItemStack.isSameItemSameComponents(c, stack));
 	}
 
 	/** Une course pour vider un atelier de ce qu'il a produit, vers la réserve qui lui revient. */
@@ -276,8 +365,16 @@ class CourierGoal extends WorkGoal {
 						continue;
 					}
 					Item item = stack.getItem();
+					int count = load();
+					if (jobs.contains(Job.COOK) && Restaurant.served(stack)) {
+						// La carte du restaurant reste ; seul le surplus de ce plat part au grenier.
+						count = Restaurant.count(level(), house, item) - Restaurant.PER_DISH;
+						if (count <= 0) {
+							continue;
+						}
+					}
 					BlockPos to = com.ajustor.minecities.town.Storage.depot(level(), town, stack);
-					return Optional.of(new Haul(chest, s -> s.is(item), load(), to));
+					return Optional.of(new Haul(chest, s -> s.is(item), count, to, false));
 				}
 			}
 		}
@@ -304,7 +401,7 @@ class CourierGoal extends WorkGoal {
 				Item item = goods.get().getItem();
 				for (BlockPos chest : house.containers()) {
 					if (container(chest).filter(c -> com.ajustor.minecities.town.Storage.room(c, goods.get())).isPresent()) {
-						return Optional.of(new Haul(source.get(), s -> s.is(item), load() / 2, chest));
+						return Optional.of(new Haul(source.get(), s -> s.is(item), load() / 2, chest, false));
 					}
 				}
 			}
@@ -328,7 +425,7 @@ class CourierGoal extends WorkGoal {
 							&& com.ajustor.minecities.town.Storage.room(granary.get(), s)));
 			if (goods.isPresent()) {
 				Item item = goods.get().getItem();
-				return Optional.of(new Haul(chest, s -> s.is(item), load(), hall));
+				return Optional.of(new Haul(chest, s -> s.is(item), load(), hall, false));
 			}
 		}
 		for (int i = 0; i < granary.get().getContainerSize(); i++) {
@@ -339,7 +436,7 @@ class CourierGoal extends WorkGoal {
 			BlockPos to = com.ajustor.minecities.town.Storage.depot(level(), town, stack);
 			if (!to.equals(hall)) {
 				Item item = stack.getItem();
-				return Optional.of(new Haul(hall, s -> s.is(item), load(), to));
+				return Optional.of(new Haul(hall, s -> s.is(item), load(), to, false));
 			}
 		}
 		return Optional.empty();

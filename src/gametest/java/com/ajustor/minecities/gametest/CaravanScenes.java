@@ -199,11 +199,30 @@ public class CaravanScenes implements Scene {
 			return caravans.launch(level, town(server, A), town(server, B), List.of(new ItemStack(Items.BREAD, BREAD)),
 					List.of(), "Marchand", caravans.path(level, town(server, A), town(server, B)), 0, 4, 2).id();
 		});
+		// L'hôtel de ville dit où elle en est, des deux côtés : vers B pour A, de A pour B ; sa position,
+		// son arrivée et sa cargaison au survol.
+		check(stage.compute(server -> {
+			ServerLevel level = server.overworld();
+			List<net.minecraft.network.chat.Component> tip = new java.util.ArrayList<>();
+			String line = key(com.ajustor.minecities.network.TownNetwork.route(level, town(server, A), town(server, B), tip));
+			List<String> keys = tip.stream().map(CaravanScenes::key).toList();
+			List<net.minecraft.network.chat.Component> back = new java.util.ArrayList<>();
+			com.ajustor.minecities.network.TownNetwork.route(level, town(server, B), town(server, A), back);
+			return line.endsWith("caravan.one") && keys.contains("screen.minecities.council.caravan.to")
+					&& keys.contains("screen.minecities.council.caravan.at")
+					&& keys.contains("screen.minecities.council.caravan.cargo")
+					&& key(back.getFirst()).endsWith("caravan.from") ? null
+					: "l'état de la caravane à l'hôtel de ville : " + line + " " + keys + " / " + key(back.getFirst());
+		}));
 		waitOrExplain(stage, server -> bread(server, id) < BREAD, 200, "l'embuscade sur le papier ne pille rien");
 		check(stage.compute(server -> bread(server, id) == BREAD / 2
 				&& server.overworld().getEntities(McEntities.BANDIT, b -> true).isEmpty() ? null
 				: "l'embuscade sur le papier : " + bread(server, id) + " pains, des bandits en chair"));
 		stage.run(server -> Caravans.get(server).cancel(server, id));
+	}
+
+	private static String key(net.minecraft.network.chat.Component text) {
+		return text.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t ? t.getKey() : "";
 	}
 
 	/** Une caravane de A vers B, avec tant de gardes, et tant de bandits qui l'attendent là (négatif : aucun). */

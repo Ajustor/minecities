@@ -1117,12 +1117,18 @@ public final class TownService {
 	 * quand le garde-manger le permet, et préfère un plat élaboré. Vide si rien ne se mange.
 	 */
 	public static ItemStack takeFood(Container container, com.ajustor.minecities.citizen.Diet diet) {
+		return takeFood(container, diet, s -> true);
+	}
+
+	/** De même, parmi ce que {@code allowed} laisse prendre (au restaurant, les plats servis). */
+	public static ItemStack takeFood(Container container, com.ajustor.minecities.citizen.Diet diet,
+			java.util.function.Predicate<ItemStack> allowed) {
 		int best = -1;
 		int bestNutrition = -1;
 		for (int i = 0; i < container.getContainerSize(); i++) {
 			ItemStack stack = container.getItem(i);
 			FoodProperties food = stack.get(DataComponents.FOOD);
-			if (food == null || !isFood(stack)) {
+			if (food == null || !isFood(stack) || !allowed.test(stack)) {
 				continue;
 			}
 			String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
@@ -1144,7 +1150,7 @@ public final class TownService {
 
 	/**
 	 * Où ce citoyen peut trouver à manger, du plus proche de lui au plus commun : les coffres de sa
-	 * maison, puis le grenier de l'hôtel de ville ; affamé ({@code desperate}), aussi ceux où il ne reste
+	 * maison, les restaurants, puis le grenier de l'hôtel de ville ; affamé ({@code desperate}), aussi ceux où il ne reste
 	 * que du gâté.
 	 */
 	public static List<BlockPos> pantries(ServerLevel level, Town town, Resident resident, boolean desperate) {
@@ -1152,11 +1158,18 @@ public final class TownService {
 		resident.home().flatMap(town::house).ifPresent(h -> pantries.addAll(h.containers()));
 		// Le grenier de l'annexe du quartier, s'il est plus près de chez lui que l'hôtel de ville.
 		BlockPos from = resident.home().orElse(town.hall());
+		// Le restaurant le plus proche de chez lui, avant les greniers.
+		com.ajustor.minecities.citizen.Restaurant.tables(town, from).stream().filter(p -> !pantries.contains(p))
+				.forEach(pantries::add);
 		town.activeAnnexes().stream().filter(a -> a.distSqr(from) < town.hall().distSqr(from)).forEach(pantries::add);
 		pantries.add(town.hall());
 		// La nourriture laissée à l'entrepôt se mange aussi (un livreur la porte au grenier, s'il y en a un).
 		pantries.addAll(town.warehouseContainers());
-		return pantries.stream().filter(p -> Storage.container(level, p).filter(c -> hasFood(c, desperate)).isPresent())
+		// Au restaurant, seulement les plats servis : les ingrédients crus du cuisinier ne se mangent pas.
+		java.util.Set<BlockPos> tables = new java.util.HashSet<>(com.ajustor.minecities.citizen.Restaurant.tables(town, from));
+		resident.home().flatMap(town::house).ifPresent(h -> tables.removeAll(h.containers()));
+		return pantries.stream().filter(p -> Storage.container(level, p).filter(c -> tables.contains(p)
+				? Stock.count(c, com.ajustor.minecities.citizen.Restaurant::served) > 0 : hasFood(c, desperate)).isPresent())
 				.toList();
 	}
 

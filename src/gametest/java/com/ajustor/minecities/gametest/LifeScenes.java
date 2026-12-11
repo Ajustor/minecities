@@ -192,7 +192,7 @@ public class LifeScenes implements Scene {
 		stage.client(mc -> ((TownHallScreen) mc.gui.screen()).select(TownHallScreen.Tab.BUILDINGS));
 		stage.waitTicks(3);
 		stage.shot("life_3_buildings");
-		// Une grande échelle d'interface : l'écran se réduit pour tenir, et garde son bouton Fermer (MC-77).
+		// Une grande échelle d'interface : Minecraft la ramène à ce qui tient ; l'écran garde cette échelle et son bouton Fermer (MC-77).
 		int[] scale = new int[1];
 		stage.client(mc -> {
 			scale[0] = mc.options.guiScale().get();
@@ -202,12 +202,98 @@ public class LifeScenes implements Scene {
 		});
 		stage.waitTicks(5);
 		stage.shot("life_3b_large_scale");
+		// À cette échelle, l'écran se resserre sans rétrécir : les citoyens, le choix d'un métier, la mairie.
+		stage.client(mc -> ((TownHallScreen) mc.gui.screen()).select(TownHallScreen.Tab.CITIZENS));
+		stage.waitTicks(3);
+		stage.shot("life_3c_large_scale_citizens");
+		stage.client(mc -> ((TownHallScreen) mc.gui.screen()).pickJob(snapshot.rows().getFirst().id()));
+		stage.waitTicks(3);
+		stage.shot("life_3d_large_scale_job");
+		check(snapshot.jobs().stream().allMatch(j -> j.matches("[a-z_]+:[0-9]+")) && !snapshot.jobs().isEmpty() ? null
+				: "métiers à choisir : " + snapshot.jobs());
+		stage.client(mc -> ((TownHallScreen) mc.gui.screen()).select(TownHallScreen.Tab.COUNCIL));
+		stage.waitTicks(3);
+		stage.shot("life_3e_large_scale_council");
+		// La fenêtre la plus étroite qu'une échelle d'interface laisse : 320 de large (640 à l'échelle 2).
+		stage.resize(640, 480);
+		stage.client(mc -> {
+			mc.options.guiScale().set(2);
+			mc.resizeGui();
+			mc.gui.setScreen(new TownHallScreen(snapshot));
+			((TownHallScreen) mc.gui.screen()).select(TownHallScreen.Tab.CITIZENS);
+		});
+		stage.waitTicks(5);
+		stage.shot("life_3f_narrow_citizens");
+		for (TownHallScreen.Tab tab : List.of(TownHallScreen.Tab.COUNCIL, TownHallScreen.Tab.RESIDENTS, TownHallScreen.Tab.BUILDINGS,
+				TownHallScreen.Tab.REGISTRY, TownHallScreen.Tab.ELECTION,
+				TownHallScreen.Tab.PLANS, TownHallScreen.Tab.SUMMARY)) {
+			stage.client(mc -> ((TownHallScreen) mc.gui.screen()).select(tab));
+			stage.waitTicks(3);
+			stage.shot("life_3g_narrow_" + tab.name().toLowerCase());
+		}
+		stage.client(mc -> ((TownHallScreen) mc.gui.screen()).pickJob(snapshot.rows().getFirst().id()));
+		stage.waitTicks(3);
+		stage.shot("life_3h_narrow_job");
+		stage.client(mc -> mc.gui.setScreen(new com.ajustor.minecities.client.screen.ManageScreen(snapshot,
+				mc.gui.screen())));
+		stage.waitTicks(3);
+		stage.shot("life_3i_narrow_manage");
+		stage.resize(854, 480);
 		stage.client(mc -> {
 			mc.options.guiScale().set(scale[0]);
 			mc.resizeGui();
 			mc.gui.setScreen(null);
 			hideGui(mc, true);
 		});
+
+		// Le maire choisit un métier : un second alambic à l'infirmerie, et un sans-emploi y devient médecin
+		// par l'action de l'écran (un métier sans poste libre est refusé).
+		UUID[] recruit = new UUID[1];
+		check(stage.compute(server -> {
+			ServerLevel level = server.overworld();
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			Town town = town(server);
+			Optional<UUID> jobless = town.residents().entrySet().stream()
+					.filter(e -> e.getValue().job().isEmpty() && !e.getValue().isChild()).map(java.util.Map.Entry::getKey)
+					.findFirst();
+			if (jobless.isEmpty()) {
+				return "pas de sans-emploi pour choisir un métier";
+			}
+			recruit[0] = jobless.get();
+			// L'écran n'agit qu'à portée de l'hôtel de ville.
+			command(server, "tp %s 0 %d 3".formatted(player.getGameProfile().name(), Y + 1));
+			TownNetwork.act(player, new com.ajustor.minecities.network.TownActionPayload(HALL, "job:doctor", recruit[0]));
+			if (town.resident(recruit[0]).orElseThrow().job().isPresent()) {
+				return "un poste de médecin pris sans être libre";
+			}
+			Resident.Employment doctor = town.residents().values().stream().flatMap(r -> r.job().stream())
+					.filter(j -> j.job() == Job.DOCTOR).findFirst().orElseThrow();
+			BlockPos spot = null;
+			for (BlockPos p : BlockPos.betweenClosed(doctor.station().offset(-2, 0, -2), doctor.station().offset(2, 0, 2))) {
+				if (level.getBlockState(p).isAir() && level.getBlockState(p.above()).isAir()
+						&& town.house(doctor.workshop()).filter(h -> h.min().isPresent()
+						&& p.getX() > h.min().get().getX() && p.getX() < h.max().get().getX()
+						&& p.getZ() > h.min().get().getZ() && p.getZ() < h.max().get().getZ()).isPresent()) {
+					spot = p.immutable();
+					break;
+				}
+			}
+			if (spot == null) {
+				return "pas de place pour un second alambic";
+			}
+			level.setBlockAndUpdate(spot, Blocks.BREWING_STAND.defaultBlockState());
+			TownService.resurvey(level, town, doctor.workshop());
+			if (TownNetwork.jobs(level, town).stream().noneMatch("doctor:1"::equals)) {
+				return "le poste libre n'est pas proposé : " + TownNetwork.jobs(level, town);
+			}
+			TownNetwork.act(player, new com.ajustor.minecities.network.TownActionPayload(HALL, "job:doctor", recruit[0]));
+			BlockPos placed = spot;
+			return town.resident(recruit[0]).orElseThrow().job()
+					.filter(j -> j.job() == Job.DOCTOR && j.station().equals(placed)).isPresent() ? null
+					: "le sans-emploi n'est pas devenu médecin : " + town.resident(recruit[0]).orElseThrow();
+		}));
+		waitOrExplain(stage, server -> server.overworld().getEntity(recruit[0]) instanceof CitizenEntity c
+				&& c.job().filter(j -> j.job() == Job.DOCTOR).isPresent(), 200, "le nouveau médecin ne le sait pas");
 
 		// Une fête : les émeraudes du grenier paient, tout le monde danse devant l'hôtel de ville.
 		check(stage.compute(server -> Festivals.offer(server.overworld(), town(server))

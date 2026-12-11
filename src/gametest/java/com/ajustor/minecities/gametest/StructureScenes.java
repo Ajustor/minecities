@@ -73,6 +73,45 @@ public class StructureScenes implements Scene {
 			manager.save(SAVED);
 		});
 
+		// Les maisons des premiers niveaux éclairent chaque lit (sinon, « une maison sans lumière ») ; la tour
+		// de garde a son échelle jusqu'à la trappe de la plateforme.
+		BlockPos[] lit = {new BlockPos(8, Y, -30), new BlockPos(-20, Y, -30), new BlockPos(-40, Y, 8)};
+		String[] names = {"house_1", "house_2", "guard_tower"};
+		stage.run(server -> {
+			for (int i = 0; i < names.length; i++) {
+				RaidScenes.paste(server.overworld(), names[i], lit[i]);
+			}
+		});
+		stage.waitTicks(40);
+		check(stage.compute(server -> {
+			ServerLevel level = server.overworld();
+			List<String> problems = new java.util.ArrayList<>();
+			for (int i = 0; i < names.length; i++) {
+				Blueprint blueprint = Blueprints.get(server, Identifier.fromNamespaceAndPath("minecities", names[i]))
+						.orElseThrow();
+				int ladders = 0;
+				int trapdoors = 0;
+				for (BlockPos pos : BlockPos.betweenClosed(lit[i], lit[i].offset(blueprint.width(), blueprint.height(),
+						blueprint.depth()))) {
+					net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
+					if (state.getBlock() instanceof net.minecraft.world.level.block.BedBlock
+							&& state.getValue(net.minecraft.world.level.block.BedBlock.PART)
+							== net.minecraft.world.level.block.state.properties.BedPart.HEAD
+							&& level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos)
+							< com.ajustor.minecities.citizen.Happiness.DARK) {
+						problems.add(names[i] + " : lit sombre en " + pos.toShortString() + " ("
+								+ level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos) + ")");
+					}
+					ladders += state.is(Blocks.LADDER) ? 1 : 0;
+					trapdoors += state.getBlock() instanceof net.minecraft.world.level.block.TrapDoorBlock ? 1 : 0;
+				}
+				if (names[i].equals("guard_tower") && (ladders < 8 || trapdoors != 1)) {
+					problems.add("tour : " + ladders + " échelles, " + trapdoors + " trappe(s)");
+				}
+			}
+			return problems.isEmpty() ? null : String.join(" ; ", problems);
+		}));
+
 		// La ville la connaît (au plus tard 5 secondes après) : mêmes dimensions, mêmes matériaux.
 		stage.waitFor(server -> Blueprints.get(server, SAVED).isPresent(), 200);
 		check(stage.compute(server -> {

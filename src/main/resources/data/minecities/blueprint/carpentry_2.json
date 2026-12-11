@@ -4,12 +4,12 @@
   [
    "....^...........",
    ".FFFFFFFFF......",
-   ".FfffffffF......",
-   ".FfffffffF......",
-   ".FfffffffF......",
-   ".FfffffffF......",
-   "OFfffffffF......",
-   ".FFFFFFFFF......",
+   ".FfffffffF....E.",
+   ".FfffffffF.αβ...",
+   ".FfffffffF.αεE..",
+   ".FfffffffF.α....",
+   "OFfffffffF.γ.E..",
+   ".FFFFFFFFF.γ..E.",
    "................"
   ],
   [
@@ -42,7 +42,7 @@
    ".W       W.δ....",
    ".W       W......",
    "OW       W......",
-   ".PWWPWWPWP....E.",
+   ".PWWPWWPWP.... .",
    "................"
   ],
   [

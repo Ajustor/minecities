@@ -15,8 +15,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Quand il a faim, le citoyen va se servir : dans un coffre de sa maison s'il y trouve à manger,
- * sinon au grenier de l'hôtel de ville. Il mange jusqu'à être rassasié, une bouchée par seconde.
+ * Quand il a faim, le citoyen va se servir : dans un coffre de sa maison s'il y trouve à manger, sinon
+ * au restaurant (les plats du cuisinier ; s'il est là pour servir, c'est un bon moment), sinon au grenier
+ * de l'hôtel de ville. Il mange jusqu'à être rassasié, une bouchée par seconde. Un garde-manger qu'il
+ * n'a pas pu atteindre, il le laisse de côté un moment et va au suivant.
  */
 public class EatGoal extends Goal {
 	/** S'il n'y a rien à manger nulle part, il ne recompte pas avant une minute. */
@@ -28,6 +30,14 @@ public class EatGoal extends Goal {
 	private BlockPos pantry;
 	private int cooldown;
 	private int elapsed;
+	/** Les garde-manger qu'il n'a pas pu atteindre, jusqu'à quand il les laisse de côté. */
+	private final java.util.Map<BlockPos, Long> avoided = new java.util.HashMap<>();
+	/** Le restaurant où il mange (vide : chez lui ou au grenier). */
+	private Optional<com.ajustor.minecities.town.House> restaurant = Optional.empty();
+	/** Il y sera servi par le restaurateur (s'il n'est pas lui-même le restaurateur). */
+	private boolean served;
+	/** Il est arrivé au garde-manger (il peut y manger longtemps : ce n'est pas un échec). */
+	private boolean arrived;
 	private int bite;
 
 	public EatGoal(CitizenEntity citizen) {
@@ -61,7 +71,21 @@ public class EatGoal extends Goal {
 			citizen.need("hungry", Component.translatable("speech.minecities.hungry"));
 			return false;
 		}
-		pantry = pantries.getFirst();
+		long now = level.getGameTime();
+		avoided.values().removeIf(until -> until <= now);
+		Optional<BlockPos> next = pantries.stream().filter(p -> !avoided.containsKey(p)).findFirst();
+		if (next.isEmpty()) {
+			cooldown = NOTHING_COOLDOWN / 4;
+			return false;
+		}
+		pantry = next.get();
+		// Au restaurant (pas chez lui) : seulement les plats servis.
+		restaurant = Restaurant.at(town.get(), pantry)
+				.filter(r -> resident.get().home().filter(r.plaque()::equals).isEmpty());
+		// Le restaurateur qui mange à son propre fourneau ne se sert pas lui-même un bon moment.
+		served = restaurant.isPresent() && resident.get().job()
+				.filter(j -> j.job() == com.ajustor.minecities.town.Job.COOK
+						&& j.workshop().equals(restaurant.get().plaque())).isEmpty();
 		return true;
 	}
 
@@ -96,6 +120,7 @@ public class EatGoal extends Goal {
 	public void start() {
 		elapsed = 0;
 		bite = 0;
+		arrived = false;
 		moveToPantry();
 	}
 
@@ -118,6 +143,7 @@ public class EatGoal extends Goal {
 			return;
 		}
 		citizen.getNavigation().stop();
+		arrived = true;
 		if (--bite > 0) {
 			return;
 		}
@@ -136,8 +162,15 @@ public class EatGoal extends Goal {
 				citizen.wear(coat);
 			}
 		}
-		ItemStack food = TownService.takeFood(container, citizen.diet());
-		if (food.isEmpty() && citizen.hunger() <= 0) {
+		ItemStack food = restaurant.isPresent()
+				? TownService.takeFood(container, citizen.diet(), Restaurant::served)
+				: TownService.takeFood(container, citizen.diet());
+		if (!food.isEmpty() && served && citizen.level() instanceof ServerLevel level
+				&& citizen.town().filter(t -> Restaurant.onDuty(level, t, restaurant.get())).isPresent()) {
+			// Servi par le restaurateur : un bon moment, qui réjouit un jour durant.
+			citizen.dined(level.getGameTime());
+		}
+		if (food.isEmpty() && citizen.hunger() <= 0 && restaurant.isEmpty()) {
 			food = TownService.takeTainted(container);
 		}
 		if (food.isEmpty()) {
@@ -149,9 +182,12 @@ public class EatGoal extends Goal {
 
 	@Override
 	public void stop() {
-		if (pantry != null && elapsed >= GIVE_UP) {
-			cooldown = NOTHING_COOLDOWN / 2;
+		if (pantry != null && elapsed >= GIVE_UP && !arrived) {
+			// Il n'y arrive pas : il ira ailleurs la prochaine fois (au grenier plutôt qu'au restaurant).
+			avoided.put(pantry, citizen.level().getGameTime() + NOTHING_COOLDOWN * 2L);
+			cooldown = 40;
 		}
+		restaurant = Optional.empty();
 		pantry = null;
 		citizen.getNavigation().stop();
 	}

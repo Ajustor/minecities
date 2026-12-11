@@ -16,11 +16,12 @@ import java.util.UUID;
  * Ce que l'écran de l'hôtel de ville montre d'une ville, envoyé au joueur à l'ouverture : le résumé
  * (avec le moral de la ville, ses fêtes et l'alerte), les citoyens, les bâtiments, et le registre
  * des demandes de mariage, et la prochaine étape ({@link NextStep}). Les textes sont des clés de
- * traduction, traduites côté client.
+ * traduction, traduites côté client. {@code jobs} : les métiers dont la ville a un poste ouvert à son
+ * palier, et combien sont libres ({@code <métier>:<libres>}), pour changer le métier d'un citoyen.
  */
 public record TownSnapshot(BlockPos hall, String name, String tier, int population, int citizens, int villagers,
 		int capacity, int homes, int workstations, int employed, int meals, boolean manager, Life life, Council council, List<CitizenRow> rows, List<BuildingRow> buildings,
-		List<RequestRow> requests, List<PlanRow> plans, Members members, Ballot ballot, TownMap map, NextStep next) {
+		List<RequestRow> requests, List<PlanRow> plans, Members members, Ballot ballot, TownMap map, NextStep next, List<String> jobs) {
 	/**
 	 * La mairie : le maire, ses adjoints, les décrets (clé de chaque décret, et s'il est en vigueur), les
 	 * villes partenaires (nom, et si l'accord est signé des deux côtés).
@@ -33,7 +34,7 @@ public record TownSnapshot(BlockPos hall, String name, String tier, int populati
 	public record Council(String mayor, List<String> deputies, List<String> decrees, List<Boolean> decreed,
 			List<String> partners, List<Boolean> open, boolean budget, String tax, int perAdult, int taxes, int wages,
 			int works, int taxBox, List<String> towns, List<Boolean> offered, boolean mayorView, boolean elections,
-			String specialty, int specialtyDays) {
+			String specialty, int specialtyDays, List<Component> routes, List<List<Component>> routeTips) {
 	}
 
 	/**
@@ -121,6 +122,7 @@ public record TownSnapshot(BlockPos hall, String name, String tier, int populati
 
 	private static final StreamCodec<RegistryFriendlyByteBuf, Optional<Component>> NEED =
 			ComponentSerialization.OPTIONAL_STREAM_CODEC;
+	private static final StreamCodec<RegistryFriendlyByteBuf, Component> COMPONENT = ComponentSerialization.STREAM_CODEC;
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, TownSnapshot> CODEC = StreamCodec.of(TownSnapshot::write,
 			TownSnapshot::read);
@@ -173,6 +175,13 @@ public record TownSnapshot(BlockPos hall, String name, String tier, int populati
 		buf.writeBoolean(s.council.elections());
 		buf.writeUtf(s.council.specialty());
 		buf.writeVarInt(s.council.specialtyDays());
+		buf.writeVarInt(s.council.routes().size());
+		for (int i = 0; i < s.council.routes().size(); i++) {
+			COMPONENT.encode(buf, s.council.routes().get(i));
+			List<Component> tip = s.council.routeTips().get(i);
+			buf.writeVarInt(tip.size());
+			tip.forEach(line -> COMPONENT.encode(buf, line));
+		}
 		buf.writeVarInt(s.rows.size());
 		for (CitizenRow row : s.rows) {
 			UUIDUtil.STREAM_CODEC.encode(buf, row.id);
@@ -251,6 +260,7 @@ public record TownSnapshot(BlockPos hall, String name, String tier, int populati
 			p.names().forEach(buf::writeUtf);
 		}
 		NextStep.CODEC.encode(buf, s.next);
+		writeStrings(buf, s.jobs);
 	}
 
 	private static void writePlayers(RegistryFriendlyByteBuf buf, List<PlayerRow> list) {
@@ -318,7 +328,17 @@ public record TownSnapshot(BlockPos hall, String name, String tier, int populati
 		Council council = new Council(buf.readUtf(), readStrings(buf), readStrings(buf), readFlags(buf),
 				readStrings(buf), readFlags(buf), buf.readBoolean(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(),
 				buf.readVarInt(), buf.readVarInt(), buf.readInt(), readStrings(buf), readFlags(buf), buf.readBoolean(),
-				buf.readBoolean(), buf.readUtf(), buf.readVarInt());
+				buf.readBoolean(), buf.readUtf(), buf.readVarInt(), new ArrayList<>(), new ArrayList<>());
+		int routeCount = buf.readVarInt();
+		for (int i = 0; i < routeCount; i++) {
+			council.routes().add(COMPONENT.decode(buf));
+			int lines = buf.readVarInt();
+			List<Component> tip = new ArrayList<>(lines);
+			for (int j = 0; j < lines; j++) {
+				tip.add(COMPONENT.decode(buf));
+			}
+			council.routeTips().add(tip);
+		}
 		int count = buf.readVarInt();
 		List<CitizenRow> rows = new ArrayList<>(count);
 		for (int i = 0; i < count; i++) {
@@ -380,6 +400,7 @@ public record TownSnapshot(BlockPos hall, String name, String tier, int populati
 		}
 		return new TownSnapshot(hall, name, tier, population, citizens, villagers, capacity, homes, workstations,
 				employed, meals, manager, life, council, rows, buildings, requests,
-				plans, members, ballot, new TownMap(radius, annexes, annexRadius, plots), NextStep.CODEC.decode(buf));
+				plans, members, ballot, new TownMap(radius, annexes, annexRadius, plots), NextStep.CODEC.decode(buf),
+				readStrings(buf));
 	}
 }

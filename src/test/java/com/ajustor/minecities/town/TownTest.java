@@ -513,4 +513,82 @@ class TownTest {
 		assertFalse(town.isBlank());
 		assertEquals(2, citizen.split(" ").length);
 	}
+
+	/** Une maison de quatre lits, à cette place. */
+	private static House fourBeds(BlockPos plaque) {
+		return new House(plaque, List.of(plaque.east(), plaque.west(), plaque.north(), plaque.south()), List.of(), 40);
+	}
+
+	/** Une femme et un homme qui arrivent en ville. */
+	private static UUID[] arrive(Town town, int n) {
+		UUID[] couple = {UUID.randomUUID(), UUID.randomUUID()};
+		town.welcome(couple[0], "Femme " + n, Gender.FEMALE, 0);
+		town.welcome(couple[1], "Homme " + n, Gender.MALE, 0);
+		return couple;
+	}
+
+	/** Le maire les marie, là où ils logent. */
+	private static void wed(Town town, UUID[] couple) {
+		town.addAffinity(couple[0], couple[1], 100);
+		town.marry(town.askToMarry(couple[0], couple[1], 0).orElseThrow());
+	}
+
+	@Test
+	void couplesInAFullHouseMoveWhereAChildHasABed() {
+		Town town = town();
+		// Quatre maisons de quatre lits ; les huit premiers arrivants remplissent les deux premières.
+		for (int i = 0; i < 4; i++) {
+			town.putHouse(fourBeds(new BlockPos(20 * i, 64, 100)));
+		}
+		List<UUID[]> couples = new java.util.ArrayList<>();
+		for (int i = 0; i < 4; i++) {
+			couples.add(arrive(town, i));
+		}
+		couples.forEach(couple -> wed(town, couple));
+		town.reunite();
+		// Chaque couple a son lit libre pour un enfant, et l'on ne déménage plus.
+		for (UUID[] couple : couples) {
+			BlockPos home = town.resident(couple[0]).orElseThrow().home().orElseThrow();
+			assertEquals(home, town.resident(couple[1]).orElseThrow().home().orElseThrow());
+			assertTrue(town.freeBedIn(home).isPresent());
+		}
+		assertTrue(town.reunite().isEmpty());
+	}
+
+	@Test
+	void aCoupleWithNoRoomAnywhereStays() {
+		Town town = town();
+		town.putHouse(fourBeds(PLAQUE));
+		UUID[] first = arrive(town, 1);
+		UUID[] second = arrive(town, 2);
+		wed(town, first);
+		wed(town, second);
+		assertTrue(town.reunite().isEmpty());
+		assertEquals(PLAQUE, town.resident(first[0]).orElseThrow().home().orElseThrow());
+		assertEquals(PLAQUE, town.resident(second[1]).orElseThrow().home().orElseThrow());
+	}
+
+	@Test
+	void theMayorGivesACitizenAFreePostOfAnotherJob() {
+		Town town = town();
+		BlockPos workshop = new BlockPos(40, 64, 40);
+		town.putHouse(new House(workshop, List.of(), List.of(),
+				List.of(new House.Workstation(workshop.east(), Job.FARMER)), 30));
+		UUID worker = UUID.randomUUID();
+		town.welcome(worker, "Alice Martin", 0);
+		town.assignJobs();
+		// Pas de poste de livreur : rien ne change.
+		assertTrue(town.reassign(worker, Job.COURIER, 0).isEmpty());
+		BlockPos depot = new BlockPos(60, 64, 60);
+		town.putHouse(new House(depot, List.of(), List.of(),
+				List.of(new House.Workstation(depot.east(), Job.COURIER)), 30));
+		// Tout le monde travaille déjà : la table de cartographie attend.
+		assertTrue(town.assignJobs().isEmpty());
+		assertEquals(1, town.vacancies(0).get(Job.COURIER).size());
+		assertEquals(Job.COURIER, town.reassign(worker, Job.COURIER, 0).orElseThrow().job());
+		assertEquals(depot.east(), town.resident(worker).orElseThrow().job().orElseThrow().station());
+		// Son ancien poste est libre, pour un sans-emploi.
+		assertEquals(1, town.vacancies(0).get(Job.FARMER).size());
+		assertTrue(town.reassign(worker, Job.COURIER, 0).isEmpty());
+	}
 }

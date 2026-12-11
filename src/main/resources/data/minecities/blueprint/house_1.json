@@ -30,7 +30,7 @@
    ".P    1P.",
    ".E     E.",
    ".P     P.",
-   "OP     P.",
+   "OP    ŧP.",
    ".PPEPPPP.",
    "........."
   ],
@@ -87,7 +87,8 @@
   "b": "{bed}[facing=south,part=foot]",
   "d": "{door}[facing=north,half=upper,hinge=left]",
   "t": "minecraft:torch",
-  "£": "minecities:house_plaque[facing=north]"
+  "£": "minecities:house_plaque[facing=north]",
+  "ŧ": "minecraft:wall_torch[facing=north]"
  },
  "upgrade": "minecities:house_2"
 }

@@ -274,6 +274,22 @@ public class PlanScenes implements Scene {
 		});
 		stage.waitTicks(3);
 		stage.shot("plans_5_screen");
+		// La fenêtre la plus étroite qu'une échelle d'interface laisse : 320 de large (640 à l'échelle 2).
+		int[] previous = new int[1];
+		stage.resize(640, 480);
+		stage.client(mc -> {
+			previous[0] = mc.options.guiScale().get();
+			mc.options.guiScale().set(2);
+			mc.resizeGui();
+			mc.gui.screen().resize(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+		});
+		stage.waitTicks(5);
+		stage.shot("plans_5b_screen_narrow");
+		stage.resize(854, 480);
+		stage.client(mc -> {
+			mc.options.guiScale().set(previous[0]);
+			mc.resizeGui();
+		});
 
 		// Le niveau se choisit : la maison de niveau 2 d'emblée ; celle de niveau 3 attend la ville.
 		Identifier house2 = Identifier.fromNamespaceAndPath("minecities", "house_2");
