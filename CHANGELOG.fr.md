@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## 1.30.0 — 2026-12-11
+
+### Nouveautés
+
+- Le maire peut changer le métier d'un citoyen vers un poste libre, depuis l'onglet Citoyens
+- Les écrans suivent l'échelle d'interface de Minecraft et tiennent jusqu'à 320 px de large
+- Un couple à l'étroit déménage dans une maison où un enfant a sa place
+- Les tours de garde ont une échelle jusqu'au sommet
+- Les lits des maisons de niveaux 1 et 2 sont assez éclairés (fini le malus « maison sombre »)
+- Les décorations à côté des bâtiments ne flottent plus d'un bloc (Réparer corrige les bâtiments déjà bâtis)
+- L'onglet Mairie dit où en est chaque caravane : avancement, position, arrivée, cargaison
+- Le cuisinier devient restaurateur : sa cuisine est un restaurant où les citoyens viennent manger, et être servis les réjouit
+- Le livreur porte des plats du restaurant aux maisons qui n'ont plus rien à manger
 ## 1.29.0 — 2026-12-09
 
 ### Nouveautés

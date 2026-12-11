@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.30.0 — 2026-12-11
+
+### New features
+
+- The mayor can move a citizen to a free post of another job, from the Citizens tab
+- Screens follow Minecraft's GUI scale and fit down to 320 px wide
+- A cramped couple moves to a house with room for a child
+- Guard towers have a ladder to the top
+- Beds in level 1 and 2 houses are lit enough (no more "dark home" malus)
+- Decorations next to buildings no longer float one block up (Repair fixes existing buildings)
+- The Council tab shows where each caravan is: progress, position, arrival, cargo
+- The cook becomes a restaurateur: the kitchen is a restaurant where citizens come to eat, and being served cheers them up
+- Couriers deliver restaurant dishes to homes running out of food
 ## 1.29.0 — 2026-12-09
 
 ### New features
