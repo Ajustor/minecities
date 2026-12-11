@@ -117,6 +117,10 @@ public class CitizenEntity extends PathfinderMob {
 	private int starvingTicks;
 	/** Ses derniers repas. */
 	private Diet diet = new Diet();
+	/** Quand il a mangé au restaurant, servi par le restaurateur (jamais : très loin dans le passé). */
+	private long dinedAt = -RESTAURANT_MEMORY;
+	/** Un repas au restaurant le réjouit tant de ticks. */
+	public static final long RESTAURANT_MEMORY = 24000L;
 	/** Son humeur au dernier calcul, et ce qui l'explique. */
 	private Happiness.Mood mood = new Happiness.Mood(Happiness.BASE, java.util.List.of());
 	/** Depuis combien de temps il est au plus mal : au bout d'un jour, il s'en va. */
@@ -731,6 +735,16 @@ public class CitizenEntity extends PathfinderMob {
 	}
 
 	/** Mange un aliment : la faim se comble, et ça se voit et s'entend. */
+	/** Il vient de manger au restaurant, servi par le restaurateur. */
+	public void dined(long now) {
+		dinedAt = now;
+	}
+
+	/** Quand il a mangé au restaurant pour la dernière fois. */
+	public long dinedAt() {
+		return dinedAt;
+	}
+
 	public void eat(ItemStack food) {
 		FoodProperties properties = food.get(DataComponents.FOOD);
 		if (properties == null) {
@@ -950,6 +964,10 @@ public class CitizenEntity extends PathfinderMob {
 		// La taverne a servi aujourd'hui : la ville est plus gaie (MC-58).
 		if (town.get().chronicle().tavernOpen(now)) {
 			extra.add(new Happiness.Factor("tavern", 1));
+		}
+		// Un repas au restaurant, servi par le restaurateur, réjouit un jour durant.
+		if (now - dinedAt < RESTAURANT_MEMORY) {
+			extra.add(new Happiness.Factor("restaurant", 1));
 		}
 		// Un souhait exaucé réjouit un jour durant.
 		if (r.wishGranted() > now) {
@@ -1357,6 +1375,7 @@ public class CitizenEntity extends PathfinderMob {
 		output.putBoolean("child", isChild());
 		output.putBoolean("female", isFemale());
 		output.store("diet", com.mojang.serialization.Codec.STRING.listOf(), diet.meals());
+		output.putLong("dined", dinedAt);
 		output.putInt("miserable", miserableTicks);
 		output.putInt("mood", mood());
 		output.store("health", Health.CODEC, health);
@@ -1375,6 +1394,7 @@ public class CitizenEntity extends PathfinderMob {
 		entityData.set(FEMALE, input.getBooleanOr("female",
 				hasCustomName() && Names.genderOf(getCustomName().getString()).isFemale()));
 		diet = new Diet(input.read("diet", com.mojang.serialization.Codec.STRING.listOf()).orElse(java.util.List.of()));
+		dinedAt = input.getLongOr("dined", -RESTAURANT_MEMORY);
 		miserableTicks = input.getIntOr("miserable", 0);
 		entityData.set(MOOD, input.getIntOr("mood", Happiness.BASE));
 		health = input.read("health", Health.CODEC).orElseGet(Health::new);

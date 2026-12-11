@@ -18,7 +18,8 @@ import java.util.UUID;
  * Le serveur revérifie tout ; il renvoie l'état de la ville après chaque décision.
  */
 public class ManageScreen extends Screen {
-	private static final int WIDTH = 320;
+	/** Avec sa bordure, il tient dans les 320 de large que Minecraft garantit à toute échelle d'interface. */
+	private static final int WIDTH = 312;
 	private static final int HEIGHT = 220;
 	private static final int ROW = 18;
 	private static final int PLAYER_ROWS = 3;
@@ -74,14 +75,14 @@ public class ManageScreen extends Screen {
 		left = (width - WIDTH) / 2;
 		top = (height - HEIGHT) / 2;
 		boolean mayor = town.council().mayorView();
-		EditBox name = addRenderableWidget(new EditBox(font, left + 10, top + 26, 200, 16,
+		EditBox name = addRenderableWidget(new EditBox(font, left + 10, top + 26, 198, 16,
 				Component.translatable("screen.minecities.manage.name")));
 		name.setMaxLength(32);
 		name.setValue(typed != null ? typed : town.name());
 		name.setResponder(value -> typed = value);
 		name.active = mayor;
 		Button rename = addRenderableWidget(Button.builder(Component.translatable("screen.minecities.manage.rename"),
-				b -> send("rename:" + name.getValue().trim(), TownActionPayload.NONE)).bounds(left + 216, top + 26, 94, 16)
+				b -> send("rename:" + name.getValue().trim(), TownActionPayload.NONE)).bounds(left + 214, top + 26, 88, 16)
 				.build());
 		rename.active = mayor;
 		// Les élections de la ville, au maire (MC-91).
@@ -111,7 +112,7 @@ public class ManageScreen extends Screen {
 					transferring = row.id();
 					rebuildWidgets();
 				}
-			}).bounds(left + 228, y - 3, 82, 16).build());
+			}).bounds(left + 226, y - 3, 76, 16).build());
 			transfer.active = mayor;
 			y += ROW;
 		}
@@ -124,7 +125,7 @@ public class ManageScreen extends Screen {
 			boolean offered = town.council().offered().get(i);
 			addRenderableWidget(Button.builder(Component.translatable(offered ? "screen.minecities.manage.trade.end"
 							: "screen.minecities.manage.trade.offer"), b -> send("trade:" + other, TownActionPayload.NONE))
-					.bounds(left + 228, y - 3, 82, 16).build()).active = town.manager();
+					.bounds(left + 226, y - 3, 76, 16).build()).active = town.manager();
 			y += ROW;
 		}
 		pager(towns.size(), TOWN_ROWS, top + 120, townPage, p -> townPage = p);

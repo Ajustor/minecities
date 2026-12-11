@@ -162,8 +162,55 @@ class CookGoal extends WorkGoal {
 	}
 
 	private void deliver() {
+		if (job == Job.COOK && serving()) {
+			return;
+		}
 		if (deliver(s -> false, 0)) {
 			phase = Phase.FETCH;
 		}
+	}
+
+	/**
+	 * Le restaurateur garnit d'abord la carte de son restaurant : {@link Restaurant#PER_DISH} de chaque
+	 * plat qu'il porte, dans un coffre de son atelier ; le reste ira au grenier. Vrai tant qu'il y va.
+	 */
+	private boolean serving() {
+		Optional<com.ajustor.minecities.town.House> restaurant = town().house(employment().workshop());
+		if (restaurant.isEmpty()) {
+			return false;
+		}
+		List<ItemStack> inventory = citizen.inventory();
+		for (ItemStack dish : inventory) {
+			if (!Restaurant.served(dish)) {
+				continue;
+			}
+			int missing = Restaurant.PER_DISH - Restaurant.count(level(), restaurant.get(), dish.getItem());
+			if (missing <= 0) {
+				continue;
+			}
+			Optional<BlockPos> chest = restaurant.get().containers().stream()
+					.filter(p -> reachable(p) && container(p).filter(c -> com.ajustor.minecities.town.Storage.room(c, dish))
+							.isPresent()).findFirst();
+			if (chest.isEmpty()) {
+				return false;
+			}
+			if (!goTo(chest.get())) {
+				return true;
+			}
+			Container c = container(chest.get()).orElseThrow();
+			for (int i = 0; i < inventory.size(); i++) {
+				ItemStack stack = inventory.get(i);
+				int want = Restaurant.PER_DISH - Restaurant.count(level(), restaurant.get(), stack.getItem());
+				if (!Restaurant.served(stack) || want <= 0) {
+					continue;
+				}
+				int put = Math.min(want, stack.getCount());
+				ItemStack rest = Stock.insert(c, stack.copyWithCount(put));
+				stack.shrink(put - rest.getCount());
+			}
+			EntityCompat.swing(citizen, InteractionHand.MAIN_HAND);
+			return false;
+		}
+		return false;
 	}
 }

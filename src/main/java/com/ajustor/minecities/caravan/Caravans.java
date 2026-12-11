@@ -896,6 +896,38 @@ public final class Caravans extends SavedData {
 		}
 	}
 
+	/** Cette caravane se bat-elle contre des bandits ? */
+	public static boolean fighting(UUID caravan) {
+		return FRAYS.containsKey(caravan);
+	}
+
+	/**
+	 * Dans combien de ticks elle arrivera, à ce pas : elle n'avance que le jour (voir {@link
+	 * SleepInBedGoal#isNight}), et campe la nuit.
+	 */
+	public static long eta(double remaining, long clock) {
+		long ticks = 0;
+		double left = remaining;
+		long time = Math.floorMod(clock, DAILY);
+		while (left > 0 && ticks < 30 * DAILY) {
+			boolean night = time >= 12500 && time < 23500;
+			long until = night ? Math.floorMod(23500 - time, DAILY) : Math.floorMod((time < 12500 ? 12500 : 36500) - time, DAILY);
+			until = Math.max(1, until);
+			if (night) {
+				ticks += until;
+			} else {
+				double step = until * SPEED;
+				if (step >= left) {
+					return ticks + (long) Math.ceil(left / SPEED);
+				}
+				left -= step;
+				ticks += until;
+			}
+			time = Math.floorMod(time + until, DAILY);
+		}
+		return ticks;
+	}
+
 	/** L'escarmouche de cette caravane : y en a-t-il une, et combien de défenseurs tiennent debout ? (scènes) */
 	public static Optional<Integer> fray(ServerLevel level, UUID caravan) {
 		Fray fray = FRAYS.get(caravan);

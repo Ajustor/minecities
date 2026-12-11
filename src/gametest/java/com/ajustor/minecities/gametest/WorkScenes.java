@@ -48,6 +48,7 @@ public class WorkScenes implements Scene {
 	private static final BlockPos HOUSE_PLAQUE = new BlockPos(-8, Y + 1, 4);
 	private static final BlockPos WORKSHOP_PLAQUE = new BlockPos(5, Y + 1, 4);
 	private static final BlockPos WORKSHOP_CHEST = new BlockPos(8, Y, 8);
+	private static final BlockPos HOME_CHEST = new BlockPos(-6, Y, 4);
 	private static final BlockPos SMOKER = new BlockPos(4, Y, 8);
 	/** Le champ : [10, 14] x [-6, -2], l'eau au centre. */
 	private static final int FIELD_X0 = 10, FIELD_X1 = 14, FIELD_Z0 = -6, FIELD_Z1 = -2;
@@ -174,17 +175,84 @@ public class WorkScenes implements Scene {
 		stage.waitTicks(20);
 		stage.shot("work_2_field_replanted");
 
-		// Le cuisinier : la viande crue du grenier revient cuite, le blé en pain.
-		waitOrExplain(stage, server -> granary(server, Items.COOKED_BEEF) > 0, 2400,
+		// Le cuisinier : la viande crue du grenier revient cuite, le blé en pain ; il en garde une petite
+		// carte au restaurant (son atelier), le reste va au grenier.
+		waitOrExplain(stage, server -> cooked(server, Items.COOKED_BEEF) > 0, 2400,
 				"le cuisinier n'a pas cuit la viande");
-		waitOrExplain(stage, server -> granary(server, Items.BREAD) > 16, 3600, "le cuisinier n'a pas fait de pain");
-		waitOrExplain(stage, server -> granary(server, Items.PUMPKIN_PIE) > 0, 3600,
+		waitOrExplain(stage, server -> cooked(server, Items.BREAD) > 16, 3600, "le cuisinier n'a pas fait de pain");
+		waitOrExplain(stage, server -> cooked(server, Items.PUMPKIN_PIE) > 0, 3600,
 				"le cuisinier n'a pas fait de tarte à la citrouille", server -> "citrouilles "
 						+ granary(server, Items.PUMPKIN) + ", canne " + granary(server, Items.SUGAR_CANE) + ", œufs "
 						+ granary(server, Items.EGG));
 		stage.look(6, Y + 2, 5.2, 4.5, Y + 0.5, 8);
 		stage.waitTicks(10);
 		stage.shot("work_3_kitchen");
+		restaurant(stage);
+	}
+
+	/**
+	 * Le restaurant : le cuisinier a gardé ses plats dans le coffre de son atelier (pas plus de {@link
+	 * com.ajustor.minecities.citizen.Restaurant#PER_DISH} de chacun) ; un fermier affamé y mange, servi par
+	 * le restaurateur, plutôt qu'au grenier. Puis un livreur arrive et la maison a un coffre vide : il y
+	 * porte des plats du restaurant.
+	 */
+	private static void restaurant(Stage stage) {
+		check(stage.compute(server -> {
+			int beef = chest(server, Items.COOKED_BEEF);
+			int bread = chest(server, Items.BREAD);
+			return beef > 0 && beef <= com.ajustor.minecities.citizen.Restaurant.PER_DISH
+					&& bread <= com.ajustor.minecities.citizen.Restaurant.PER_DISH ? null
+					: "la carte du restaurant : " + beef + " bœufs cuits, " + bread + " pains";
+		}));
+		check(stage.compute(server -> {
+			ServerLevel level = server.overworld();
+			CitizenEntity farmer = farmer(server).orElseThrow();
+			Town town = town(server);
+			java.util.List<BlockPos> pantries = TownService.pantries(level, town, farmer.resident().orElseThrow(), false);
+			farmer.setHunger(2);
+			return !pantries.isEmpty() && pantries.getFirst().equals(WORKSHOP_CHEST) ? null
+					: "le fermier ne va pas manger au restaurant : " + pantries;
+		}));
+		waitOrExplain(stage, server -> farmer(server).map(f -> f.dinedAt() > 0).orElse(false), 1200,
+				"le fermier n'a pas mangé au restaurant, servi par le cuisinier");
+		// Un livreur (une table de cartographie dans l'atelier), et un coffre vide dans la maison.
+		check(stage.compute(server -> {
+			ServerLevel level = server.overworld();
+			command(server, "setblock 4 %d 4 minecraft:cartography_table".formatted(Y));
+			command(server, "setblock -6 %d 4 minecraft:chest[facing=west]".formatted(Y));
+			Town town = town(server);
+			TownService.resurvey(level, town, WORKSHOP_PLAQUE);
+			TownService.resurvey(level, town, HOUSE_PLAQUE);
+			if (level.getBlockEntity(WORKSHOP_CHEST) instanceof Container c) {
+				Stock.insert(c, new ItemStack(Items.COOKED_BEEF, 6));
+				Stock.insert(c, new ItemStack(Items.BAKED_POTATO, 6));
+			}
+			TownService.immigrate(level, town);
+			TownService.retier(level, town);
+			return null;
+		}));
+		waitOrExplain(stage, server -> town(server).residents().values().stream().anyMatch(r -> hasJob(r, Job.COURIER)),
+				400, "pas de livreur", server -> town(server).residents() + " ;");
+		waitOrExplain(stage, server -> server.overworld().getBlockEntity(HOME_CHEST) instanceof Container c
+						&& Stock.count(c, com.ajustor.minecities.citizen.Restaurant::served) > 0, 2400,
+				"le livreur n'a pas livré de repas à la maison");
+		// Il laisse la carte au restaurant (seul le surplus de chaque plat part au grenier) : il reste de
+		// quoi servir sur place.
+		stage.waitTicks(400);
+		check(stage.compute(server -> {
+			int menu = server.overworld().getBlockEntity(WORKSHOP_CHEST) instanceof Container c
+					? Stock.count(c, com.ajustor.minecities.citizen.Restaurant::served) : 0;
+			return menu > 0 ? null : "le livreur a vidé la carte du restaurant";
+		}));
+	}
+
+	/** Ce plat, au grenier et à la carte du restaurant. */
+	private static int cooked(MinecraftServer server, Item item) {
+		return granary(server, item) + chest(server, item);
+	}
+
+	private static int chest(MinecraftServer server, Item item) {
+		return server.overworld().getBlockEntity(WORKSHOP_CHEST) instanceof Container c ? Stock.count(c, s -> s.is(item)) : 0;
 	}
 
 	private static boolean hasJob(Resident resident, Job job) {

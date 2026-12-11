@@ -30,7 +30,7 @@
    ".W      1W.",
    ".G       G.",
    ".W       W.",
-   "OW       W.",
+   "OW   ŧ   W.",
    ".PWGPWGPWP.",
    "..........."
   ],
@@ -151,7 +151,8 @@
   "f": "{floor}",
   "t": "minecraft:torch",
   "|": "{frame}[axis=x]",
-  "£": "minecities:house_plaque[facing=north]"
+  "£": "minecities:house_plaque[facing=north]",
+  "ŧ": "minecraft:wall_torch[facing=north]"
  },
  "upgrade": "minecities:house_3"
 }

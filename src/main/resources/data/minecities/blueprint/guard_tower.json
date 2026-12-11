@@ -14,7 +14,7 @@
    "QQDQQ",
    "Q   Q",
    "Q   Q",
-   "QC aQ",
+   "QC≡aQ",
    "QQQQQ"
   ],
   [
@@ -22,7 +22,7 @@
    "QQdQQ",
    "Q   Q",
    "G   G",
-   "Q   Q",
+   "Q ≡ Q",
    "QQQQQ"
   ],
   [
@@ -30,7 +30,7 @@
    "QQQQQ",
    "Q   Q",
    "Q   Q",
-   "Q   Q",
+   "Q ≡ Q",
    "QQQQQ"
   ],
   [
@@ -38,7 +38,7 @@
    "QQQQQ",
    "QQQQQ",
    "QQQQQ",
-   "QQQQQ",
+   "QQ≡QQ",
    "QQQQQ"
   ],
   [
@@ -46,7 +46,7 @@
    "QQQQQ",
    "Q   Q",
    "Q   Q",
-   "Q   Q",
+   "Q ≡ Q",
    "QQQQQ"
   ],
   [
@@ -54,7 +54,7 @@
    "QQQQQ",
    "Q   Q",
    "Q   Q",
-   "Q   Q",
+   "Q ≡ Q",
    "QQQQQ"
   ],
   [
@@ -62,7 +62,7 @@
    "QQQQQ",
    "Q   Q",
    "Q   Q",
-   "Q   Q",
+   "Q ≡ Q",
    "QQQQQ"
   ],
   [
@@ -70,7 +70,7 @@
    "QQQQQ",
    "Q   Q",
    "Q   Q",
-   "Q   Q",
+   "Q ≡ Q",
    "QQQQQ"
   ],
   [
@@ -78,7 +78,7 @@
    "QQQQQ",
    "QQQQQ",
    "QQQQQ",
-   "QQQQQ",
+   "QQ⌗QQ",
    "QQQQQ"
   ],
   [
@@ -108,6 +108,8 @@
   "a": "minecraft:fletching_table",
   "d": "{door}[facing=north,half=upper,hinge=left]",
   "f": "{floor}",
-  "£": "minecities:house_plaque[facing=north]"
+  "£": "minecities:house_plaque[facing=north]",
+  "≡": "minecraft:ladder[facing=north]",
+  "⌗": "{trapdoor}[facing=north,half=top,open=false]"
  }
 }

@@ -3,12 +3,12 @@
  "layers": [
   [
    "....^................",
-   ".QQQQQQQQQQQ.........",
-   ".QfffffffffQ...K.K.K.",
+   ".QQQQQQQQQQQ..KKKKKKK",
+   ".QfffffffffQ..KKKKKKK",
+   ".QfffffffffQ..KKKKKKK",
    ".QfffffffffQ.........",
-   ".QfffffffffQ.........",
-   ".QfffffffffQ.........",
-   "KQfffffffffQ.........",
+   ".QfffffffffQ..P...Pεε",
+   "KQfffffffffQ.......εε",
    ".QQQQQQQQQQQ.........",
    "....................."
   ],
@@ -18,8 +18,8 @@
    ".K        CK..K~KαK~K",
    ".K3       3K..KKKKKKK",
    ".K2        K.........",
-   ".KE        K..P...Pεε",
-   "KK@   N N NK.......εε",
+   ".KE        K..P...Pε ",
+   "KK@   N N NK.......ε ",
    ".ZKKZKKZKKKZ.........",
    "....................."
   ],
@@ -28,9 +28,9 @@
    ".ZIWdWWZWWIZ.........",
    ".W        +W.........",
    ".W         W.........",
-   ".I         I.........",
-   ".W1        W..P...Pε.",
-   "KW         W.......ε.",
+   ".I         I...ββγ...",
+   ".W1        W..||||| .",
+   "KW         W....... .",
    ".ZWIZWIZWIWZ.........",
    "....................."
   ],
@@ -39,8 +39,8 @@
    ".ZWWWWWZWWWZ.........",
    ".WJ        W.........",
    ".W         W.........",
-   ".W         W...ββγ...",
-   ".W         W..|||||..",
+   ".W         W...   ...",
+   ".W         W..     ..",
    "KW        JW.........",
    ".ZWWZWWZWWWZ.........",
    "....................."

@@ -3,13 +3,13 @@
  "layers": [
   [
    "....^..........",
-   ".FFFFFFFFF.....",
-   ".FfffffffF.....",
-   ".FfffffffF.....",
-   ".FfffffffF.....",
-   ".FfffffffF.....",
-   "OFfffffffF.....",
-   ".FFFFFFFFF.....",
+   ".FFFFFFFFF.βββ.",
+   ".FfffffffF.βββ.",
+   ".FfffffffF...P.",
+   ".FfffffffF.αα..",
+   ".FfffffffF.ααP.",
+   "OFfffffffF.αα..",
+   ".FFFFFFFFF...P.",
    "..............."
   ],
   [

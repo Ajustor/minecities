@@ -3,13 +3,13 @@
  "layers": [
   [
    "....^.............",
-   ".FFFFFFFFF........",
-   ".FfffffffF........",
-   ".FfffffffF........",
-   ".FfffffffF........",
-   ".FfffffffF........",
-   "OFfffffffF........",
-   ".FFFFFFFFF........",
+   ".FFFFFFFFF.P.....P",
+   ".FfffffffF..ε.....",
+   ".FfffffffF..:.....",
+   ".FfffffffF.P.....P",
+   ".FfffffffF..ε.....",
+   "OFfffffffF..:.....",
+   ".FFFFFFFFF.P.....P",
    ".................."
   ],
   [
@@ -35,25 +35,25 @@
    ".................."
   ],
   [
-   ".....J............",
-   ".PWWWWWPWP.P.....P",
-   ".W       W.α9α....",
-   ".W       W.9α9....",
-   ".W       W.P.....P",
-   ".W       W.β9β....",
-   "OW       W.9β9....",
-   ".PWWPWWPWP.P.....P",
+   ".....J...........>",
+   ".PWWWWWPWP.P.....>",
+   ".W       W.α9α...>",
+   ".W       W.9α9...>",
+   ".W       W.P.....>",
+   ".W       W.β9β...>",
+   "OW       W.9β9...>",
+   ".PWWPWWPWP.P.....>",
    ".................."
   ],
   [
-   "<..:::....><.....>",
-   "<RRRRRRRRR><.....>",
-   "<RRRRRRRRR><.....>",
-   "<RRRRRRRRR><.....>",
-   "<RRRRRRRRR><.....>",
-   "<RRRRRRRRR><.....>",
-   "ORRRRRRRRR><.....>",
-   "<RRRRRRRRR><.....>",
+   "<..:::....><..... ",
+   "<RRRRRRRRR><..... ",
+   "<RRRRRRRRR><..... ",
+   "<RRRRRRRRR><..... ",
+   "<RRRRRRRRR><..... ",
+   "<RRRRRRRRR><..... ",
+   "ORRRRRRRRR><..... ",
+   "<RRRRRRRRR><..... ",
    "<.........>......."
   ],
   [

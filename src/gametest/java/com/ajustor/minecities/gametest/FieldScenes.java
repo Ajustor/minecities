@@ -107,6 +107,22 @@ public class FieldScenes implements Scene {
 		stage.client(mc -> mc.gui.setScreen(new com.ajustor.minecities.client.screen.FieldScreen(snapshot)));
 		stage.waitTicks(10);
 		stage.shot("fields_2_menu");
+		// La fenêtre la plus étroite qu'une échelle d'interface laisse : 320 de large (640 à l'échelle 2).
+		int[] previous = new int[1];
+		stage.resize(640, 480);
+		stage.client(mc -> {
+			previous[0] = mc.options.guiScale().get();
+			mc.options.guiScale().set(2);
+			mc.resizeGui();
+			mc.gui.screen().resize(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+		});
+		stage.waitTicks(5);
+		stage.shot("fields_2b_menu_narrow");
+		stage.resize(854, 480);
+		stage.client(mc -> {
+			mc.options.guiScale().set(previous[0]);
+			mc.resizeGui();
+		});
 		stage.client(mc -> mc.gui.setScreen(null));
 
 		// Le maire change la culture (une culture inconnue est refusée), puis supprime le champ.

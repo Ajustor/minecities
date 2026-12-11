@@ -3,12 +3,12 @@
  "layers": [
   [
    "....^.........",
-   ".FFFFFFFFF....",
-   ".FfffffffF....",
+   ".FFFFFFFFF...P",
+   ".FfffffffF..P.",
    ".FfffffffF.βββ",
    ".FfffffffF.βββ",
    ".FfffffffF.βββ",
-   "OFfffffffF....",
+   "OFfffffffF.β.P",
    ".FFFFFFFFF.OO.",
    ".............."
   ],

@@ -108,6 +108,9 @@ KEY = {
     "*": "minecraft:campfire[lit=true,signal_fire=false,facing=north]",
     "-": "{carpet}",
     "+": "minecraft:potted_poppy",
+    "≡": "minecraft:ladder[facing=north]",
+    "ŧ": "minecraft:wall_torch[facing=north]",
+    "⌗": "{trapdoor}[facing=north,half=top,open=false]",
     "|": "{frame}[axis=x]",
     # Le mobilier (v1.3) : rien qui soit un poste de travail, pour ne pas créer d'emploi par mégarde.
     "A": "minecraft:crafting_table",
@@ -331,7 +334,9 @@ def monument(name, layers):
 def tower():
     """
     La tour de garde : 5 x 5, en pierre taillée. En bas, une salle (la table d'archerie, un coffre pour
-    les flèches) ; un fût plein ; en haut, une plateforme crénelée où l'archer prend son poste.
+    les flèches) ; un fût plein ; en haut, une plateforme crénelée où l'archer prend son poste. Une
+    échelle, contre le mur du fond entre le coffre et la table, traverse le plafond et la plateforme :
+    le joueur aussi monte au créneau.
     """
     w = d = 5
     layers = []
@@ -369,6 +374,10 @@ def tower():
         crenels[z][x] = "Q"
     layers.append(crenels)
     layers.append(grid(w, d, " "))  # de l'air pour l'archer debout
+    for layer in layers[1:-3]:  # de la salle jusque sous la plateforme, à travers le plafond
+        layer[d - 2][2] = "≡"
+    # Dans la plateforme, une trappe : fermée, la tour reste close ; ouverte, elle prolonge l'échelle.
+    layers[-3][d - 2][2] = "⌗"
     return layers
 
 
@@ -437,6 +446,21 @@ def levelled(level, w, d, door_x=3, beds=(), extras=None):
         y = 3 if m["light"] == "J" else 1
         if layers[y][z][x] == " " and (y == 3 or layers[1][z][x] == " "):
             layers[y][z][x] = m["light"]
+    # Chaque lit bien éclairé (le bonheur compte une maison sombre sous 6 de lumière, au lit), la lumière
+    # d'un lit voisin comprise : au-dessus de celui qui en manquerait, une torche au mur du fond (pas de
+    # fer pour les premiers niveaux), sinon une lanterne pendue au plafond.
+    for (x, z) in beds:
+        head = (x, 1, z + 1)
+        lit = [(lx, ly, lz, 15 if ch == "J" else 14) for ly in (1, 2, 3)
+               for lz, row in enumerate(layers[ly]) for lx, ch in enumerate(row) if ch in "Jtŧ"]
+        if max([e - sum(abs(a - b) for a, b in zip(head, (lx, ly, lz))) for lx, ly, lz, e in lit] + [0]) >= 8:
+            continue
+        walls = [tx for tx in (x, x - 1, x + 1) if z + 2 == d - 1 and 0 < tx < w - 1
+                 and layers[2][d - 1][tx] in (m["wall"], m["corner"]) and layers[2][z + 1][tx] == " "]
+        if m["light"] == "t" and walls:
+            layers[2][z + 1][walls[0]] = "ŧ"
+        elif layers[3][z + 1][x] == " ":
+            layers[3][z + 1][x] = "J"
     for (x, y, z), ch in extras.items():
         layers[y][z][x] = ch
     ceiling = grid(w, d, m["ceiling"])
@@ -864,6 +888,9 @@ def main():
         kept.append((name, data))
     prints = kept
 
+    for name, data in prints:
+        data["layers"] = ground_yards(data["layers"], data["key"])
+
     if ONLY is not None:
         # Vérification seule (la signature est passée) et l'aperçu demandé : rien n'est écrit.
         for name, data in prints:
@@ -877,6 +904,120 @@ def main():
         path = OUT / f"{name}.json"
         path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
         print(path.relative_to(ROOT))
+
+
+def ground_yards(layers, key):
+    """
+    Pose au sol ce qui se dresse dehors. La couche 0 est posée un bloc au-dessus du terrain (la
+    fondation surélève le plancher) : une clôture, une meule de foin, un four à briques… qui commence en
+    couche 1 au-dessus d'une case laissée telle quelle (« . ») flotterait d'un bloc. Chaque élément
+    extérieur d'un seul tenant (ses blocs reliés entre eux, sur des colonnes sans plancher) qui
+    commence en couche 1 descend d'un bloc ; ce qui pend du bâtiment (débord de toit, lanternes,
+    plaque) commence plus haut et ne bouge pas.
+    """
+    grid3 = [[list(row) for row in layer] for layer in layers]
+    height, depth, width = len(grid3), len(grid3[0]), len(grid3[0][0])
+
+    def solid(y, z, x):
+        ch = grid3[y][z][x]
+        return ch not in ". " and key.get(ch) != "minecraft:air"
+
+    # Le bâtiment : la tache d'un seul tenant de la couche 0 (fondation, plancher, perron) sous la porte.
+    # Tout le reste est dehors, y compris un fond de cuve déjà posé au sol.
+    best, seen0, best_door = set(), set(), False
+    for z0 in range(depth):
+        for x0 in range(width):
+            if (z0, x0) in seen0 or grid3[0][z0][x0] == ".":
+                continue
+            blob, todo = set(), [(z0, x0)]
+            while todo:
+                z, x = todo.pop()
+                if (z, x) in blob or not (0 <= z < depth and 0 <= x < width) or grid3[0][z][x] == ".":
+                    continue
+                blob.add((z, x))
+                todo += [(z + 1, x), (z - 1, x), (z, x + 1), (z, x - 1)]
+            seen0 |= blob
+            # Celle de la porte d'abord (un enclos peut être plus grand que la maison), sinon la plus grande.
+            door = any(y < height and key.get(grid3[y][z][x], "").startswith("{door}")
+                       for z, x in blob for y in (1, 2))
+            if (door, len(blob)) > (best_door, len(best)):
+                best, best_door = blob, door
+
+    def outdoor(z, x):
+        return (z, x) not in best
+
+    # Les éléments, tous relevés sur le plan d'origine avant de rien déplacer (un élément descendu ne
+    # redescend pas).
+    seen, parts, grounded = set(), [], []
+    for y0 in range(height):
+        for z0 in range(depth):
+            for x0 in range(width):
+                if (y0, z0, x0) in seen or not outdoor(z0, x0) or not solid(y0, z0, x0):
+                    continue
+                part, todo = set(), [(y0, z0, x0)]
+                while todo:
+                    c = todo.pop()
+                    if c in part:
+                        continue
+                    part.add(c)
+                    y, z, x = c
+                    for dy, dz, dx in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+                        n = (y + dy, z + dz, x + dx)
+                        if 0 <= n[0] < height and 0 <= n[1] < depth and 0 <= n[2] < width \
+                                and outdoor(n[1], n[2]) and solid(*n) and n not in part:
+                            todo.append(n)
+                seen |= part
+                if min(y for y, _, _ in part) == 1:
+                    parts.append(part)
+                elif min(y for y, _, _ in part) == 0:
+                    grounded.append(part)
+
+    def attached(part):
+        """Relié au bâtiment au-dessus de la couche 1 (un appentis sous le débord du toit)."""
+        for y, z, x in part:
+            for dy, dz, dx in ((1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+                n = (y + dy, z + dz, x + dx)
+                if n[0] >= 2 and n[0] < height and 0 <= n[1] < depth and 0 <= n[2] < width \
+                        and not outdoor(n[1], n[2]) and solid(*n):
+                    return True
+        return False
+
+    # Chaque colonne d'un élément libre descend d'un bloc, de la couche 1 à son plus haut bloc, l'air
+    # exigé compris (la bouche d'un four) ; la case libérée en haut devient de l'air exigé : la
+    # réparation d'un bâtiment déjà bâti y retire le bloc qui flottait. Un élément accroché au bâtiment
+    # reste où il est : ses poteaux sont prolongés jusqu'au sol.
+    out = [[list(row) for row in layer] for layer in grid3]
+    for part in parts:
+        if attached(part):
+            for y, z, x in part:
+                if y == 1:
+                    out[0][z][x] = grid3[1][z][x]
+            continue
+        tops = {}
+        for y, z, x in part:
+            tops[(z, x)] = max(tops.get((z, x), 0), y)
+        for (z, x), top in tops.items():
+            for y in range(1, top + 1):
+                out[y - 1][z][x] = grid3[y][z][x]
+            out[top][z][x] = " "
+    # Un élément déjà posé au sol par endroits (un jardin sur son herbe, une cuve sur son fond) : ce qui
+    # en dépasse en couche 1 au-dessus du vide reçoit un appui, le sol voisin (l'herbe sous la clôture,
+    # le fond sous le rebord), ou le bloc lui-même pour un poteau ou une bûche sans voisin.
+    for part in grounded:
+        for y, z, x in part:
+            if y != 1 or grid3[0][z][x] != "." or any(h in key.get(grid3[1][z][x], "") for h in HANGING):
+                continue
+            near = [grid3[0][z + dz][x + dx] for dz in (-1, 0, 1) for dx in (-1, 0, 1)
+                    if 0 <= z + dz < depth and 0 <= x + dx < width and (0, z + dz, x + dx) in part]
+            own = grid3[1][z][x]
+            post = key.get(own, "").startswith("{frame}")
+            out[0][z][x] = own if post or not near else max(set(near), key=near.count)
+    return [["".join(row) for row in layer] for layer in out]
+
+
+# Ce qui pend (lanternes, torches murales, plaques, bannières, trappes, échelles, laine qui sèche).
+HANGING = ("hanging=true", "wall_torch", "house_plaque", "trapdoor", "ladder", "wall_banner", "_wall_sign",
+           "_wool", "dried_kelp")
 
 
 def preview(name, data):

@@ -4,24 +4,24 @@
   [
    "....^..................",
    ".XXXXXXXXXXXXX.........",
+   ".XfffffffffffX..P.....P",
    ".XfffffffffffX.........",
-   ".XfffffffffffX.........",
-   ".XfffffffffffX.........",
-   ".XfffffffffffX.........",
-   "KXfffffffffffX.........",
-   ".XXXXXXXXXXXXX.........",
-   "......................."
+   ".XfffffffffffX..EEEgEE.",
+   ".XfffffffffffX..E....E.",
+   "KXfffffffffffX..E...9E.",
+   ".XXXXXXXXXXXXX..E...9E.",
+   "................EEEEEE."
   ],
   [
    ".... ..................",
    ".VWWDWWVWWVWWV.........",
-   ".W          CW..P.....P",
+   ".W          CW..Pζ.β.δP",
    ".W9         @W.........",
-   ".W9         9W..EEEgEE.",
-   ".W2          W..E....E.",
-   "KWE2 Az z z zW..E...9E.",
-   ".VWWVWWVWWVWWV..E...9E.",
-   "................EEEEEE."
+   ".W9         9W..      .",
+   ".W2          W.. .... .",
+   "KWE2 Az z z zW.. ...  .",
+   ".VWWVWWVWWVWWV.. ...9 .",
+   "................      ."
   ],
   [
    "...£...................",
@@ -31,13 +31,13 @@
    ".H           H.........",
    ".W           W.........",
    "KW1          W.........",
-   ".VWHVWHVWHVWWV......9..",
+   ".VWHVWHVWHVWWV...... ..",
    "......................."
   ],
   [
    ".....J.................",
-   ".VWWWWWVWWVWWV.........",
-   ".WJ          W..Pζ.β.δP",
+   ".VWWWWWVWWVWWV....θ.η..",
+   ".WJ          W..|||||||",
    ".W           W.........",
    ".W           W.........",
    ".W           W.........",
@@ -47,8 +47,8 @@
   ],
   [
    "{..:::........}........",
-   "{RRR$RRRRRRRRR}...θ.η..",
-   "{RRRRRRRRRRRRR}.|||||||",
+   "{RRR$RRRRRRRRR}... . ..",
+   "{RRRRRRRRRRRRR}.]     ]",
    "{RRRRRRRRRRRRR}........",
    "{RRRRRRRRRRRRR}........",
    "{RRRRRRRRRRRRR}........",
@@ -59,7 +59,7 @@
   [
    ".{...........}.........",
    ".{|||||||||||}.........",
-   ".{           }..].....]",
+   ".{           }.. ..... ",
    ".{           }.........",
    ".{           }.........",
    ".{           }.........",

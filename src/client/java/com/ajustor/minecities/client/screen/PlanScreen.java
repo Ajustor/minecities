@@ -19,7 +19,9 @@ import java.util.List;
  * tourner, valider ou abandonner le chantier proposé. Le serveur revérifie chaque demande.
  */
 public class PlanScreen extends Screen {
-	private static final int WIDTH = 340;
+	/** La largeur voulue ; moins si la fenêtre, à l'échelle d'interface choisie, est plus étroite. */
+	private static final int MAX_WIDTH = 340;
+	private int panelWidth = MAX_WIDTH;
 	private static final int HEIGHT = 230;
 	private static final int ROWS = 5;
 	private static final int ROW = 22;
@@ -82,7 +84,8 @@ public class PlanScreen extends Screen {
 
 	@Override
 	protected void init() {
-		left = (width - WIDTH) / 2;
+		panelWidth = Math.min(MAX_WIDTH, width - 8);
+		left = (width - panelWidth) / 2;
 		top = (height - HEIGHT) / 2;
 		addRenderableWidget(Button.builder(Component.translatable("screen.minecities.plans.style",
 				Component.translatable("style.minecities." + STYLES[style])), b -> {
@@ -100,7 +103,7 @@ public class PlanScreen extends Screen {
 			TownSnapshot.PlanRow row = shown(first);
 			Button choose = addRenderableWidget(Button.builder(Component.translatable("screen.minecities.plan.choose"),
 					b -> send("select:" + STYLES[style] + ":" + row.id(), true))
-					.bounds(left + WIDTH - 74, y, 64, 16).build());
+					.bounds(left + panelWidth - 74, y, 64, 16).build());
 			choose.active = plan.manager() && row.locked().isEmpty();
 			y += ROW;
 		}
@@ -117,12 +120,12 @@ public class PlanScreen extends Screen {
 			Button previous = addRenderableWidget(Button.builder(Component.literal("<"), b -> {
 				page--;
 				rebuildWidgets();
-			}).bounds(left + WIDTH - 54, bottom, 20, 18).build());
+			}).bounds(left + panelWidth - 54, bottom, 20, 18).build());
 			previous.active = page > 0;
 			Button next = addRenderableWidget(Button.builder(Component.literal(">"), b -> {
 				page++;
 				rebuildWidgets();
-			}).bounds(left + WIDTH - 30, bottom, 20, 18).build());
+			}).bounds(left + panelWidth - 30, bottom, 20, 18).build());
 			next.active = page < pages - 1;
 		}
 	}
@@ -142,8 +145,8 @@ public class PlanScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		graphics.fill(left - 3, top - 3, left + WIDTH + 3, top + HEIGHT + 3, EDGE);
-		graphics.fill(left, top, left + WIDTH, top + HEIGHT, PAPER);
+		graphics.fill(left - 3, top - 3, left + panelWidth + 3, top + HEIGHT + 3, EDGE);
+		graphics.fill(left, top, left + panelWidth, top + HEIGHT, PAPER);
 		graphics.text(font, Component.translatable("screen.minecities.plan.title", plan.town()), left + 10, top + 9,
 				INK, false);
 		TownSnapshot.PlanRow chosen = plan.plans().stream().filter(p -> p.id().equals(plan.blueprint())).findFirst()
@@ -153,12 +156,12 @@ public class PlanScreen extends Screen {
 						Component.translatableWithFallback(chosen.key(), chosen.fallback()),
 						Component.translatable("style.minecities." + plan.style()));
 		graphics.text(font, current, left + 10, top + 24, chosen == null ? FADED : ACCENT, false);
-		graphics.fill(left + 8, top + 36, left + WIDTH - 8, top + 37, EDGE);
+		graphics.fill(left + 8, top + 36, left + panelWidth - 8, top + 37, EDGE);
 		int y = top + 68;
 		for (TownSnapshot.PlanRow first : visible()) {
 			TownSnapshot.PlanRow row = shown(first);
 			if (row.id().equals(plan.blueprint())) {
-				graphics.fill(left + 8, y - 4, left + WIDTH - 8, y + ROW - 4, CHOSEN);
+				graphics.fill(left + 8, y - 4, left + panelWidth - 8, y + ROW - 4, CHOSEN);
 			}
 			graphics.text(font, Component.translatableWithFallback(row.key(), row.fallback()), left + 14, y,
 					row.locked().isEmpty() ? INK : FADED, false);
@@ -170,7 +173,7 @@ public class PlanScreen extends Screen {
 					: Component.translatable("screen.minecities.plans.locked", Component.translatable(row.locked()));
 			graphics.text(font, detail, left + 22, y + 9, row.locked().isEmpty() ? ACCENT : BAD, false);
 			// Au survol : ce que le bâtiment coûte dans le style choisi (MC-76).
-			if (mouseX >= left + 8 && mouseX < left + WIDTH - 8 && mouseY >= y - 4 && mouseY < y + ROW - 4) {
+			if (mouseX >= left + 8 && mouseX < left + panelWidth - 8 && mouseY >= y - 4 && mouseY < y + ROW - 4) {
 				graphics.setComponentTooltipForNextFrame(font, PlanCosts.tooltip(row.id(), STYLES[style]), mouseX, mouseY);
 			}
 			y += ROW;
@@ -178,7 +181,7 @@ public class PlanScreen extends Screen {
 		Component hint = !plan.manager() ? Component.translatable("screen.minecities.managers_only")
 				: plan.proposal() ? Component.translatable("screen.minecities.plan.hint.proposal")
 				: Component.translatable("screen.minecities.plan.hint.place");
-		List<net.minecraft.util.FormattedCharSequence> lines = font.split(hint, WIDTH - 20);
+		List<net.minecraft.util.FormattedCharSequence> lines = font.split(hint, panelWidth - 20);
 		int hintY = top + HEIGHT - 30 - 10 * lines.size();
 		for (net.minecraft.util.FormattedCharSequence line : lines) {
 			graphics.text(font, line, left + 10, hintY, FADED, false);

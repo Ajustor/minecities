@@ -6,33 +6,33 @@
    ".XXXXXXXXXXXXXKK",
    ".XfffffffffffXKK",
    ".XfffffffffffX..",
-   ".XfffffffffffX..",
-   ".XfffffffffffX..",
-   "KXfffffffffffX..",
-   ".XXXXXXXXXXXXX..",
-   "................"
+   ".XfffffffffffX.:",
+   ".XfffffffffffX.:",
+   "KXfffffffffffX.:",
+   ".XXXXXXXXXXXXX.:",
+   "...............E"
   ],
   [
    ".... ...........",
    ".VWWDWWVWWVWWVIK",
    ".W          CWKK",
    ".W;         5W..",
-   ".W;         2W.:",
-   ".W3          W.:",
-   "KWE; @s s s sW.:",
-   ".VWWVWWVWWVWWV.:",
-   "...............E"
+   ".W;         2W.ε",
+   ".W3          W.α",
+   "KWE; @s s s sW.β",
+   ".VWWVWWVWWVWWV.γ",
+   "...............]"
   ],
   [
    "...£............",
    ".VHWdWWVWWVWHVKK",
    ".W          +WKK",
    ".W           W..",
-   ".H           H.ε",
-   ".W           W.α",
-   "KW1          W.β",
-   ".VWHVWHVWHVWWV.γ",
-   "...............]"
+   ".H           H. ",
+   ".W           W. ",
+   "KW1          W. ",
+   ".VWHVWHVWHVWWV. ",
+   "............... "
   ],
   [
    ".....J..........",

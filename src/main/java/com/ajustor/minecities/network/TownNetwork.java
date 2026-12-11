@@ -137,6 +137,10 @@ public final class TownNetwork {
 		}
 		long employed = residents.values().stream().filter(r -> r.job().isPresent()).count();
 		int meals = TownService.granary(level, town).map(TownService::countMeals).orElse(0);
+		// Et ce que les restaurants ont à la carte.
+		for (com.ajustor.minecities.town.House restaurant : com.ajustor.minecities.citizen.Restaurant.of(town)) {
+			meals += com.ajustor.minecities.citizen.Restaurant.stock(level, restaurant);
+		}
 		long now = level.getGameTime();
 		Chronicle chronicle = town.chronicle();
 		com.ajustor.minecities.town.Families.Growth growth = com.ajustor.minecities.town.Families.growth(town, now,
@@ -150,7 +154,48 @@ public final class TownNetwork {
 		return new TownSnapshot(town.hall(), town.name(), town.tier().translationKey(), town.population(),
 				town.citizens(), town.villagers(), town.capacity(), town.homes().size(), town.workstations(),
 				(int) employed, meals, town.canManage(player.getUUID()), life, council(level, town, player), rows, buildings, requests,
-				plans(level, town), members(town, player), ballot(level, town, player), map(town), NextStep.of(level, town));
+				plans(level, town), members(town, player), ballot(level, town, player), map(town), NextStep.of(level, town),
+				jobs(level, town));
+	}
+
+	/**
+	 * L'outil de son ancien métier, qui ne sert plus au nouveau, va aux réserves (l'entrepôt, sinon le
+	 * grenier) : son successeur l'y trouvera. Sans place, il le garde dans ses poches.
+	 */
+	private static void stowOldTool(ServerLevel level, Town town, CitizenEntity citizen, Resident before,
+			com.ajustor.minecities.town.Job job) {
+		net.minecraft.world.item.ItemStack hand = citizen.getMainHandItem();
+		boolean oldTool = before.job().flatMap(j -> j.job().tool()).filter(t -> t.test(hand)).isPresent();
+		if (hand.isEmpty() || !oldTool || job.tool().filter(t -> t.test(hand)).isPresent()) {
+			return;
+		}
+		net.minecraft.world.item.ItemStack rest = hand.copy();
+		List<BlockPos> stores = new ArrayList<>(town.warehouseContainers());
+		stores.add(town.hall());
+		for (BlockPos store : stores) {
+			if (rest.isEmpty()) {
+				break;
+			}
+			net.minecraft.world.item.ItemStack left = rest;
+			rest = com.ajustor.minecities.town.Storage.container(level, store)
+					.map(c -> com.ajustor.minecities.town.Stock.insert(c, left)).orElse(left);
+		}
+		citizen.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+		if (!rest.isEmpty()) {
+			citizen.carry(rest);
+		}
+	}
+
+	/** Les métiers dont la ville a des postes ouverts, et combien sont libres ({@code <métier>:<libres>}). */
+	public static List<String> jobs(ServerLevel level, Town town) {
+		Map<com.ajustor.minecities.town.Job, List<Resident.Employment>> free = town.vacancies(level.getGameTime());
+		java.util.Set<com.ajustor.minecities.town.Job> jobs = java.util.EnumSet.noneOf(com.ajustor.minecities.town.Job.class);
+		town.houses().forEach(h -> h.workstations().forEach(w -> jobs.add(w.job())));
+		if (!town.yards().isEmpty()) {
+			jobs.add(com.ajustor.minecities.town.Job.BUILDER);
+		}
+		return jobs.stream().filter(j -> j.unlockedAt(town.tier()))
+				.map(j -> j.serializedName() + ":" + free.getOrDefault(j, List.of()).size()).toList();
 	}
 
 	/** La carte du territoire : seulement cette ville, dans sa dimension. */
@@ -277,13 +322,21 @@ public final class TownNetwork {
 		}
 		List<String> partners = new ArrayList<>();
 		List<Boolean> open = new ArrayList<>();
+		// Où en sont les caravanes de chaque accord : une ligne, et le détail en infobulle.
+		List<Component> routes = new ArrayList<>();
+		List<List<Component>> routeTips = new ArrayList<>();
 		// Les autres villes, et l'accord que la nôtre leur a proposé (MC-75).
 		List<String> towns = new ArrayList<>();
 		List<Boolean> offered = new ArrayList<>();
 		for (Town other : Towns.get(level.getServer()).all()) {
 			if (town.partners().contains(other.id()) || other.partners().contains(town.id())) {
 				partners.add(other.name());
-				open.add(com.ajustor.minecities.town.Trade.trading(town, other));
+				boolean trading = com.ajustor.minecities.town.Trade.trading(town, other);
+				open.add(trading);
+				List<Component> tip = new ArrayList<>();
+				routes.add(trading ? route(level, town, other, tip)
+						: Component.translatable("screen.minecities.council.pending", other.name()));
+				routeTips.add(tip);
 			}
 			if (!other.id().equals(town.id())) {
 				towns.add(other.name());
@@ -296,7 +349,64 @@ public final class TownNetwork {
 				ledger.taxes(), ledger.wages(), ledger.works(), com.ajustor.minecities.town.Budget.inTaxBox(level, town),
 				towns, offered, viewer != null && town.mayor().equals(viewer.getUUID()), !town.election().disabled(),
 				town.specialty().serializedName(), com.ajustor.minecities.town.Specialty.daysLeft(town.specialtyChanged(),
-						level.getGameTime()));
+						level.getGameTime()), routes, routeTips);
+	}
+
+	/**
+	 * Où en sont les caravanes entre ces deux villes : la ligne de l'accord (combien sont en route, la plus
+	 * avancée), et dans tip, pour chacune, son sens, son avancement, où elle est, quand elle arrivera, ce
+	 * qu'elle porte et qui l'escorte.
+	 */
+	public static Component route(ServerLevel level, Town town, Town other, List<Component> tip) {
+		List<com.ajustor.minecities.caravan.Caravan> going = com.ajustor.minecities.caravan.Caravans
+				.get(level.getServer()).active().stream()
+				.filter(c -> c.from().equals(town.id()) && c.to().equals(other.id())
+						|| c.from().equals(other.id()) && c.to().equals(town.id()))
+				.toList();
+		if (going.isEmpty()) {
+			tip.add(Component.translatable("screen.minecities.council.caravan.none.tooltip"));
+			return Component.translatable("screen.minecities.council.caravan.none", other.name());
+		}
+		int best = 0;
+		for (com.ajustor.minecities.caravan.Caravan caravan : going) {
+			double length = Math.max(1, com.ajustor.minecities.caravan.Itinerary.length(caravan.path()));
+			double traveled = Math.min(length, caravan.traveled());
+			int percent = (int) Math.floor(100 * traveled / length);
+			best = Math.max(best, percent);
+			boolean outbound = caravan.from().equals(town.id());
+			if (!tip.isEmpty()) {
+				tip.add(Component.empty());
+			}
+			tip.add(Component.translatable(outbound ? "screen.minecities.council.caravan.to"
+					: "screen.minecities.council.caravan.from", other.name(), percent, (int) traveled, (int) length)
+					.withStyle(ChatFormatting.YELLOW));
+			BlockPos at = BlockPos.containing(com.ajustor.minecities.caravan.Itinerary.at(caravan.path(), traveled));
+			tip.add(Component.translatable("screen.minecities.council.caravan.at", at.getX(), at.getZ()));
+			if (com.ajustor.minecities.caravan.Caravans.fighting(caravan.id())) {
+				tip.add(Component.translatable("screen.minecities.council.caravan.fighting")
+						.withStyle(ChatFormatting.RED));
+			} else if (caravan.arrived()) {
+				tip.add(Component.translatable("screen.minecities.council.caravan.waiting"));
+			} else {
+				long eta = com.ajustor.minecities.caravan.Caravans.eta(length - traveled, level.getOverworldClockTime());
+				tip.add(Component.translatable("screen.minecities.council.caravan.eta", Math.max(1, (eta + 1199) / 1200)));
+				if (com.ajustor.minecities.citizen.SleepInBedGoal.isNight(level)) {
+					tip.add(Component.translatable("screen.minecities.council.caravan.camping"));
+				}
+			}
+			List<net.minecraft.world.item.ItemStack> load = new ArrayList<>(caravan.cargo());
+			load.addAll(caravan.wares());
+			if (!load.isEmpty()) {
+				tip.add(Component.translatable("screen.minecities.council.caravan.cargo",
+						com.ajustor.minecities.caravan.Caravans.describe(load)));
+			}
+			if (caravan.escort() > 0) {
+				tip.add(Component.translatable("screen.minecities.council.caravan.escort", caravan.escort()));
+			}
+		}
+		return going.size() == 1
+				? Component.translatable("screen.minecities.council.caravan.one", other.name(), best)
+				: Component.translatable("screen.minecities.council.caravan.many", other.name(), going.size(), best);
 	}
 
 	/** « x,y,z » en position ; vide si la demande est mal formée. */
@@ -372,6 +482,36 @@ public final class TownNetwork {
 		}
 		if (decision) {
 			decided.ifPresent(r -> player.sendSystemMessage(r.copy().withStyle(ChatFormatting.RED)));
+			open(level, town, player);
+			return;
+		}
+		if (payload.action().startsWith("job:")) {
+			// « job:<métier> » : le maire (ou un adjoint) donne ce métier à ce citoyen, à un poste libre.
+			if (!town.canManage(player.getUUID())) {
+				return;
+			}
+			Optional<com.ajustor.minecities.town.Job> job = com.ajustor.minecities.town.Job
+					.fromSerializedName(payload.action().substring(4));
+			Optional<Resident> resident = town.resident(payload.request());
+			if (job.isEmpty() || resident.isEmpty()) {
+				return;
+			}
+			Component name = Component.translatable(job.get().translationKey());
+			Optional<Resident.Employment> post = town.reassign(payload.request(), job.get(), level.getGameTime());
+			if (post.isEmpty()) {
+				player.sendSystemMessage(Component.translatable("message.minecities.job.no_post", resident.get().name(),
+						name).withStyle(ChatFormatting.RED));
+			} else {
+				player.sendSystemMessage(Component.translatable("message.minecities.job.changed", resident.get().name(),
+						name, post.get().station().toShortString()).withStyle(ChatFormatting.GREEN));
+				if (level.getEntity(payload.request()) instanceof CitizenEntity citizen) {
+					citizen.say("hired", Component.translatable("speech.minecities.hired", name));
+					stowOldTool(level, town, citizen, resident.get(), job.get());
+				}
+				// Son ancien poste revient à un sans-emploi, s'il y en a un.
+				TownService.retier(level, town);
+				Towns.get(level.getServer()).changed();
+			}
 			open(level, town, player);
 			return;
 		}

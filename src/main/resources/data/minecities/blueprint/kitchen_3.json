@@ -6,10 +6,10 @@
    ".QQQQQQQQQQQKK",
    ".QfffffffffQKK",
    ".QfffffffffQ..",
-   ".QfffffffffQ..",
-   ".QfffffffffQ..",
-   "KQfffffffffQ..",
-   ".QQQQQQQQQQQ..",
+   ".QfffffffffQ.:",
+   ".QfffffffffQ.:",
+   "KQfffffffffQ.:",
+   ".QQQQQQQQQQQ.E",
    ".............."
   ],
   [
@@ -17,10 +17,10 @@
    ".ZKKDKKZKKKZIK",
    ".K        CKKK",
    ".K;       5K..",
-   ".K;        K.:",
-   ".K3        K.:",
-   "KKE   s s sK.:",
-   ".ZKKZKKZKKKZ.E",
+   ".K;        K.δ",
+   ".K3        K.ε",
+   "KKE   s s sK.α",
+   ".ZKKZKKZKKKZ.]",
    ".............."
   ],
   [
@@ -28,10 +28,10 @@
    ".ZIWdWWZWWIZKK",
    ".W        +WKK",
    ".W         W..",
-   ".I         I.δ",
-   ".W         W.ε",
-   "KW1        W.α",
-   ".ZWIZWIZWIWZ.]",
+   ".I         I. ",
+   ".W         W. ",
+   "KW1        W. ",
+   ".ZWIZWIZWIWZ. ",
    ".............."
   ],
   [

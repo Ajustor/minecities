@@ -542,6 +542,45 @@ public final class Town {
 		return hired;
 	}
 
+	/**
+	 * Les postes libres, par métier ouvert à ce palier (ceux des bâtiments, et les postes isolés pour le
+	 * bâtisseur).
+	 */
+	public Map<Job, List<Resident.Employment>> vacancies(long now) {
+		Set<BlockPos> taken = new HashSet<>();
+		residents.values().forEach(r -> r.job().ifPresent(j -> taken.add(j.station())));
+		Map<Job, List<Resident.Employment>> open = new java.util.EnumMap<>(Job.class);
+		for (House house : houses.values()) {
+			for (House.Workstation station : house.workstations()) {
+				if (station.job().unlockedAt(tier) && !taken.contains(station.pos())) {
+					open.computeIfAbsent(station.job(), j -> new ArrayList<>())
+							.add(new Resident.Employment(station.job(), house.plaque(), station.pos(), now));
+				}
+			}
+		}
+		if (Job.BUILDER.unlockedAt(tier)) {
+			yards.stream().filter(y -> !taken.contains(y)).forEach(yard -> open
+					.computeIfAbsent(Job.BUILDER, j -> new ArrayList<>())
+					.add(new Resident.Employment(Job.BUILDER, yard, yard, now)));
+		}
+		return open;
+	}
+
+	/**
+	 * Le maire change le métier d'un citoyen adulte : il quitte son poste (qu'un sans-emploi prendra) pour
+	 * un poste libre de ce métier. Vide s'il n'y en a pas, ou si ce n'est pas un adulte de la ville.
+	 */
+	public Optional<Resident.Employment> reassign(UUID citizen, Job job, long now) {
+		Resident resident = residents.get(citizen);
+		if (resident == null || resident.isChild()
+				|| resident.job().filter(j -> j.job() == job).isPresent()) {
+			return Optional.empty();
+		}
+		Optional<Resident.Employment> post = vacancies(now).getOrDefault(job, List.of()).stream().findFirst();
+		post.ifPresent(p -> residents.put(citizen, resident.employed(p)));
+		return post;
+	}
+
 	/** Les emplois dont on ne sait pas depuis quand ils durent (une ancienne sauvegarde) partent d'aujourd'hui. */
 	public void stampHires(long now) {
 		residents.replaceAll((id, r) -> r.job().filter(j -> j.hiredAt() < 0).map(j -> r.employed(j.hired(now)))
@@ -939,11 +978,78 @@ public final class Town {
 		for (UUID[] couple : couples()) {
 			Resident a = residents.get(couple[0]);
 			Resident b = residents.get(couple[1]);
-			if ((a.home().isEmpty() || !a.home().equals(b.home())) && moveInTogether(couple[0], couple[1])) {
+			if ((a.home().isEmpty() || !a.home().equals(b.home())) ? moveInTogether(couple[0], couple[1])
+					: moveToRoomierHome(couple[0], couple[1])) {
 				moved.add(couple);
 			}
 		}
 		return moved;
+	}
+
+	/**
+	 * Une femme et un homme logés ensemble, sans lit libre chez eux pour un enfant, déménagent (avec leurs
+	 * enfants) dans une maison où il en reste un : de préférence une maison vide, sinon la plus grande.
+	 * Pas chez une autre famille. Faux s'ils restent.
+	 */
+	private boolean moveToRoomierHome(UUID a, UUID b) {
+		Resident ra = residents.get(a);
+		Resident rb = residents.get(b);
+		if (ra.gender() == rb.gender() || ra.home().isEmpty() || freeBedIn(ra.home().get()).isPresent()) {
+			return false;
+		}
+		BlockPos home = ra.home().get();
+		List<UUID> children = new ArrayList<>();
+		boolean otherCouple = false;
+		for (Map.Entry<UUID, Resident> e : residents.entrySet()) {
+			Resident r = e.getValue();
+			if (e.getKey().equals(a) || e.getKey().equals(b) || !r.home().filter(home::equals).isPresent()) {
+				continue;
+			}
+			if (r.isChild()) {
+				children.add(e.getKey());
+			} else if (r.spouse().isPresent()) {
+				otherCouple = true;
+			}
+		}
+		// Deux couples sous le même toit : on ne sait pas à qui sont les enfants, personne ne part.
+		if (otherCouple && !children.isEmpty()) {
+			return false;
+		}
+		Set<BlockPos> taken = new HashSet<>(reservedBeds);
+		Map<BlockPos, Integer> lodgers = new HashMap<>();
+		residents.values().forEach(r -> {
+			r.bed().ifPresent(taken::add);
+			r.home().ifPresent(h -> lodgers.merge(h, 1, Integer::sum));
+		});
+		Set<BlockPos> families = familyHomes(a);
+		House best = null;
+		List<BlockPos> bestFree = List.of();
+		boolean bestEmpty = false;
+		for (House house : houses.values()) {
+			if (house.plaque().equals(home) || families.contains(house.plaque()) || !house.isHome()) {
+				continue;
+			}
+			List<BlockPos> free = house.beds().stream().filter(bed -> !taken.contains(bed)).toList();
+			// Eux deux, leurs enfants, et un lit de plus pour le prochain.
+			if (free.size() < 3 + children.size()) {
+				continue;
+			}
+			boolean empty = lodgers.getOrDefault(house.plaque(), 0) == 0;
+			if (best == null || empty && !bestEmpty || empty == bestEmpty && free.size() > bestFree.size()) {
+				best = house;
+				bestFree = free;
+				bestEmpty = empty;
+			}
+		}
+		if (best == null) {
+			return false;
+		}
+		residents.put(a, ra.housed(best.plaque(), bestFree.get(0)));
+		residents.put(b, rb.housed(best.plaque(), bestFree.get(1)));
+		for (int i = 0; i < children.size(); i++) {
+			residents.put(children.get(i), residents.get(children.get(i)).housed(best.plaque(), bestFree.get(2 + i)));
+		}
+		return true;
 	}
 
 	/** Les couples mariés, une fois chacun. */
