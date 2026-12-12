@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.30.1 — 2026-12-12
+
+### Fixes
+
+- Coats (and guard armour) now follow villagers' gestures.
 ## 1.30.0 — 2026-12-11
 
 ### New features

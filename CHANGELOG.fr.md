@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.30.1 — 2026-12-12
+
+### Corrections
+
+- Le manteau (et l'armure des gardes) suit maintenant les gestes des villageois.
 ## 1.30.0 — 2026-12-11
 
 ### Nouveautés
