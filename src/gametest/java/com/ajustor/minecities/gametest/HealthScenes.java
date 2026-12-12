@@ -127,6 +127,10 @@ public class HealthScenes implements Scene {
 		stage.look(at[0], Y + 2.0, at[1] - 2.8, at[0], Y + 1.0, at[1]);
 		stage.waitTicks(20);
 		stage.shot("health_0_coat");
+		// Le manteau suit ses gestes : bras levés de joie, les manches avec.
+		stage.run(server -> civilians(server).get(1).act(com.ajustor.minecities.citizen.Action.CHEER, 100));
+		stage.waitTicks(10);
+		stage.shot("health_0_coat_cheer");
 		stage.run(server -> civilians(server).get(1).setNoAi(false));
 
 		// La fièvre : il se met au lit en plein jour ; ça se voit et ça pèse sur son humeur.

@@ -3,7 +3,6 @@ package com.ajustor.minecities.client.render;
 import com.ajustor.minecities.MineCities;
 import com.ajustor.minecities.citizen.Action;
 import com.ajustor.minecities.citizen.CitizenEntity;
-import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -60,9 +59,10 @@ public class CitizenRenderer extends MobRenderer<CitizenEntity, CitizenRenderer.
 		addLayer(new net.minecraft.client.renderer.entity.layers.CustomHeadLayer<>(this, context.getModelSet(),
 				context.getPlayerSkinRenderCache()));
 		addLayer(new ItemInHandLayer<>(this));
-		// L'armure qu'il porte (les gardes), puis le couvre-chef de son métier.
+		// L'armure ou le manteau qu'il porte, puis le couvre-chef de son métier. Un CitizenModel, comme le
+		// couvre-chef : ils jouent ses gestes (manger, couper, soigner…) au lieu de rester en marche simple.
 		addLayer(new HumanoidArmorLayer<>(this, ArmorModelSet.bake(ModelLayers.PLAYER_ARMOR, context.getModelSet(),
-				part -> new HumanoidModel<State>(part)), context.getEquipmentRenderer()));
+				part -> new CitizenModel(part)), context.getEquipmentRenderer()));
 		addLayer(new CitizenHatLayer(this));
 	}
 
