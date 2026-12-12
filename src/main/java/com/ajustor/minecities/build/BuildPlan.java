@@ -128,7 +128,8 @@ public final class BuildPlan {
 		if (state.is(Blocks.WATER)) {
 			return Optional.of(Items.WATER_BUCKET);
 		}
-		if (state.is(Blocks.FARMLAND)) {
+		// Terre labourée, chemin, herbe : de la terre, que le bâtisseur laboure, tasse ou engazonne en la posant.
+		if (state.is(Blocks.FARMLAND) || state.is(Blocks.DIRT_PATH) || state.is(Blocks.GRASS_BLOCK)) {
 			return Optional.of(Items.DIRT);
 		}
 		if (state.getBlock() instanceof net.minecraft.world.level.block.FlowerPotBlock) {
