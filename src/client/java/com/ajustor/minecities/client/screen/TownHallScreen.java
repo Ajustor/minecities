@@ -473,7 +473,7 @@ public class TownHallScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (tab == Tab.CITIZENS && jobFor == null && event.button() == 0) {
+		if (tab == Tab.CITIZENS && jobPick().isEmpty() && event.button() == 0) {
 			for (JobLink link : jobLinks) {
 				if (event.x() >= link.x0() && event.x() < link.x1() && event.y() >= link.y0() && event.y() < link.y1()) {
 					jobFor = link.citizen();

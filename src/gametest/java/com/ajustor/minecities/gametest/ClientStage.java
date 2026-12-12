@@ -69,6 +69,14 @@ final class ClientStage implements Stage {
 	}
 
 	@Override
+	public void click(double x, double y) {
+		double scale = context.computeOnClient(mc -> mc.getWindow().getGuiScale());
+		context.getInput().setCursorPos(x * scale, y * scale);
+		context.waitTick();
+		context.getInput().pressMouse(0); // le bouton gauche
+	}
+
+	@Override
 	public void look(double x, double y, double z, double tx, double ty, double tz) {
 		double dx = tx - x, dy = ty - y, dz = tz - z;
 		float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));

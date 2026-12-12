@@ -46,6 +46,10 @@ public interface Stage {
 	default void resize(int width, int height) {
 	}
 
+	/** Un clic gauche de la souris, en coordonnées d'interface (rien sans fenêtre). */
+	default void click(double x, double y) {
+	}
+
 	/** Se poste à (x, y, z), les yeux vers (tx, ty, tz) (rien sans fenêtre). */
 	void look(double x, double y, double z, double tx, double ty, double tz);
 

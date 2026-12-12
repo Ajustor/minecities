@@ -61,6 +61,24 @@ public class DataScenes implements Scene {
 			}
 			return unknown.isEmpty() ? null : "blocs inconnus de cette version : " + unknown;
 		}));
+
+		// Chemins et herbe ne s'obtiennent pas : les plans réclament de la terre, que le bâtisseur tasse ou engazonne.
+		check(stage.compute(server -> {
+			Set<String> asked = new TreeSet<>();
+			for (Blueprint blueprint : Blueprints.all(server).values()) {
+				for (BuildStyle style : BuildStyle.values()) {
+					var needs = com.ajustor.minecities.build.BuildPlan.materials(com.ajustor.minecities.build.BuildPlan.of(
+							blueprint, style, net.minecraft.core.BlockPos.ZERO, net.minecraft.world.level.block.Rotation.NONE));
+					for (var item : java.util.List.of(net.minecraft.world.item.Items.DIRT_PATH,
+							net.minecraft.world.item.Items.GRASS_BLOCK, net.minecraft.world.item.Items.FARMLAND)) {
+						if (needs.containsKey(item)) {
+							asked.add(BuiltInRegistries.ITEM.getKey(item).getPath() + " (" + blueprint.id() + ")");
+						}
+					}
+				}
+			}
+			return asked.isEmpty() ? null : "des plans réclament ce qui ne s'obtient pas : " + asked;
+		}));
 	}
 
 	/** Tous les fichiers de {@code data/minecities/<dossier>} sont chargés. */

@@ -206,6 +206,40 @@ public class LifeScenes implements Scene {
 		stage.client(mc -> ((TownHallScreen) mc.gui.screen()).select(TownHallScreen.Tab.CITIZENS));
 		stage.waitTicks(3);
 		stage.shot("life_3c_large_scale_citizens");
+		// Un vrai clic sur le métier du premier citoyen ouvre le choix d'un métier.
+		double[] link = new double[2];
+		stage.client(mc -> {
+			try {
+				java.lang.reflect.Field f = TownHallScreen.class.getDeclaredField("jobLinks");
+				f.setAccessible(true);
+				Record first = (Record) ((List<?>) f.get(mc.gui.screen())).getFirst();
+				var parts = first.getClass().getRecordComponents();
+				for (var part : parts) {
+					part.getAccessor().setAccessible(true);
+				}
+				int x0 = (int) parts[0].getAccessor().invoke(first), y0 = (int) parts[1].getAccessor().invoke(first);
+				int x1 = (int) parts[2].getAccessor().invoke(first), y1 = (int) parts[3].getAccessor().invoke(first);
+				link[0] = (x0 + x1) / 2.0;
+				link[1] = (y0 + y1) / 2.0;
+			} catch (ReflectiveOperationException e) {
+				throw new IllegalStateException(e);
+			}
+		});
+		stage.click(link[0], link[1]);
+		stage.waitTicks(3);
+		stage.shot("life_3c_click_job");
+		boolean[] picking = new boolean[1];
+		stage.client(mc -> {
+			try {
+				java.lang.reflect.Field f = TownHallScreen.class.getDeclaredField("jobFor");
+				f.setAccessible(true);
+				picking[0] = f.get(mc.gui.screen()) != null;
+			} catch (ReflectiveOperationException e) {
+				throw new IllegalStateException(e);
+			}
+		});
+		// Sans fenêtre, ni écran ni clic : rien à vérifier.
+		check(link[0] == 0 || picking[0] ? null : "un clic sur le métier n'ouvre pas le choix (lien " + link[0] + ", " + link[1] + ")");
 		stage.client(mc -> ((TownHallScreen) mc.gui.screen()).pickJob(snapshot.rows().getFirst().id()));
 		stage.waitTicks(3);
 		stage.shot("life_3d_large_scale_job");
