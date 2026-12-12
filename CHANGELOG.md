@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.30.2 — 2026-12-12
+
+### Fixes
+
+- Construction sites ask for dirt instead of dirt paths or grass blocks: the builder lays them
+- Picking a citizen's job no longer gets stuck when a previously picked citizen is gone
 ## 1.30.1 — 2026-12-12
 
 ### Fixes

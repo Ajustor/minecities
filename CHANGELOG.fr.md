@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.30.2 — 2026-12-12
+
+### Corrections
+
+- Les chantiers demandent de la terre au lieu de chemins ou de blocs d'herbe : le bâtisseur les pose lui-même
+- Le choix du métier d'un citoyen ne reste plus bloqué si un autre citoyen visé a disparu
 ## 1.30.1 — 2026-12-12
 
 ### Corrections
