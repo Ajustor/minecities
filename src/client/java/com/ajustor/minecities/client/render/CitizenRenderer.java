@@ -38,6 +38,9 @@ public class CitizenRenderer extends MobRenderer<CitizenEntity, CitizenRenderer.
 
 	private final CitizenModel maleModel;
 	private final CitizenModel femaleModel;
+	/** Sous le skin génétique de Hearthborn, s'il est installé. */
+	private final CitizenModel geneticMale;
+	private final CitizenModel geneticFemale;
 
 	public static class State extends HumanoidRenderState {
 		public int variant;
@@ -49,12 +52,16 @@ public class CitizenRenderer extends MobRenderer<CitizenEntity, CitizenRenderer.
 		public float pregnancy;
 		/** Une femme : son modèle et ses tenues. */
 		public boolean female;
+		/** Le skin génétique de Hearthborn, s'il en a un : il remplace les peaux de la ville. */
+		public Identifier genetic;
 	}
 
 	public CitizenRenderer(EntityRendererProvider.Context context) {
 		super(context, new CitizenModel(CitizenModel.male().bakeRoot()), 0.5f);
 		maleModel = model;
 		femaleModel = new CitizenModel(CitizenModel.female().bakeRoot(), true);
+		geneticMale = new CitizenModel(CitizenModel.genetic(false).bakeRoot());
+		geneticFemale = new CitizenModel(CitizenModel.genetic(true).bakeRoot(), true);
 		// Ce que fait HumanoidMobRenderer : ce qu'il porte sur la tête (une citrouille), l'outil en main.
 		addLayer(new net.minecraft.client.renderer.entity.layers.CustomHeadLayer<>(this, context.getModelSet(),
 				context.getPlayerSkinRenderCache()));
@@ -81,13 +88,21 @@ public class CitizenRenderer extends MobRenderer<CitizenEntity, CitizenRenderer.
 		state.job = entity.jobIndex();
 		state.pregnant = entity.isPregnant();
 		state.pregnancy = entity.pregnancy();
+		// Avec Hearthborn : son skin génétique, et une grossesse avec un joueur (que la ville ne mène pas).
+		state.genetic = com.ajustor.minecities.compat.HearthbornClientCompat.skin(entity).orElse(null);
+		float carried = com.ajustor.minecities.compat.HearthbornClientCompat.pregnancy(entity);
+		if (carried > 0) {
+			state.pregnant = true;
+			state.pregnancy = Math.max(state.pregnancy, carried);
+		}
 	}
 
 	@Override
 	public void submit(State state, com.mojang.blaze3d.vertex.PoseStack poseStack,
 			net.minecraft.client.renderer.SubmitNodeCollector collector,
 			net.minecraft.client.renderer.state.level.CameraRenderState camera) {
-		model = state.female ? femaleModel : maleModel;
+		model = state.genetic != null ? state.female ? geneticFemale : geneticMale
+				: state.female ? femaleModel : maleModel;
 		super.submit(state, poseStack, collector, camera);
 	}
 
@@ -138,6 +153,9 @@ public class CitizenRenderer extends MobRenderer<CitizenEntity, CitizenRenderer.
 
 	@Override
 	public Identifier getTextureLocation(State state) {
+		if (state.genetic != null) {
+			return state.genetic;
+		}
 		Identifier[] textures = state.female ? FEMALE_TEXTURES : TEXTURES;
 		return textures[Math.floorMod(state.variant, textures.length)];
 	}

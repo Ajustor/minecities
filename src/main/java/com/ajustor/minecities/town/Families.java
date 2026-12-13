@@ -95,6 +95,7 @@ public final class Families {
 			}
 		}
 		befriend(level, town, here);
+		com.ajustor.minecities.compat.HearthbornCompat.mirrorCouples(level, town);
 		divorces(level, town);
 		births(level, town, now);
 		growUp(level, town, now);
@@ -217,6 +218,11 @@ public final class Families {
 					level.sendParticles(ParticleTypes.HEART, (a.getX() + b.getX()) / 2, a.getY() + 2.2,
 							(a.getZ() + b.getZ()) / 2, 3, 0.4, 0.2, 0.4, 0);
 				}
+				// Avec Hearthborn : pas un citoyen déjà en couple avec un joueur, ni des proches parents.
+				if (!town.canAskToMarry(a.getUUID(), b.getUUID())
+						|| !com.ajustor.minecities.compat.HearthbornCompat.mayMarry(a, b)) {
+					continue;
+				}
 				town.askToMarry(a.getUUID(), b.getUUID(), level.getGameTime()).ifPresent(request -> {
 					a.say("marry", Component.translatable("speech.minecities.ask_marry", b.getName()));
 					b.say("marry", Component.translatable("speech.minecities.ask_marry", a.getName()));
@@ -245,6 +251,7 @@ public final class Families {
 				String a = e.getValue().name();
 				String b = town.resident(spouse.get()).map(Resident::name).orElse("?");
 				town.divorce(e.getKey(), spouse.get());
+				com.ajustor.minecities.compat.HearthbornCompat.divorced(level, e.getKey());
 				TownService.notify(level.getServer(), town, Component.translatable("message.minecities.divorce", a, b));
 				Towns.get(level.getServer()).changed();
 			}
@@ -256,6 +263,7 @@ public final class Families {
 		if (!town.marry(request)) {
 			return false;
 		}
+		com.ajustor.minecities.compat.HearthbornCompat.married(level, request.first(), request.second());
 		String a = town.resident(request.first()).map(Resident::name).orElse("?");
 		String b = town.resident(request.second()).map(Resident::name).orElse("?");
 		level.playSound(null, town.hall(), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0f, 1.0f);
@@ -420,6 +428,7 @@ public final class Families {
 		}
 		long clock = level.getOverworldClockTime();
 		town.expecting(first, new Resident.Pregnancy(second, clock, dueAt(clock)));
+		com.ajustor.minecities.compat.HearthbornCompat.conceived(level, first, second);
 		Entity mother = level.getEntity(first);
 		Entity father = level.getEntity(second);
 		if (mother != null && father != null) {
@@ -456,6 +465,7 @@ public final class Families {
 		child.setChild(true);
 		level.addFreshEntity(child);
 		town.born(child.getUUID(), name, gender, first, second, now, now + childhood(town));
+		com.ajustor.minecities.compat.HearthbornCompat.born(child, mother);
 		level.sendParticles(ParticleTypes.HEART, child.getX(), child.getY() + 1, child.getZ(), 8, 0.4, 0.4, 0.4, 0);
 		mother.act(com.ajustor.minecities.citizen.Action.CHEER, 60);
 		Component fatherName = Component.literal(b.map(Resident::name).orElse("?"));

@@ -85,13 +85,26 @@ public class CitizenModel extends HumanoidModel<CitizenRenderer.State> {
 	 * pas de motif coupé sur les bords.
 	 */
 	public static MeshDefinition withBelly(MeshDefinition mesh) {
+		return withBelly(mesh, 24, 0);
+	}
+
+	private static MeshDefinition withBelly(MeshDefinition mesh, int u, int v) {
 		mesh.getRoot().getChild("body").addOrReplaceChild("belly", CubeListBuilder.create()
-				.texOffs(24, 0).addBox(-3, -3, -1, 6, 6, 1)
-				.texOffs(24, 0).addBox(-3, -2, -2, 6, 4, 1)
-				.texOffs(24, 0).addBox(-2, -3, -2, 4, 6, 1)
-				.texOffs(24, 0).addBox(-2, -2, -3, 4, 4, 1)
-				.texOffs(24, 0).addBox(-1, -1, -4, 2, 2, 1), PartPose.offset(0, 8, -2));
+				.texOffs(u, v).addBox(-3, -3, -1, 6, 6, 1)
+				.texOffs(u, v).addBox(-3, -2, -2, 6, 4, 1)
+				.texOffs(u, v).addBox(-2, -3, -2, 4, 6, 1)
+				.texOffs(u, v).addBox(-2, -2, -3, 4, 4, 1)
+				.texOffs(u, v).addBox(-1, -1, -4, 2, 2, 1), PartPose.offset(0, 8, -2));
 		return mesh;
+	}
+
+	/**
+	 * Le citoyen sous le skin génétique de Hearthborn (une peau de joueur 64 x 64) : le squelette du joueur, bras
+	 * fins pour une femme, sans les cheveux longs ni la jupe des peaux de la ville (la coupe et la tenue sont
+	 * dans le skin). Le ventre prend le devant du torse, comme celui de Hearthborn.
+	 */
+	public static LayerDefinition genetic(boolean slim) {
+		return LayerDefinition.create(withBelly(PlayerModel.createMesh(CubeDeformation.NONE, slim), 20, 22), 64, 64);
 	}
 
 	@Override

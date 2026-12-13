@@ -268,6 +268,22 @@ each in a four-level workshop:
 
 The table and the bench must be supplied. Without fmab, neither the jobs nor the workshops exist.
 
+## Hearthborn (families and genetics)
+
+With [Hearthborn](https://github.com/Ajustor/Hearthborn) 0.2 or later (optional, Minecraft 26.3):
+
+- every citizen has a **genome**: their skin, hair, eyes and height come from it, drawn on the town's
+  model (job hats, gestures, pregnancy belly);
+- the **town still decides** couples between citizens (affinity, mayor's approval, free bed, mood).
+  Hearthborn records every marriage, divorce and birth in its family tree, and the child inherits both
+  parents' genomes;
+- a **player** can court, marry and have a child with a citizen, using Hearthborn's items, once they have
+  earned their **affinity**: granted wishes, meals given when hungry (40 to court, 60 to get engaged, 80
+  to marry or have a child). A citizen married in town refuses. The child is born a citizen of the town;
+- the affinity with the player shows in the citizen's description.
+
+Without Hearthborn, none of this exists.
+
 ## Commands (`/minecities` or `/town`)
 
 `info`, `list`, `citizens`, `rename <name>`, `mayor <player>`, `deputy add|remove <player>`,

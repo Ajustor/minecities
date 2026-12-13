@@ -42,10 +42,10 @@ import static com.ajustor.minecities.gametest.CityScenes.waitOrExplain;
  * <p>{@code ./gradlew runClientGameTest -PminecitiesGametest=family}
  */
 public class FamilyScenes implements Scene {
-	private static final int Y = 100;
-	private static final BlockPos HALL = new BlockPos(0, Y, 0);
-	private static final BlockPos BIG_PLAQUE = new BlockPos(-13, Y + 1, 4);
-	private static final BlockPos SMALL_PLAQUE = new BlockPos(5, Y + 1, 4);
+	static final int Y = 100;
+	static final BlockPos HALL = new BlockPos(0, Y, 0);
+	static final BlockPos BIG_PLAQUE = new BlockPos(-13, Y + 1, 4);
+	static final BlockPos SMALL_PLAQUE = new BlockPos(5, Y + 1, 4);
 
 	@Override
 	public String name() {
@@ -255,7 +255,7 @@ public class FamilyScenes implements Scene {
 	 * Fait de ce citoyen une femme ou un homme, si le tirage en a décidé autrement, avec un prénom qui va
 	 * avec (la ville et son entité).
 	 */
-	private static void gender(MinecraftServer server, Town town, UUID id, Gender gender) {
+	static void gender(MinecraftServer server, Town town, UUID id, Gender gender) {
 		Resident r = town.resident(id).orElseThrow();
 		if (r.gender() == gender) {
 			return;
@@ -317,7 +317,7 @@ public class FamilyScenes implements Scene {
 	}
 
 	/** Le place, figé (sans IA), tourné vers {@code yaw}, pour la photo. */
-	private static void pose(MinecraftServer server, UUID id, double x, double z, float yaw) {
+	static void pose(MinecraftServer server, UUID id, double x, double z, float yaw) {
 		if (server.overworld().getEntity(id) instanceof CitizenEntity c) {
 			c.setNoAi(true);
 			c.getNavigation().stop();
@@ -331,7 +331,7 @@ public class FamilyScenes implements Scene {
 	}
 
 	/** Les deux époux mangent à leur faim. */
-	private static void feed(MinecraftServer server, UUID[] couple) {
+	static void feed(MinecraftServer server, UUID[] couple) {
 		for (UUID id : couple) {
 			if (server.overworld().getEntity(id) instanceof CitizenEntity parent) {
 				parent.setHunger(20);
@@ -339,11 +339,11 @@ public class FamilyScenes implements Scene {
 		}
 	}
 
-	private static Town town(MinecraftServer server) {
+	static Town town(MinecraftServer server) {
 		return Towns.get(server).byHall(server.overworld().dimension(), HALL).orElseThrow();
 	}
 
-	private static void build(MinecraftServer server) {
+	static void build(MinecraftServer server) {
 		ServerLevel level = server.overworld();
 		for (int x = -20; x <= 16; x++) {
 			for (int z = -16; z <= 16; z++) {

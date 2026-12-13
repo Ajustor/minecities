@@ -1,0 +1,67 @@
+package com.ajustor.minecities.compat.hearthborn;
+
+import com.ajustor.hearthborn.api.Appearance;
+import com.ajustor.hearthborn.api.HearthbornHuman;
+import com.ajustor.hearthborn.api.Sex;
+import com.ajustor.hearthborn.api.family.Consent;
+import com.ajustor.hearthborn.api.family.Request;
+import com.ajustor.minecities.citizen.CitizenEntity;
+import com.ajustor.minecities.town.Resident;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+
+/**
+ * Un citoyen, vu par Hearthborn. Entre citoyens, c'est la ville qui décide (affinité, maire) : il refuse toute
+ * demande venue d'un autre PNJ. Un joueur, lui, doit avoir gagné son affinité (souhaits exaucés, repas offerts).
+ */
+public record CitizenHuman(CitizenEntity citizen) implements HearthbornHuman {
+	/** L'affinité qu'il faut avec un joueur pour chaque étape. */
+	public static int needed(Request request) {
+		return switch (request) {
+			case COURT -> 40;
+			case ENGAGE -> 60;
+			case MARRY, CHILD -> 80;
+		};
+	}
+
+	@Override
+	public LivingEntity asEntity() {
+		return citizen;
+	}
+
+	@Override
+	public boolean adult() {
+		return !citizen.isChild();
+	}
+
+	@Override
+	public Consent consent(Request request, HearthbornHuman from) {
+		if (!(from.asEntity() instanceof Player player)) {
+			return Consent.REFUSE;
+		}
+		var resident = citizen.town().flatMap(t -> t.resident(citizen.getUUID()));
+		if (resident.flatMap(Resident::spouse).isPresent()) {
+			citizen.say("hearthborn", Component.translatable("speech.minecities.hearthborn.married"));
+			return Consent.REFUSE;
+		}
+		int affinity = citizen.town().map(t -> t.affinity(citizen.getUUID(), player.getUUID())).orElse(0);
+		if (affinity < needed(request)) {
+			citizen.say("hearthborn", Component.translatable("speech.minecities.hearthborn.not_yet"));
+			return Consent.REFUSE;
+		}
+		return Consent.ACCEPT;
+	}
+
+	@Override
+	public Appearance startAppearance() {
+		boolean female = citizen.isFemale();
+		return new Appearance(female ? Sex.FEMALE : Sex.MALE, 0.5, 0.5, female ? 0.5 : 0.1,
+				female ? "hearthborn:long" : "hearthborn:short", "", "hearthborn:tunic", false, true);
+	}
+
+	@Override
+	public String familyName() {
+		return citizen.getName().getString();
+	}
+}

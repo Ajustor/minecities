@@ -26,6 +26,9 @@
 		],
 		"modmenu": [
 			"com.ajustor.minecities.client.config.ModMenuIntegration"
+		],
+		"hearthborn": [
+			"com.ajustor.minecities.compat.hearthborn.MineCitiesHearthborn"
 		]
 	},
 	"mixins": [
@@ -45,6 +48,7 @@
 		"jade": "*",
 		"modmenu": "*",
 		"create": "*",
-		"fmab": "*"
+		"fmab": "*",
+		"hearthborn": "*"
 	}
 }
