@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.31.0 — 2026-12-13
+
+### New features
+
+- With Hearthborn: citizens get a genome and a genetic skin, their marriages and births go into Hearthborn's family tree, and a player can marry a citizen whose affinity they have earned
 ## 1.30.2 — 2026-12-12
 
 ### Fixes

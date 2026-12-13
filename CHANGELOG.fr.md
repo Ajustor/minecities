@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.31.0 — 2026-12-13
+
+### Nouveautés
+
+- Avec Hearthborn : les citoyens ont un génome et un skin génétique, leurs mariages et naissances entrent dans l'arbre de Hearthborn, et un joueur peut épouser un citoyen dont il a gagné l'affinité
 ## 1.30.2 — 2026-12-12
 
 ### Corrections
