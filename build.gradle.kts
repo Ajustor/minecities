@@ -48,6 +48,22 @@ repositories {
 			includeGroup("fmab")
 		}
 	}
+	// Hearthborn (familles, génétique) : son API et le mod sont publiés en releases GitHub, lus comme un dépôt
+	// Ivy. -PhearthbornLocal les prend dans mavenLocal (./gradlew publishToMavenLocal dans Hearthborn), avant une
+	// release.
+	exclusiveContent {
+		forRepositories(
+			ivy("https://github.com/") {
+				name = "Hearthborn (releases GitHub)"
+				patternLayout { artifact("Ajustor/Hearthborn/releases/download/v[revision]/[module]-[revision]+[classifier].[ext]") }
+				metadataSources { artifact() }
+			},
+			mavenLocal(),
+		)
+		filter {
+			includeGroup("com.ajustor.hearthborn")
+		}
+	}
 }
 
 dependencies {
@@ -75,6 +91,16 @@ dependencies {
 	// -PminecitiesFmab le met dans le jeu des runs et des scènes.
 	if (hasProperty("minecitiesFmab")) {
 		runtimeOnly("fmab:fmab-fabric:${sc.properties.get<String>("deps.fmab")}:$minecraft@jar")
+	}
+
+	// Hearthborn n'est pas requis : on compile contre son API (même sous 26.2, où il n'existe pas : rien ne la charge
+	// alors). -PminecitiesHearthborn met le mod dans le jeu des runs et des scènes (26.3).
+	val hearthborn = sc.properties.get<String>("deps.hearthborn")
+	fun hearthborn(module: String) = if (hasProperty("hearthbornLocal")) "com.ajustor.hearthborn:$module:$hearthborn+26.3"
+		else "com.ajustor.hearthborn:$module:$hearthborn:26.3@jar"
+	compileOnly(hearthborn("hearthborn-api"))
+	if (hasProperty("minecitiesHearthborn") && sc.current.parsed >= "26.3") {
+		runtimeOnly(hearthborn("hearthborn"))
 	}
 
 	testImplementation(platform("org.junit:junit-bom:5.13.4"))
@@ -145,6 +171,10 @@ fabricApi {
 		enableClientGameTests = true
 		eula = true
 	}
+}
+// La scène de Hearthborn (HearthbornScenes) compile contre son API, comme le mod.
+dependencies {
+	"gametestCompileOnly"(configurations.compileOnly.get().dependencies.first { it.group == "com.ajustor.hearthborn" })
 }
 
 // -PminecitiesGametest=city,work : ne joue que ces scènes ; -PminecitiesFilm : les films image par image ;

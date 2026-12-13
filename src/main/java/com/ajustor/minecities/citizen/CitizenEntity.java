@@ -309,7 +309,11 @@ public class CitizenEntity extends PathfinderMob {
 
 	/** Femme ou homme : la ville le dit (relu toutes les 5 secondes), les scènes aussi. */
 	public void setGender(Gender gender) {
+		boolean changed = entityData.get(FEMALE) != gender.isFemale();
 		entityData.set(FEMALE, gender.isFemale());
+		if (changed && !level().isClientSide()) {
+			com.ajustor.minecities.compat.HearthbornCompat.genderChanged(this);
+		}
 	}
 
 	/** Où en est sa grossesse, de 0 (pas enceinte, ou tout juste) à 1 (la naissance). */
@@ -1160,6 +1164,10 @@ public class CitizenEntity extends PathfinderMob {
 	@Override
 	protected InteractionResult mobInteract(Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
+		// Un objet de Hearthborn (bouquet, bague…) : c'est à lui d'agir.
+		if (com.ajustor.minecities.compat.HearthbornCompat.isHearthbornItem(stack)) {
+			return InteractionResult.PASS;
+		}
 		if (stack.is(com.ajustor.minecities.registry.McItems.COAT) && !wearsCoat()) {
 			if (!level().isClientSide()) {
 				wear(stack.split(1));
@@ -1170,10 +1178,14 @@ public class CitizenEntity extends PathfinderMob {
 		// Ce qu'il souhaitait passe avant le repas (un gâteau souhaité n'est pas mangé sur-le-champ).
 		if (level() instanceof ServerLevel serverLevel
 				&& com.ajustor.minecities.town.Wishes.grant(serverLevel, this, player, stack)) {
+			befriend(player, com.ajustor.minecities.compat.HearthbornCompat.WISH_AFFINITY);
 			return InteractionResult.SUCCESS;
 		}
 		if ((TownService.isFood(stack) || TownService.isTainted(stack)) && hunger < Hunger.MAX) {
 			if (!level().isClientSide()) {
+				if (TownService.isFood(stack) && hunger < Hunger.HUNGRY) {
+					befriend(player, com.ajustor.minecities.compat.HearthbornCompat.FOOD_AFFINITY);
+				}
 				eat(stack.copyWithCount(1));
 				stack.consume(1, player);
 			}
@@ -1183,6 +1195,19 @@ public class CitizenEntity extends PathfinderMob {
 			describe(serverPlayer);
 		}
 		return InteractionResult.SUCCESS;
+	}
+
+	/**
+	 * Un joueur lui fait du bien : avec Hearthborn, leur affinité monte (elle ouvre la fréquentation, puis le mariage).
+	 * Sans Hearthborn, elle ne sert à rien : on ne la tient pas.
+	 */
+	private void befriend(Player player, int amount) {
+		if (com.ajustor.minecities.compat.HearthbornCompat.loaded() && !level().isClientSide()) {
+			town().ifPresent(t -> {
+				t.addAffinity(getUUID(), player.getUUID(), amount);
+				com.ajustor.minecities.town.Towns.get(((ServerLevel) level()).getServer()).changed();
+			});
+		}
 	}
 
 	private void describe(ServerPlayer player) {
@@ -1207,6 +1232,11 @@ public class CitizenEntity extends PathfinderMob {
 		}
 		player.sendSystemMessage(Component.translatable("citizen.minecities.mood", mood(), why)
 				.withStyle(ChatFormatting.AQUA));
+		// Avec Hearthborn : où en est son affinité avec ce joueur.
+		if (com.ajustor.minecities.compat.HearthbornCompat.loaded() && !isChild()) {
+			town().ifPresent(t -> player.sendSystemMessage(Component.translatable("citizen.minecities.affinity",
+					t.affinity(getUUID(), player.getUUID())).withStyle(ChatFormatting.LIGHT_PURPLE)));
+		}
 		// Son souhait du moment.
 		town().flatMap(t -> t.resident(getUUID())).flatMap(Resident::wish)
 				.flatMap(com.ajustor.minecities.town.Wishes::item).ifPresent(item ->

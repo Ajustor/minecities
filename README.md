@@ -349,6 +349,23 @@ palier ville, chacun dans un atelier à quatre niveaux :
 
 La table et l'établi sont à fournir. Sans fmab, ni les métiers ni les ateliers n'existent.
 
+### Hearthborn (familles et génétique)
+
+Avec [Hearthborn](https://github.com/Ajustor/Hearthborn) 0.2 ou plus (facultatif, Minecraft 26.3) :
+
+- chaque citoyen a un **génome** : sa peau, ses cheveux, ses yeux, sa taille en viennent, dessinés sur le
+  modèle de la ville (chapeaux de métier, gestes, ventre de la grossesse) ;
+- la **ville décide toujours** des couples entre citoyens (affinité, accord du maire, lit libre, humeur).
+  Hearthborn inscrit chaque mariage, divorce et naissance dans son arbre, et l'enfant hérite du génome de
+  ses deux parents ;
+- un **joueur** peut fréquenter, épouser un citoyen et avoir un enfant avec lui, avec les objets de
+  Hearthborn, s'il a gagné son **affinité** : souhaits exaucés, repas offerts quand il a faim (40 pour se
+  fréquenter, 60 pour se fiancer, 80 pour se marier ou un enfant). Un citoyen marié dans la ville refuse.
+  L'enfant naît citoyen de la ville ;
+- l'affinité avec le joueur s'affiche dans la description du citoyen.
+
+Sans Hearthborn, rien de tout cela n'existe.
+
 ### Recettes
 
 - **Hôtel de ville** : un coffre et un livre, sans forme.
