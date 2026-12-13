@@ -1,6 +1,6 @@
 # Build du mod à chaque pull request et à chaque push sur master (ou à la demande) : compilation,
-# tests unitaires (relevé des maisons, villes et paliers, faim, clés fr_fr/en_us), puis les jars du mod
-# (un par version de Minecraft) en artefact téléchargeable, nommé d'après la version et le commit. Les
+# tests unitaires (relevé des maisons, villes et paliers, faim, clés fr_fr/en_us) et jars du mod. Aucun
+# artefact téléversé (stockage facturé) : les jars se prennent sur la release du tag ou en local. Les
 # scènes de jeu (src/gametest) ne tournent pas ici : on les joue en local, avant de pousser
 # (./gradlew build). La release au tag est dans release.yml.
 name: build
@@ -37,31 +37,6 @@ jobs:
         run: chmod +x ./gradlew
       - name: build
         run: ./gradlew build -x runGameTest
-      - name: name the jars
-        id: jar
-        run: |
-          mkdir -p jars
-          for jar in build/libs/minecities-*.jar; do
-            case "$jar" in *-sources.jar) continue ;; esac
-            cp "$jar" jars/
-          done
-          version=$(ls jars | head -n 1 | sed -E 's/^minecities-([^+]+)\+.*/\1/')
-          name=minecities-$version-${GITHUB_SHA::7}
-          echo "name=$name" >> "$GITHUB_OUTPUT"
-          {
-            echo "### Jars du mod"
-            echo
-            echo "Commit \`${GITHUB_SHA::7}\`, artefact **$name** ci-dessous : prendre le jar de sa version de"
-            echo "Minecraft (après le « + »), à poser dans \`mods/\` avec Fabric API."
-            echo
-            for jar in jars/*.jar; do echo "- \`$(basename "$jar")\` ($(du -h "$jar" | cut -f1))"; done
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: upload the mod jars
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ steps.jar.outputs.name }}
-          path: jars/*.jar
-          if-no-files-found: error
 
   # Les données des versions de Minecraft plus récentes que celle des sources sont dérivées des
   # sources (tools/data/migrate.py) : les overlays commités doivent être ceux que donne la migration.
