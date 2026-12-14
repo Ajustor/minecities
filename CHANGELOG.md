@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.32.0 — 2026-12-14
+
+### New features
+
+- With Hearthborn: citizens wear their 3D haircut, and haircuts vary from one citizen to another
 ## 1.31.0 — 2026-12-13
 
 ### New features

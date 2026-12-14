@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.32.0 — 2026-12-14
+
+### Nouveautés
+
+- Avec Hearthborn : les citoyens portent leur coupe en 3D, et leurs coupes varient d'un citoyen à l'autre
 ## 1.31.0 — 2026-12-13
 
 ### Nouveautés
