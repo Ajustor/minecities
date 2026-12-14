@@ -2,7 +2,7 @@
 # ici, et son nom dans settings.gradle.kts.
 deps.fabric_loader = "0.19.5"
 # Hearthborn (facultatif, 26.3 seulement) : https://github.com/Ajustor/Hearthborn/releases — son API, versionnée à part
-deps.hearthborn = "0.2.0"
+deps.hearthborn = "0.6.0"
 
 ["26.2"]
 # La plage de versions écrite dans fabric.mod.json

@@ -71,6 +71,13 @@ public class CitizenRenderer extends MobRenderer<CitizenEntity, CitizenRenderer.
 		addLayer(new HumanoidArmorLayer<>(this, ArmorModelSet.bake(ModelLayers.PLAYER_ARMOR, context.getModelSet(),
 				part -> new CitizenModel(part)), context.getEquipmentRenderer()));
 		addLayer(new CitizenHatLayer(this));
+		// Avec Hearthborn : sa coupe en 3D, sous le couvre-chef.
+		com.ajustor.minecities.compat.HearthbornClientCompat.addLayer(this);
+	}
+
+	/** La couche de Hearthborn (coupe en 3D, accessoire, oreilles de race), ajoutée par la compatibilité. */
+	public void addHearthbornLayer(net.minecraft.client.renderer.entity.layers.RenderLayer<State, CitizenModel> layer) {
+		addLayer(layer);
 	}
 
 	@Override
@@ -90,6 +97,8 @@ public class CitizenRenderer extends MobRenderer<CitizenEntity, CitizenRenderer.
 		state.pregnancy = entity.pregnancy();
 		// Avec Hearthborn : son skin génétique, et une grossesse avec un joueur (que la ville ne mène pas).
 		state.genetic = com.ajustor.minecities.compat.HearthbornClientCompat.skin(entity).orElse(null);
+		// Sa coupe en 3D, sur son skin génétique seulement ; le couvre-chef de son métier cache les cheveux de la tête.
+		com.ajustor.minecities.compat.HearthbornClientCompat.extract(entity, state, state.job >= 0);
 		float carried = com.ajustor.minecities.compat.HearthbornClientCompat.pregnancy(entity);
 		if (carried > 0) {
 			state.pregnant = true;

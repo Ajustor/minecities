@@ -53,11 +53,19 @@ public record CitizenHuman(CitizenEntity citizen) implements HearthbornHuman {
 		return Consent.ACCEPT;
 	}
 
+	/** Les coupes des citoyennes et des citoyens, tirées de leur identifiant (toujours la même pour chacun). */
+	private static final String[] FEMALE_HAIR = {"hearthborn:long", "hearthborn:ponytail", "hearthborn:braids",
+			"hearthborn:bun", "hearthborn:bob", "hearthborn:curly"};
+	private static final String[] MALE_HAIR = {"hearthborn:short", "hearthborn:short", "hearthborn:curly",
+			"hearthborn:buzz", "hearthborn:ponytail"};
+
 	@Override
 	public Appearance startAppearance() {
 		boolean female = citizen.isFemale();
-		return new Appearance(female ? Sex.FEMALE : Sex.MALE, 0.5, 0.5, female ? 0.5 : 0.1,
-				female ? "hearthborn:long" : "hearthborn:short", "", "hearthborn:tunic", false, true);
+		String[] cuts = female ? FEMALE_HAIR : MALE_HAIR;
+		String hair = cuts[Math.floorMod(citizen.getUUID().hashCode(), cuts.length)];
+		return new Appearance(female ? Sex.FEMALE : Sex.MALE, 0.5, 0.5, female ? 0.5 : 0.1, hair, "", "hearthborn:tunic",
+				false, true);
 	}
 
 	@Override

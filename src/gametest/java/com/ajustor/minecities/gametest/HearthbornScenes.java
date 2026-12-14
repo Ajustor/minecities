@@ -230,6 +230,10 @@ public class HearthbornScenes implements Scene {
 		stage.look(0, Y + 1.4, -9.5, 0, Y + 0.9, -4.5);
 		stage.waitTicks(30);
 		stage.shot("hearthborn_citizens");
+		// De dos : leurs coupes en 3D (cheveux longs, queue de cheval, chignon, tresses).
+		stage.look(0, Y + 1.4, 0.5, 0, Y + 0.9, -4.5);
+		stage.waitTicks(10);
+		stage.shot("hearthborn_citizens_back");
 		stage.client(mc -> hideGui(mc, false));
 		Families.setConceptionOdds(0);
 	}
