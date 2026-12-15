@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.32.1 — 2026-12-15
+
+### Fixes
+
+- With Hearthborn, citizens keep their town outfits (skirts included) instead of the default tunic
+- Female citizens have a chest, with or without Hearthborn (hidden under a coat or armour)
 ## 1.32.0 — 2026-12-14
 
 ### New features

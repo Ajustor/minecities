@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.32.1 — 2026-12-15
+
+### Corrections
+
+- Avec Hearthborn, les citoyens gardent leurs tenues de la ville (jupes comprises) au lieu de la tunique par défaut
+- Les citoyennes ont une poitrine, avec ou sans Hearthborn (cachée sous un manteau ou une armure)
 ## 1.32.0 — 2026-12-14
 
 ### Nouveautés
