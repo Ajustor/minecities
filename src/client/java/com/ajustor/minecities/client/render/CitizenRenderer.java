@@ -36,6 +36,14 @@ public class CitizenRenderer extends MobRenderer<CitizenEntity, CitizenRenderer.
 		}
 	}
 
+	/** La poitrine des femmes de la ville, sans Hearthborn : celle de son apparence par défaut. */
+	private static final float FEMALE_CHEST = 0.5f;
+
+	/** La peau de la ville d'une femme de cette tenue (sa jupe, aussi sous Hearthborn). */
+	static Identifier femaleTexture(int variant) {
+		return FEMALE_TEXTURES[Math.floorMod(variant, FEMALE_TEXTURES.length)];
+	}
+
 	private final CitizenModel maleModel;
 	private final CitizenModel femaleModel;
 	/** Sous le skin génétique de Hearthborn, s'il est installé. */
@@ -54,6 +62,8 @@ public class CitizenRenderer extends MobRenderer<CitizenEntity, CitizenRenderer.
 		public boolean female;
 		/** Le skin génétique de Hearthborn, s'il en a un : il remplace les peaux de la ville. */
 		public Identifier genetic;
+		/** Le volume de sa poitrine, de 0 (aucune) à 1 : une femme de la ville, ou l'apparence de Hearthborn. */
+		public float chest;
 	}
 
 	public CitizenRenderer(EntityRendererProvider.Context context) {
@@ -70,6 +80,8 @@ public class CitizenRenderer extends MobRenderer<CitizenEntity, CitizenRenderer.
 		// couvre-chef : ils jouent ses gestes (manger, couper, soigner…) au lieu de rester en marche simple.
 		addLayer(new HumanoidArmorLayer<>(this, ArmorModelSet.bake(ModelLayers.PLAYER_ARMOR, context.getModelSet(),
 				part -> new CitizenModel(part)), context.getEquipmentRenderer()));
+		// Avec Hearthborn, la jupe d'une citoyenne (son skin génétique n'en a pas), sous le couvre-chef.
+		addLayer(new CitizenSkirtLayer(this));
 		addLayer(new CitizenHatLayer(this));
 		// Avec Hearthborn : sa coupe en 3D, sous le couvre-chef.
 		com.ajustor.minecities.compat.HearthbornClientCompat.addLayer(this);
@@ -97,6 +109,9 @@ public class CitizenRenderer extends MobRenderer<CitizenEntity, CitizenRenderer.
 		state.pregnancy = entity.pregnancy();
 		// Avec Hearthborn : son skin génétique, et une grossesse avec un joueur (que la ville ne mène pas).
 		state.genetic = com.ajustor.minecities.compat.HearthbornClientCompat.skin(entity).orElse(null);
+		// Sa poitrine : celle de son apparence sous Hearthborn (quel que soit le sexe), sinon celle des femmes de la ville.
+		state.chest = state.genetic != null ? com.ajustor.minecities.compat.HearthbornClientCompat.chest(entity)
+				: state.female ? FEMALE_CHEST : 0;
 		// Sa coupe en 3D, sur son skin génétique seulement ; le couvre-chef de son métier cache les cheveux de la tête.
 		com.ajustor.minecities.compat.HearthbornClientCompat.extract(entity, state, state.job >= 0);
 		float carried = com.ajustor.minecities.compat.HearthbornClientCompat.pregnancy(entity);

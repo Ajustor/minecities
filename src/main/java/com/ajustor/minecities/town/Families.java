@@ -96,6 +96,7 @@ public final class Families {
 		}
 		befriend(level, town, here);
 		com.ajustor.minecities.compat.HearthbornCompat.mirrorCouples(level, town);
+		com.ajustor.minecities.compat.HearthbornCompat.dress(here);
 		divorces(level, town);
 		births(level, town, now);
 		growUp(level, town, now);

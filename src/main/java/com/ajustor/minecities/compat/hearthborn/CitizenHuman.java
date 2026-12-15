@@ -64,8 +64,22 @@ public record CitizenHuman(CitizenEntity citizen) implements HearthbornHuman {
 		boolean female = citizen.isFemale();
 		String[] cuts = female ? FEMALE_HAIR : MALE_HAIR;
 		String hair = cuts[Math.floorMod(citizen.getUUID().hashCode(), cuts.length)];
-		return new Appearance(female ? Sex.FEMALE : Sex.MALE, 0.5, 0.5, female ? 0.5 : 0.1, hair, "", "hearthborn:tunic",
+		return new Appearance(female ? Sex.FEMALE : Sex.MALE, 0.5, 0.5, female ? 0.5 : 0, hair, "", outfit(citizen),
 				false, true);
+	}
+
+	/**
+	 * La tenue de la ville de ce citoyen (selon sa variante et son sexe), en calque de Hearthborn :
+	 * textures/hearthborn/outfit/citizen_[female_]<variante>.png, générées par tools/textures/generate.py.
+	 */
+	public static String outfit(CitizenEntity citizen) {
+		return "minecities:citizen_" + (citizen.isFemale() ? "female_" : "")
+				+ Math.floorMod(citizen.variant(), CitizenEntity.VARIANTS);
+	}
+
+	/** Une tenue que la ville a donnée (la tunique par défaut des premières versions, ou l'une des siennes). */
+	public static boolean cityOutfit(String outfit) {
+		return outfit.equals("hearthborn:tunic") || outfit.startsWith("minecities:citizen_");
 	}
 
 	@Override

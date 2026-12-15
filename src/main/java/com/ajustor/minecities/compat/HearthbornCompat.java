@@ -78,6 +78,16 @@ public final class HearthbornCompat {
 	}
 
 	/**
+	 * Les citoyens qui portent encore la tunique par défaut de Hearthborn (ou la tenue d'une autre variante) prennent
+	 * la tenue de la ville qui est la leur ; une tenue choisie ailleurs (l'éditeur de Hearthborn) n'est pas touchée.
+	 */
+	public static void dress(java.util.List<CitizenEntity> citizens) {
+		if (LOADED) {
+			citizens.forEach(Api::dress);
+		}
+	}
+
+	/**
 	 * Les couples de la ville qui ne sont pas encore dans l'arbre (mariés avant l'installation de Hearthborn, ou
 	 * pendant que l'un d'eux était loin) y entrent, quand les deux sont là.
 	 */
@@ -117,9 +127,26 @@ public final class HearthbornCompat {
 				var sex = citizen.isFemale() ? com.ajustor.hearthborn.api.Sex.FEMALE : com.ajustor.hearthborn.api.Sex.MALE;
 				if (a.sex() != sex) {
 					boolean female = sex == com.ajustor.hearthborn.api.Sex.FEMALE;
-					h.setAppearance(new com.ajustor.hearthborn.api.Appearance(sex, a.shoulders(), a.hips(), female ? 0.5 : 0.1,
-							female ? "hearthborn:long" : "hearthborn:short", a.facialHair(), a.outfit(), false, true));
+					h.setAppearance(new com.ajustor.hearthborn.api.Appearance(sex, a.shoulders(), a.hips(), female ? 0.5 : 0,
+							female ? "hearthborn:long" : "hearthborn:short", a.facialHair(),
+							com.ajustor.minecities.compat.hearthborn.CitizenHuman.cityOutfit(a.outfit())
+									? com.ajustor.minecities.compat.hearthborn.CitizenHuman.outfit(citizen) : a.outfit(),
+							false, true, a.accessory(), a.marks(), a.hairDye(), a.outfitColor()));
 				}
+			});
+		}
+
+		static void dress(CitizenEntity citizen) {
+			human(citizen).ifPresent(h -> {
+				var a = h.appearance();
+				String outfit = com.ajustor.minecities.compat.hearthborn.CitizenHuman.outfit(citizen);
+				if (!com.ajustor.minecities.compat.hearthborn.CitizenHuman.cityOutfit(a.outfit()) || a.outfit().equals(outfit)) {
+					return;
+				}
+				// Un homme habillé par la ville n'a pas de poitrine (les premières versions lui en donnaient un soupçon).
+				h.setAppearance(new com.ajustor.hearthborn.api.Appearance(a.sex(), a.shoulders(), a.hips(),
+						citizen.isFemale() ? a.chest() : 0, a.hair(), a.facialHair(), outfit, a.mojangSkin(), a.customized(),
+						a.accessory(), a.marks(), a.hairDye(), a.outfitColor()));
 			});
 		}
 

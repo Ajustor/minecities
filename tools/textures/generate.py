@@ -115,11 +115,11 @@ def paint_box(img, rng, faces, color, amount=0.05):
         face(img, rng, rect, color, amount)
 
 
-def citizen_skin(index):
+def citizen_skin(index, skin=None):
     rng = random.Random(1000 + index)
     shirt, pants, shoes, apron, moustache = OUTFITS[index]
     long_hair = False
-    skin = hexc(SKINS[(index * 5 + 1) % len(SKINS)])
+    skin = skin or hexc(SKINS[(index * 5 + 1) % len(SKINS)])
     hair = hexc(HAIRS[(index * 3 + 2) % len(HAIRS)])
     shirt, pants, shoes = hexc(shirt), hexc(pants), hexc(shoes)
     img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
@@ -197,11 +197,11 @@ def citizen_skin(index):
     return img
 
 
-def female_skin(index):
+def female_skin(index, skin=None):
     """Une femme : cheveux longs, bras fins, corsage et jupe (robe), parfois un tablier."""
     rng = random.Random(2000 + index)
     top, skirt, shoes, apron, laces = DRESSES[index]
-    skin = hexc(SKINS[(index * 5 + 3) % len(SKINS)])
+    skin = skin or hexc(SKINS[(index * 5 + 3) % len(SKINS)])
     hair = hexc(HAIRS[(index * 3 + 1) % len(HAIRS)])
     top, skirt, shoes = hexc(top), hexc(skirt), hexc(shoes)
     img = Image.new("RGBA", (128, 64), (0, 0, 0, 0))
@@ -343,6 +343,23 @@ def female_skin(index):
         sx, sy, sw, sh = SKIRT_BOTTOM["front"]
         fill(img, rng, sx + 1, sy, 6, sh - 1, a, 0.04)
     return img
+
+
+# Avec Hearthborn, la peau, le visage et les cheveux viennent du génome : la tenue de la ville en est un calque
+# (textures/hearthborn/outfit, 64 x 64, format joueur), sans la tête et sans la peau. La peau est peinte d'une
+# couleur témoin, puis effacée.
+OUTFIT_SKIN = (2, 2, 2, 255)
+
+
+def outfit_layer(img):
+    layer = img.crop((0, 0, 64, 64))
+    pixels = layer.load()
+    for y in range(64):
+        for x in range(64):
+            r, g, b, a = pixels[x, y]
+            if y < 16 or a and max(r, g, b) <= 10:
+                pixels[x, y] = (0, 0, 0, 0)
+    return layer
 
 
 def bandit_skin():
@@ -899,6 +916,11 @@ def main():
         save(citizen_skin(i), TEXTURES / f"entity/citizen/citizen_{i}.png")
     for i in range(len(DRESSES)):
         save(female_skin(i), TEXTURES / f"entity/citizen/citizen_female_{i}.png")
+    # Les mêmes tenues, en calques de Hearthborn (CitizenHuman) : minecities:citizen_<i>, minecities:citizen_female_<i>.
+    for i in range(len(OUTFITS)):
+        save(outfit_layer(citizen_skin(i, OUTFIT_SKIN)), TEXTURES / f"hearthborn/outfit/citizen_{i}.png")
+    for i in range(len(DRESSES)):
+        save(outfit_layer(female_skin(i, OUTFIT_SKIN)), TEXTURES / f"hearthborn/outfit/citizen_female_{i}.png")
     save(bandit_skin(), TEXTURES / "entity/bandit.png")
     save(mod_icon(), ROOT / "src/main/resources/assets/minecities/icon.png")
     save(house_plaque(), TEXTURES / "block/house_plaque.png")
