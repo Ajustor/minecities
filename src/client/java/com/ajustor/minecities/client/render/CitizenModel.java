@@ -24,6 +24,8 @@ public class CitizenModel extends HumanoidModel<CitizenRenderer.State> {
 	/** Les cheveux longs et la jupe d'une femme, enfants du corps ; absents chez les hommes. */
 	private final ModelPart hair;
 	private final ModelPart skirt;
+	/** La poitrine, enfant du corps : chez une femme de la ville, ou selon l'apparence de Hearthborn. */
+	private final ModelPart chest;
 	/** Les bras fins (3 pixels) d'une femme : la main est un demi-pixel plus près du corps. */
 	private final boolean slim;
 
@@ -37,6 +39,7 @@ public class CitizenModel extends HumanoidModel<CitizenRenderer.State> {
 		belly = body.hasChild("belly") ? body.getChild("belly") : null;
 		hair = body.hasChild("long_hair") ? body.getChild("long_hair") : null;
 		skirt = body.hasChild("skirt") ? body.getChild("skirt") : null;
+		chest = body.hasChild("chest") ? body.getChild("chest") : null;
 	}
 
 	/** Un homme : le squelette du joueur aux bras larges, peau de 64 x 64. */
@@ -50,16 +53,46 @@ public class CitizenModel extends HumanoidModel<CitizenRenderer.State> {
 	 * bras fins ; à droite (u ≥ 64), les cheveux et la jupe (voir tools/textures/generate.py).
 	 */
 	public static LayerDefinition female() {
-		MeshDefinition mesh = withBelly(PlayerModel.createMesh(CubeDeformation.NONE, true));
+		MeshDefinition mesh = withChest(withBelly(PlayerModel.createMesh(CubeDeformation.NONE, true)));
 		PartDefinition body = mesh.getRoot().getChild("body");
 		// Les cheveux : un pan de 8 x 7, derrière la nuque et le haut du dos (le dos est à z = 2).
 		body.addOrReplaceChild("long_hair", CubeListBuilder.create().texOffs(64, 0)
 				.addBox(-4, 0, 2, 8, 7, 2), PartPose.offset(0, 0.2f, 0.35f));
-		// La jupe : un haut ajusté à la taille, puis un bas plus large qui s'arrête aux genoux.
+		skirt(body);
+		return LayerDefinition.create(mesh, 128, 64);
+	}
+
+	/** La jupe : un haut ajusté à la taille, puis un bas plus large qui s'arrête aux genoux (peau de 128 x 64, u ≥ 64). */
+	private static void skirt(PartDefinition body) {
 		body.addOrReplaceChild("skirt", CubeListBuilder.create()
 				.texOffs(64, 16).addBox(-4, 10, -2, 8, 5, 4, new CubeDeformation(0.4f))
 				.texOffs(64, 32).addBox(-4, 14, -2, 8, 4, 4, new CubeDeformation(1.0f)), PartPose.ZERO);
+	}
+
+	/**
+	 * Rien que la jupe (le squelette sans cubes, comme le couvre-chef) : par-dessus le skin génétique de Hearthborn,
+	 * peinte avec la peau de la ville de sa tenue ({@link CitizenSkirtLayer}).
+	 */
+	public static LayerDefinition skirtOnly() {
+		MeshDefinition mesh = new MeshDefinition();
+		PartDefinition root = mesh.getRoot();
+		PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.ZERO);
+		head.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
+		for (String limb : new String[]{"right_arm", "left_arm", "right_leg", "left_leg"}) {
+			root.addOrReplaceChild(limb, CubeListBuilder.create(), PartPose.ZERO);
+		}
+		skirt(root.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.ZERO));
 		return LayerDefinition.create(mesh, 128, 64);
+	}
+
+	/**
+	 * La poitrine, comme celle de Hearthborn : un cube devant le haut du torse, peint avec le devant du torse (la
+	 * tenue suit). Son volume se règle à chaque image ({@link #setupAnim}).
+	 */
+	private static MeshDefinition withChest(MeshDefinition mesh) {
+		mesh.getRoot().getChild("body").addOrReplaceChild("chest", CubeListBuilder.create().texOffs(18, 20)
+				.addBox(-4, 0, -2, 8, 4, 2), PartPose.offsetAndRotation(0, 1.6f, -0.4f, -0.3f, 0, 0));
+		return mesh;
 	}
 
 	@Override
@@ -100,11 +133,13 @@ public class CitizenModel extends HumanoidModel<CitizenRenderer.State> {
 
 	/**
 	 * Le citoyen sous le skin génétique de Hearthborn (une peau de joueur 64 x 64) : le squelette du joueur, bras
-	 * fins pour une femme, sans les cheveux longs ni la jupe des peaux de la ville (la coupe et la tenue sont
-	 * dans le skin). Le ventre prend le devant du torse, comme celui de Hearthborn.
+	 * fins pour une femme, sans les cheveux longs ni la jupe des peaux de la ville (la coupe est celle de Hearthborn,
+	 * en 3D ; la jupe, une couche à part). Le ventre et la poitrine prennent le devant du torse, comme ceux de
+	 * Hearthborn.
 	 */
 	public static LayerDefinition genetic(boolean slim) {
-		return LayerDefinition.create(withBelly(PlayerModel.createMesh(CubeDeformation.NONE, slim), 20, 22), 64, 64);
+		return LayerDefinition.create(withChest(withBelly(PlayerModel.createMesh(CubeDeformation.NONE, slim), 18, 24)),
+				64, 64);
 	}
 
 	@Override
@@ -121,6 +156,13 @@ public class CitizenModel extends HumanoidModel<CitizenRenderer.State> {
 		if (skirt != null) {
 			// Des jambières d'armure : la jupe les traverserait.
 			skirt.visible = state.legsEquipment.isEmpty();
+		}
+		if (chest != null) {
+			// Cachée sous une cuirasse ou un manteau ; plus de volume : plus profonde, un peu plus haute et plus inclinée.
+			chest.visible = state.chest >= 0.05f && state.chestEquipment.isEmpty();
+			chest.zScale = 0.3f + 1.3f * state.chest;
+			chest.yScale = 0.8f + 0.3f * state.chest;
+			chest.xRot = -0.15f - 0.25f * state.chest;
 		}
 		float t = state.ageInTicks;
 		switch (state.action) {

@@ -234,6 +234,29 @@ public class HearthbornScenes implements Scene {
 		stage.look(0, Y + 1.4, 0.5, 0, Y + 0.9, -4.5);
 		stage.waitTicks(10);
 		stage.shot("hearthborn_citizens_back");
+		// De profil : la poitrine des citoyennes ; les jupes de la ville par-dessus leur skin génétique.
+		stage.run(server -> {
+			List<UUID> ids = new ArrayList<>(town(server).residents().keySet());
+			for (int i = 0; i < ids.size(); i++) {
+				pose(server, ids.get(i), -4 + i * 1.3, -4.5, 90);
+			}
+		});
+		stage.look(0, Y + 1.4, -9.5, 0, Y + 0.9, -4.5);
+		stage.waitTicks(10);
+		stage.shot("hearthborn_citizens_side");
+		// Chacun porte la tenue de la ville de sa variante, pas la tunique de Hearthborn.
+		check(stage.compute(server -> {
+			List<String> wrong = new ArrayList<>();
+			for (UUID id : town(server).residents().keySet()) {
+				if (server.overworld().getEntity(id) instanceof CitizenEntity c) {
+					String outfit = Hb.api().appearance(c).outfit();
+					if (!outfit.equals(com.ajustor.minecities.compat.hearthborn.CitizenHuman.outfit(c))) {
+						wrong.add(c.getName().getString() + " : " + outfit);
+					}
+				}
+			}
+			return wrong.isEmpty() ? null : "des citoyens n'ont pas la tenue de la ville : " + wrong;
+		}));
 		stage.client(mc -> hideGui(mc, false));
 		Families.setConceptionOdds(0);
 	}
